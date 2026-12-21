@@ -3938,6 +3938,8 @@ kbd {
    Concept families, problem framing, and solution variants
    -------------------------------------------------------------------------- */
 .problem-brief {
+  display: grid;
+  gap: 12px;
   padding: 13px 16px;
   border: 1px solid var(--border);
   border-left: 3px solid var(--accent);
@@ -3945,8 +3947,14 @@ kbd {
   background: var(--surface-2);
 }
 
+.problem-brief .question-block {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
 .problem-brief .section-label {
   color: var(--accent);
+  margin-bottom: 3px;
 }
 
 .problem-markdown {
@@ -3960,6 +3968,10 @@ kbd {
 
 .question-block {
   display: grid;
+}
+
+.card-reveal {
+  margin-top: 22px;
 }
 
 .question-block .section-label {

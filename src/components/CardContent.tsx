@@ -21,20 +21,20 @@ export function CardPrompt({
           <InlineMarkdown>{card.title}</InlineMarkdown>
         </h2>
       )}
-      {card.problem && (
-        <section className="problem-brief" aria-label="The problem">
+      <section className="problem-brief" aria-label="Problem and question">
+        {card.problem && (
           <Markdown className="problem-markdown">{card.problem}</Markdown>
-        </section>
-      )}
+        )}
+        <div className="question-block">
+          <div className="section-label">Question</div>
+          <Markdown className="question-markdown">{card.question}</Markdown>
+        </div>
+      </section>
       {card.promptFigure && (
         <div className="prompt-figure">
           <FigureView figureId={card.promptFigure} />
         </div>
       )}
-      <div className="question-block">
-        <div className="section-label">Question</div>
-        <Markdown className="question-markdown">{card.question}</Markdown>
-      </div>
       {card.datasheet && (
         <section className="datasheet-block" aria-label="Datasheet context">
           <div className="section-label">Datasheet context</div>

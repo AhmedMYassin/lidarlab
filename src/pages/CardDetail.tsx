@@ -184,13 +184,11 @@ export function CardDetail() {
           <CardPrompt card={card} showTitle={false} />
 
           {!revealed ? (
-            <div className="reveal-panel">
-              <button type="button" className="btn btn-primary btn-large" onClick={reveal}>
-                <Eye size={17} aria-hidden="true" />
-                Reveal model answer
-                <kbd>Space</kbd>
-              </button>
-            </div>
+            <button type="button" className="btn btn-primary btn-large card-reveal" onClick={reveal}>
+              <Eye size={17} aria-hidden="true" />
+              Reveal model answer
+              <kbd>Space</kbd>
+            </button>
           ) : (
             <>
               <CardAnswer card={card} />
