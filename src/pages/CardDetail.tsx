@@ -57,12 +57,17 @@ export function CardDetail() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cardId]);
 
+  const siblingIndex = card ? siblings.findIndex((item) => item.id === card.id) : -1;
+  const previousSibling = siblingIndex > 0 ? siblings[siblingIndex - 1] : undefined;
+  const nextSibling =
+    siblingIndex >= 0 && siblingIndex < siblings.length - 1
+      ? siblings[siblingIndex + 1]
+      : undefined;
+
   const nextCard = useMemo(() => {
     if (!card) return undefined;
     // Follow the family build-up first: the next question in the same
     // category is usually the next step toward the same problem.
-    const index = siblings.findIndex((item) => item.id === card.id);
-    const nextSibling = index >= 0 ? siblings[index + 1] : undefined;
     if (nextSibling) return nextSibling;
     const after = [...cards.slice(cards.findIndex((item) => item.id === card.id) + 1), ...cards.slice(0, cards.findIndex((item) => item.id === card.id))];
     return (
@@ -70,7 +75,7 @@ export function CardDetail() {
       after.find((item) => (store.cards[item.id]?.lastGrade ?? 0) < 2) ??
       after[0]
     );
-  }, [card, siblings, store.cards]);
+  }, [card, nextSibling, siblings, store.cards]);
 
   const reveal = () => {
     setRevealed(true);
@@ -180,7 +185,6 @@ export function CardDetail() {
 
           {!revealed ? (
             <div className="reveal-panel">
-              <p>Recall the answer in your mind first. A strong answer names the rule, explains why it exists, and gives a concrete failure mode or trade-off.</p>
               <button type="button" className="btn btn-primary btn-large" onClick={reveal}>
                 <Eye size={17} aria-hidden="true" />
                 Reveal model answer
@@ -210,47 +214,65 @@ export function CardDetail() {
               )}
 
               {family && siblings.length > 1 && (
-                <section className="family-path" aria-label={`Build-up in ${family.title}`}>
-                  <div className="family-path-head">
+                <nav className="family-pager" aria-label={`${family.title} question navigation`}>
+                  <div className="family-pager-head">
                     <div>
                       <div className="section-label">Build-up in this category</div>
                       <h2>{family.title}</h2>
-                      <p>{family.problem}</p>
                     </div>
-                    <span className="family-path-count">
+                    <span className="family-pager-count">
                       Step {card.step} of {siblings.length}
                     </span>
                   </div>
-                  <ol className="family-path-list">
-                    {siblings.map((item) => {
-                      const isCurrent = item.id === card.id;
-                      const itemProgress = store.cards[item.id];
-                      return (
-                        <li key={item.id} className={isCurrent ? 'current' : undefined}>
-                          <Link
-                            to={`/learn/${item.id}`}
-                            aria-current={isCurrent ? 'step' : undefined}
-                          >
-                            <span className="family-path-index">{item.step}</span>
-                            <span className="family-path-body">
-                              <span className="family-path-title">
-                                <InlineMarkdown>{item.title}</InlineMarkdown>
-                              </span>
-                              <span className="family-path-question">
-                                <InlineMarkdown>{item.question}</InlineMarkdown>
-                              </span>
-                            </span>
-                            {itemProgress && (
-                              <span className="family-path-status">
-                                {['Again', 'Hard', 'Good', 'Easy'][itemProgress.lastGrade]}
-                              </span>
-                            )}
-                          </Link>
-                        </li>
-                      );
-                    })}
-                  </ol>
-                </section>
+                  <div className="family-pager-links">
+                    {previousSibling ? (
+                      <Link
+                        to={`/learn/${previousSibling.id}`}
+                        className="family-pager-link prev"
+                        rel="prev"
+                      >
+                        <ArrowLeft size={16} aria-hidden="true" />
+                        <span>
+                          <small>Previous question</small>
+                          <strong>
+                            <InlineMarkdown>{previousSibling.title}</InlineMarkdown>
+                          </strong>
+                        </span>
+                      </Link>
+                    ) : (
+                      <span className="family-pager-link prev is-disabled" aria-disabled="true">
+                        <ArrowLeft size={16} aria-hidden="true" />
+                        <span>
+                          <small>Previous question</small>
+                          <strong>Start of category</strong>
+                        </span>
+                      </span>
+                    )}
+                    {nextSibling ? (
+                      <Link
+                        to={`/learn/${nextSibling.id}`}
+                        className="family-pager-link next"
+                        rel="next"
+                      >
+                        <span>
+                          <small>Next question</small>
+                          <strong>
+                            <InlineMarkdown>{nextSibling.title}</InlineMarkdown>
+                          </strong>
+                        </span>
+                        <ArrowRight size={16} aria-hidden="true" />
+                      </Link>
+                    ) : (
+                      <span className="family-pager-link next is-disabled" aria-disabled="true">
+                        <span>
+                          <small>Next question</small>
+                          <strong>End of category</strong>
+                        </span>
+                        <ArrowRight size={16} aria-hidden="true" />
+                      </span>
+                    )}
+                  </div>
+                </nav>
               )}
 
               <div className="study-footer">
