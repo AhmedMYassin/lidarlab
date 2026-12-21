@@ -23,7 +23,6 @@ export function CardPrompt({
       )}
       {card.problem && (
         <section className="problem-brief" aria-label="The problem">
-          <div className="section-label">The problem</div>
           <Markdown className="problem-markdown">{card.problem}</Markdown>
         </section>
       )}
