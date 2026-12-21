@@ -174,7 +174,7 @@ export function Learn() {
       <PageHeader
         eyebrow="Concept bank"
         title="Learn the physics, data, and perception"
-        description="Each question starts with the problem it solves, asks one focused question, and builds within a concept family. Commit to an answer before you reveal the model, rubric, terms, and figures."
+        description="Each question starts with the problem it solves, asks one focused question, and builds within a concept family. Recall the answer in your mind before you reveal the model, rubric, terms, and figures."
         actions={
           <Link to="/review" className="btn btn-secondary">
             <BookOpen size={16} aria-hidden="true" />

@@ -342,7 +342,6 @@ export function MockInterview() {
   const [slotLabels, setSlotLabels] = useState<string[]>([]);
   const [index, setIndex] = useState(0);
   const [step, setStep] = useState<'answer' | 'reveal'>('answer');
-  const [notes, setNotes] = useState('');
   const [startedAt, setStartedAt] = useState(0);
   const [elapsed, setElapsed] = useState(0);
   const [results, setResults] = useState<MockQuestionResult[]>([]);
@@ -382,7 +381,6 @@ export function MockInterview() {
     setSlotLabels(slots.map((slot) => slot.label));
     setIndex(0);
     setStep('answer');
-    setNotes('');
     setResults([]);
     setActiveFocus(nextFocus);
     setActiveMode(nextMode);
@@ -425,7 +423,7 @@ export function MockInterview() {
       {
         itemId: current.kind === 'card' ? current.card.id : current.lab.id,
         title: itemTitle(current),
-        note: notes,
+        note: '',
         grade: value,
       },
     ];
@@ -435,7 +433,6 @@ export function MockInterview() {
     } else {
       setIndex(index + 1);
       setStep('answer');
-      setNotes('');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
@@ -508,40 +505,15 @@ export function MockInterview() {
             <MockQuestion item={current} />
 
             {step === 'answer' ? (
-              <>
-                <section className="notes-section mock-notes">
-                  <label htmlFor="mock-notes">
-                    <span className="section-label">
-                      <Mic size={15} aria-hidden="true" />
-                      Your answer notes
-                    </span>
-                    <span className="muted small">Speak the answer aloud, then capture the key points here.</span>
-                  </label>
-                  <textarea
-                    id="mock-notes"
-                    value={notes}
-                    onChange={(event) => setNotes(event.target.value)}
-                    placeholder="Key points, assumptions or units, a failure mode, and the fix or check you would propose…"
-                    rows={5}
-                    autoFocus
-                  />
-                </section>
-                <div className="reveal-panel">
-                  <p>The timer keeps running. Submit when you have committed to an answer.</p>
-                  <button type="button" className="btn btn-primary btn-large" onClick={submitAnswer}>
-                    <Eye size={17} aria-hidden="true" />
-                    Submit & reveal model answer
-                  </button>
-                </div>
-              </>
+              <div className="reveal-panel">
+                <p>The timer keeps running. Submit when you have your answer in mind.</p>
+                <button type="button" className="btn btn-primary btn-large" onClick={submitAnswer}>
+                  <Eye size={17} aria-hidden="true" />
+                  Submit & reveal model answer
+                </button>
+              </div>
             ) : (
               <>
-                {notes.trim() && (
-                  <section className="mock-answer-notes">
-                    <div className="section-label">Your answer</div>
-                    <p>{notes}</p>
-                  </section>
-                )}
                 <MockAnswer item={current} />
                 <SelfGrade
                   onGrade={handleGrade}
@@ -656,13 +628,11 @@ export function MockInterview() {
                   <ChevronDown size={18} className="debrief-chevron" aria-hidden="true" />
                 </summary>
                 <div className="debrief-body">
-                  {result.note.trim() ? (
+                  {result.note.trim() && (
                     <div className="debrief-note">
                       <span className="section-label">Your answer</span>
                       <p>{result.note}</p>
                     </div>
-                  ) : (
-                    <p className="muted small">No written notes for this answer.</p>
                   )}
                   {item && <MockAnswer item={item} />}
                 </div>
@@ -697,7 +667,7 @@ export function MockInterview() {
       <PageHeader
         eyebrow="Mock interview"
         title="Practice thinking out loud"
-        description="A timed practice loop with quick drills or a blueprinted full-loop simulation. Commit to an answer, reveal the model and rubric, then grade yourself honestly."
+        description="A timed practice loop with quick drills or a blueprinted full-loop simulation. Recall an answer, reveal the model and rubric, then grade yourself honestly."
       />
 
       <div className="mock-layout">
@@ -809,7 +779,7 @@ export function MockInterview() {
             <div className="panel-head">
               <div>
                 <p className="eyebrow">How it works</p>
-                <h2>Think, commit, compare</h2>
+                <h2>Think, recall, compare</h2>
               </div>
               <Mic size={18} className="muted" aria-hidden="true" />
             </div>
@@ -819,8 +789,8 @@ export function MockInterview() {
                 <div>
                   <strong>Answer aloud first.</strong>
                   <p>
-                    State the mechanism, the assumptions and units, and one failure mode or trade-off before writing
-                    notes.
+                    State the mechanism, the assumptions and units, and one failure mode or trade-off in your mind
+                    or aloud.
                   </p>
                 </div>
               </li>

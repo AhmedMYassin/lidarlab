@@ -15,7 +15,6 @@ import { formatDue, formatRelative, scheduleCard } from '../lib/progress';
 import { cardCompetency, cardLevel } from '../lib/ui';
 import type { Grade } from '../types';
 import { CardAnswer, CardPrompt } from '../components/CardContent';
-import { AnswerCapture } from '../components/AnswerCapture';
 import { InlineMarkdown } from '../components/Markdown';
 import {
   CompetencyBadge,
@@ -36,9 +35,8 @@ interface GradeResult {
 
 export function CardDetail() {
   const { cardId } = useParams<{ cardId: string }>();
-  const { store, grade, setCardAnswer } = useProgress();
+  const { store, grade } = useProgress();
   const [revealed, setRevealed] = useState(false);
-  const [answer, setAnswer] = useState('');
   const [result, setResult] = useState<GradeResult | null>(null);
 
   const card = cardId ? cardsById.get(cardId) : undefined;
@@ -55,9 +53,7 @@ export function CardDetail() {
   useEffect(() => {
     setRevealed(false);
     setResult(null);
-    setAnswer(cardId ? (store.cardAnswers[cardId] ?? '') : '');
-    // Load the saved draft only when the card changes; saving on blur/reveal
-    // must not overwrite what the learner is currently typing.
+    // Reset the reveal state when the card changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cardId]);
 
@@ -76,18 +72,12 @@ export function CardDetail() {
     );
   }, [card, siblings, store.cards]);
 
-  const saveAnswer = () => {
-    if (card && answer.trim()) setCardAnswer(card.id, answer);
-  };
-
   const reveal = () => {
-    saveAnswer();
     setRevealed(true);
   };
 
   const handleGrade = (value: Grade) => {
     if (!card) return;
-    saveAnswer();
     const preview = scheduleCard(progress, card.id, value);
     grade(card.id, value);
     setResult({ grade: value, due: preview.due });
@@ -189,32 +179,16 @@ export function CardDetail() {
           <CardPrompt card={card} showTitle={false} />
 
           {!revealed ? (
-            <>
-              <AnswerCapture
-                id={`card-answer-${card.id}`}
-                value={answer}
-                onChange={setAnswer}
-                onBlur={saveAnswer}
-                label="Commit to your answer first"
-                hint="Say it aloud or write the key points. Saved locally as a draft."
-              />
-              <div className="reveal-panel">
-                <p>Reveal only after committing. A strong answer names the rule, explains why it exists, and gives a concrete failure mode or trade-off.</p>
-                <button type="button" className="btn btn-primary btn-large" onClick={reveal}>
-                  <Eye size={17} aria-hidden="true" />
-                  Reveal model answer
-                  <kbd>Space</kbd>
-                </button>
-              </div>
-            </>
+            <div className="reveal-panel">
+              <p>Recall the answer in your mind first. A strong answer names the rule, explains why it exists, and gives a concrete failure mode or trade-off.</p>
+              <button type="button" className="btn btn-primary btn-large" onClick={reveal}>
+                <Eye size={17} aria-hidden="true" />
+                Reveal model answer
+                <kbd>Space</kbd>
+              </button>
+            </div>
           ) : (
             <>
-              {answer.trim() && (
-                <section className="your-answer">
-                  <div className="section-label">Your committed answer</div>
-                  <p>{answer}</p>
-                </section>
-              )}
               <CardAnswer card={card} />
               <SelfGrade onGrade={handleGrade} selected={result?.grade} />
 

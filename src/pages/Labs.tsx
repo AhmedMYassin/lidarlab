@@ -144,7 +144,7 @@ export function LabListPage() {
         }
         description={
           kind === 'all'
-            ? '29 labs across five kinds. Every lab is a realistic LiDAR scenario with a committed answer, a model analysis, a rubric, glossary terms, and figures.'
+            ? '29 labs across five kinds. Every lab is a realistic LiDAR scenario with a model analysis, a rubric, glossary terms, and figures.'
             : meta?.description
         }
         actions={
@@ -282,7 +282,7 @@ export function LabListPage() {
                         <span className="meta-time">
                           <Clock3 size={13} aria-hidden="true" /> {lab.minutes} min
                         </span>
-                        <span className="muted small">Commit → reveal → self-grade</span>
+                        <span className="muted small">Recall → reveal → self-grade</span>
                         <ArrowRight size={16} className="concept-card-arrow" aria-hidden="true" />
                       </div>
                     </Link>
@@ -299,19 +299,17 @@ export function LabListPage() {
 
 export function LabDetailPage() {
   const { labId } = useParams<{ labId: string; kind?: string }>();
-  const { store, gradeLabAttempt, setLabNotes } = useProgress();
+  const { store, gradeLabAttempt } = useProgress();
   const lab = labId ? labsById.get(labId) : undefined;
   const progress = lab ? store.labs[lab.id] : undefined;
 
-  const [notes, setNotes] = useState(progress?.notes ?? '');
   const [revealed, setRevealed] = useState(false);
   const [result, setResult] = useState<number | null>(null);
 
   useEffect(() => {
-    setNotes(store.labs[labId ?? '']?.notes ?? '');
     setRevealed(false);
     setResult(null);
-    // Reset only when navigating to another lab; notes save on blur/grade.
+    // Reset only when navigating to another lab.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [labId]);
 
@@ -343,15 +341,13 @@ export function LabDetailPage() {
   const meta = KIND_META[lab.kind];
   const Icon = meta.icon;
   const listPath = `/labs/${lab.kind}`;
-  const previousNoteSaved = progress?.notes === notes;
 
   const handleReveal = () => {
-    if (notes.trim()) setLabNotes(lab.id, notes);
     setRevealed(true);
   };
 
   const handleGrade = (value: 0 | 1 | 2 | 3) => {
-    gradeLabAttempt(lab.id, value, notes);
+    gradeLabAttempt(lab.id, value, progress?.notes ?? '');
     setResult(value);
   };
 
@@ -437,33 +433,10 @@ export function LabDetailPage() {
             </details>
           )}
 
-          <section className="notes-section">
-            <label htmlFor="lab-notes">
-              <span className="section-label">
-                <PenTool size={15} aria-hidden="true" />
-                Your analysis
-              </span>
-              <span className="muted small">
-                {notes.length > 0 && !previousNoteSaved
-                  ? 'Saving on blur…'
-                  : 'Saved locally when you click away or reveal'}
-              </span>
-            </label>
-            <textarea
-              id="lab-notes"
-              value={notes}
-              onChange={(event) => setNotes(event.target.value)}
-              onBlur={() => setLabNotes(lab.id, notes)}
-              placeholder="Name the mechanism or broken assumption, show the calculation or diagnosis, propose a fix, and note what you would check in review…"
-              rows={5}
-            />
-          </section>
-
           {!revealed ? (
             <div className="reveal-panel">
               <p>
-                Commit to an analysis first. Write your assumptions, units, and decision; your notes are kept for
-                comparison.
+                Recall your reasoning in your mind first: assumptions, units, decision, and what you would check.
               </p>
               <button type="button" className="btn btn-primary btn-large" onClick={handleReveal}>
                 <Eye size={17} aria-hidden="true" />
