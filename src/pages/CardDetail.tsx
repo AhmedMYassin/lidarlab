@@ -64,19 +64,6 @@ export function CardDetail() {
       ? siblings[siblingIndex + 1]
       : undefined;
 
-  const nextCard = useMemo(() => {
-    if (!card) return undefined;
-    // Follow the family build-up first: the next question in the same
-    // category is usually the next step toward the same problem.
-    if (nextSibling) return nextSibling;
-    const after = [...cards.slice(cards.findIndex((item) => item.id === card.id) + 1), ...cards.slice(0, cards.findIndex((item) => item.id === card.id))];
-    return (
-      after.find((item) => !store.cards[item.id]) ??
-      after.find((item) => (store.cards[item.id]?.lastGrade ?? 0) < 2) ??
-      after[0]
-    );
-  }, [card, nextSibling, siblings, store.cards]);
-
   const reveal = () => {
     setRevealed(true);
   };
@@ -283,12 +270,6 @@ export function CardDetail() {
                     <RotateCcw size={15} aria-hidden="true" />
                     Review queue
                   </Link>
-                  {nextCard && (
-                    <Link to={`/learn/${nextCard.id}`} className="btn btn-primary">
-                      Next concept
-                      <ArrowRight size={16} aria-hidden="true" />
-                    </Link>
-                  )}
                 </div>
               </div>
               <p className="keyboard-hint">
