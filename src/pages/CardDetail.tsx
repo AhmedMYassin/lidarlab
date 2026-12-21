@@ -198,85 +198,86 @@ export function CardDetail() {
                 </div>
               )}
 
-              {family && siblings.length > 1 && (
-                <nav className="family-pager" aria-label={`${family.title} question navigation`}>
-                  <div className="family-pager-head">
-                    <div>
-                      <div className="section-label">Build-up in this category</div>
-                      <h2>{family.title}</h2>
-                    </div>
-                    <span className="family-pager-count">
-                      Step {card.step} of {siblings.length}
-                    </span>
-                  </div>
-                  <div className="family-pager-links">
-                    {previousSibling ? (
-                      <Link
-                        to={`/learn/${previousSibling.id}`}
-                        className="family-pager-link prev"
-                        rel="prev"
-                      >
-                        <ArrowLeft size={16} aria-hidden="true" />
-                        <span>
-                          <small>Previous question</small>
-                          <strong>
-                            <InlineMarkdown>{previousSibling.title}</InlineMarkdown>
-                          </strong>
-                        </span>
-                      </Link>
-                    ) : (
-                      <span className="family-pager-link prev is-disabled" aria-disabled="true">
-                        <ArrowLeft size={16} aria-hidden="true" />
-                        <span>
-                          <small>Previous question</small>
-                          <strong>Start of category</strong>
-                        </span>
-                      </span>
-                    )}
-                    {nextSibling ? (
-                      <Link
-                        to={`/learn/${nextSibling.id}`}
-                        className="family-pager-link next"
-                        rel="next"
-                      >
-                        <span>
-                          <small>Next question</small>
-                          <strong>
-                            <InlineMarkdown>{nextSibling.title}</InlineMarkdown>
-                          </strong>
-                        </span>
-                        <ArrowRight size={16} aria-hidden="true" />
-                      </Link>
-                    ) : (
-                      <span className="family-pager-link next is-disabled" aria-disabled="true">
-                        <span>
-                          <small>Next question</small>
-                          <strong>End of category</strong>
-                        </span>
-                        <ArrowRight size={16} aria-hidden="true" />
-                      </span>
-                    )}
-                  </div>
-                </nav>
-              )}
-
-              <div className="study-footer">
-                <Link to="/learn" className="btn btn-ghost">
-                  <ArrowLeft size={16} aria-hidden="true" />
-                  Back to bank
-                </Link>
-                <div className="study-footer-right">
-                  <Link to="/review" className="btn btn-secondary">
-                    <RotateCcw size={15} aria-hidden="true" />
-                    Review queue
-                  </Link>
-                </div>
-              </div>
               <p className="keyboard-hint">
                 Shortcuts after reveal: <kbd>0</kbd><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> to grade.
               </p>
             </>
           )}
+
+          {family && siblings.length > 1 && (
+            <nav className="family-pager" aria-label={`${family.title} question navigation`}>
+              <div className="family-pager-head">
+                <div>
+                  <div className="section-label">Build-up in this category</div>
+                  <h2>{family.title}</h2>
+                </div>
+                <span className="family-pager-count">
+                  Step {card.step} of {siblings.length}
+                </span>
+              </div>
+              <div className="family-pager-links">
+                {previousSibling ? (
+                  <Link
+                    to={`/learn/${previousSibling.id}`}
+                    className="family-pager-link prev"
+                    rel="prev"
+                  >
+                    <ArrowLeft size={16} aria-hidden="true" />
+                    <span>
+                      <small>Previous question</small>
+                      <strong>
+                        <InlineMarkdown>{previousSibling.title}</InlineMarkdown>
+                      </strong>
+                    </span>
+                  </Link>
+                ) : (
+                  <span className="family-pager-link prev is-disabled" aria-disabled="true">
+                    <ArrowLeft size={16} aria-hidden="true" />
+                    <span>
+                      <small>Previous question</small>
+                      <strong>Start of category</strong>
+                    </span>
+                  </span>
+                )}
+                {nextSibling ? (
+                  <Link
+                    to={`/learn/${nextSibling.id}`}
+                    className="family-pager-link next"
+                    rel="next"
+                  >
+                    <span>
+                      <small>Next question</small>
+                      <strong>
+                        <InlineMarkdown>{nextSibling.title}</InlineMarkdown>
+                      </strong>
+                    </span>
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </Link>
+                ) : (
+                  <span className="family-pager-link next is-disabled" aria-disabled="true">
+                    <span>
+                      <small>Next question</small>
+                      <strong>End of category</strong>
+                    </span>
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </span>
+                )}
+              </div>
+            </nav>
+          )}
+
+          <div className="study-footer">
+            <Link to="/learn" className="btn btn-ghost">
+              <ArrowLeft size={16} aria-hidden="true" />
+              Back to bank
+            </Link>
+            <div className="study-footer-right">
+              <Link to="/review" className="btn btn-secondary">
+                <RotateCcw size={15} aria-hidden="true" />
+                Review queue
+              </Link>
+            </div>
+          </div>
         </div>
       </article>
     </div>
