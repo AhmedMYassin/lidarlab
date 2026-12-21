@@ -1,0 +1,52 @@
+import type { Card, Lab, Term } from '../src/types';
+import { hardwareCoreCards } from './cards/01-hardware-core';
+import { hardwareDeviceCards } from './cards/01-hardware-devices';
+import { pointcloudCards } from './cards/02-pointcloud';
+import { perceptionCoreCards } from './cards/03-perception-a';
+import { perceptionAppliedCards } from './cards/03-perception-b';
+import { calibrationHealthCards } from './cards/04-systems-a';
+import { systemsInterviewCards } from './cards/04-systems-b';
+import { rawLabs } from './labs';
+import { glossary as rawGlossary } from './glossary';
+import { figures, figuresById } from './figures';
+import { atlas, atlasById } from './atlas';
+import { phases, roles } from './curriculum';
+import { families, familiesById } from './families';
+import { sources, resolveRefs } from './sources';
+
+/** All 168 concept cards, each with its bibliography references resolved. */
+export const cards: Card[] = [
+  ...hardwareCoreCards,
+  ...hardwareDeviceCards,
+  ...pointcloudCards,
+  ...perceptionCoreCards,
+  ...perceptionAppliedCards,
+  ...calibrationHealthCards,
+  ...systemsInterviewCards,
+].map((card) => ({ ...card, references: resolveRefs(card.refs) }));
+
+/** All 29 labs, each with its bibliography references resolved. */
+export const labs: Lab[] = rawLabs.map((lab) => ({ ...lab, references: resolveRefs(lab.refs) }));
+
+/** Glossary terms enriched with back-links to the cards that use them. */
+export const glossary: Term[] = rawGlossary.map((term) => ({
+  ...term,
+  ...(term.refs ? { references: resolveRefs(term.refs) } : {}),
+  cardIds: cards.filter((card) => card.terms.includes(term.id)).map((card) => card.id),
+}));
+
+export const glossaryById = new Map(glossary.map((term) => [term.id, term]));
+export const cardsById = new Map(cards.map((card) => [card.id, card]));
+export const labsById = new Map(labs.map((lab) => [lab.id, lab]));
+
+export { figures, figuresById, atlas, atlasById, phases, roles, families, familiesById, sources };
+export { resolveRefs };
+
+/** Labs grouped by kind for the Labs page. */
+export const labsByKind = {
+  calculation: labs.filter((lab) => lab.kind === 'calculation'),
+  diagnostic: labs.filter((lab) => lab.kind === 'diagnostic'),
+  code: labs.filter((lab) => lab.kind === 'code'),
+  design: labs.filter((lab) => lab.kind === 'design'),
+  incident: labs.filter((lab) => lab.kind === 'incident'),
+} as const;

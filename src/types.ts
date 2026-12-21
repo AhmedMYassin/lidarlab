@@ -1,0 +1,293 @@
+export type Domain = 'hardware' | 'pointcloud' | 'perception' | 'systems' | 'shared';
+
+export type CardType =
+  | 'concept'
+  | 'contrast'
+  | 'predict'
+  | 'calculation'
+  | 'figure'
+  | 'diagnostic'
+  | 'design'
+  | 'incident'
+  | 'interview'
+  | 'review';
+
+export type LabKind = 'calculation' | 'diagnostic' | 'code' | 'design' | 'incident';
+
+export type Level = 1 | 2 | 3 | 4;
+
+export type Competency =
+  | 'optics-radiometry'
+  | 'ranging-architectures'
+  | 'detectors-electronics'
+  | 'pointcloud-data'
+  | 'artifacts-robustness'
+  | 'preprocessing-representation'
+  | 'detection-segmentation'
+  | 'calibration-synchronization'
+  | 'sensor-health-diagnostics'
+  | 'tracking-localization'
+  | 'adas-safety'
+  | 'systems-mlops';
+
+export type Scope = 'sensor' | 'module' | 'vehicle' | 'fleet';
+
+export type Artifact =
+  | 'answer'
+  | 'calculation'
+  | 'diagnosis'
+  | 'design'
+  | 'code'
+  | 'trace'
+  | 'spec';
+
+export interface Rubric {
+  mustHit: string[];
+  redFlags: string[];
+}
+
+export type Grade = 0 | 1 | 2 | 3;
+
+export interface CodeSample {
+  language: 'python' | 'cpp' | 'bash' | 'yaml' | 'json' | 'text';
+  content: string;
+  caption?: string;
+}
+
+export interface Resource {
+  label: string;
+  url: string;
+}
+
+/** A bibliography entry. Cards and labs reference these by `id` through `refs`. */
+export interface Source {
+  id: string;
+  label: string;
+  url: string;
+  kind: 'paper' | 'standard' | 'docs' | 'book' | 'dataset' | 'article';
+  note?: string;
+}
+
+/**
+ * One way to implement a concept. A concept card may be satisfied by several
+ * designs; each has a situation where it fits and a cost to accept.
+ */
+export interface Solution {
+  approach: string;
+  useWhen: string;
+  tradeoff: string;
+}
+
+/**
+ * A category of related questions that build on one another. The family
+ * states the shared problem once; each member card asks a single, focused
+ * question that adds one step toward solving it.
+ */
+export interface ConceptFamily {
+  id: string;
+  title: string;
+  phase: number;
+  domain: Domain;
+  problem: string;
+  summary: string;
+  /** The competency this ladder primarily trains. */
+  competency: Competency;
+}
+
+export interface Phase {
+  id: number;
+  name: string;
+  weeks: string;
+  description: string;
+  focus: string[];
+}
+
+export interface Card {
+  id: string;
+  phase: number;
+  domain: Domain;
+  type: CardType;
+  title: string;
+  /** The situation, tension, or failing case that motivates the question. */
+  problem: string;
+  /** One focused question. Additional sub-questions belong in followUps or sibling cards. */
+  question: string;
+  /** Optional figure shown alongside the question (e.g. a "what is wrong here?" prompt). */
+  promptFigure?: string;
+  answer: string;
+  /** Alternative designs that solve the same problem under different constraints. */
+  solutions?: Solution[];
+  /** Optional equation highlighted after the answer (KaTeX). */
+  formula?: string;
+  /** Optional datasheet-style context, e.g. a representative spec table row. */
+  datasheet?: string;
+  code?: CodeSample;
+  checklist?: string[];
+  followUps?: string[];
+  /** Bibliography IDs resolved to `references` in content/index.ts. */
+  refs: string[];
+  references?: Resource[];
+  /** Glossary term IDs used by this card. */
+  terms: string[];
+  /** Figure IDs shown after the answer is revealed. */
+  figures: string[];
+  tags: string[];
+  difficulty: 1 | 2 | 3 | 4;
+  minutes: number;
+  level: Level;
+  competency: Competency;
+  scope: Scope;
+  artifact: Artifact;
+  rubric: Rubric;
+  staffSignal?: string[];
+  familyId: string;
+  /** Build-up position of this card within its family (1-based). */
+  step: number;
+  standard?: string;
+}
+
+export interface Lab {
+  id: string;
+  phase: number;
+  domain: Domain;
+  kind: LabKind;
+  title: string;
+  scenario: string;
+  promptFigure?: string;
+  code?: CodeSample;
+  prompt: string;
+  hints?: string[];
+  modelAnswer: string;
+  checklist?: string[];
+  refs: string[];
+  references?: Resource[];
+  terms?: string[];
+  figures?: string[];
+  tags: string[];
+  minutes: number;
+  level: Level;
+  competency: Competency;
+  scope: Scope;
+  artifact: Artifact;
+  rubric: Rubric;
+  staffSignal?: string[];
+  familyId: string;
+  standard?: string;
+}
+
+export interface Term {
+  id: string;
+  term: string;
+  aliases?: string[];
+  domain: Domain;
+  definition: string;
+  formula?: string;
+  unit?: string;
+  related?: string[];
+  refs?: string[];
+  references?: Resource[];
+  standard?: string;
+  /** Populated in content/index.ts from card.terms. */
+  cardIds?: string[];
+}
+
+export interface Figure {
+  id: string;
+  src: string;
+  alt: string;
+  caption: string;
+  credit: string;
+  license: string;
+  sourceUrl?: string;
+}
+
+export interface AtlasEntry {
+  id: string;
+  name: string;
+  aliases: string[];
+  symptom: string;
+  mechanism: string;
+  detection: string[];
+  sensorMitigation: string[];
+  softwareMitigation: string[];
+  figureId: string;
+  cardIds: string[];
+  labIds: string[];
+  terms: string[];
+}
+
+export interface RoleOverlay {
+  id: 'broad' | 'hardware' | 'perception' | 'systems' | 'validation' | 'research';
+  name: string;
+  description: string;
+  topics: string[];
+}
+
+export type ThemeMode = 'system' | 'dark' | 'light';
+
+export interface Settings {
+  theme: ThemeMode;
+  dailyNewLimit: number;
+  roles: RoleOverlay['id'][];
+}
+
+export interface ReviewEvent {
+  at: string;
+  grade: Grade;
+}
+
+export interface CardProgress {
+  cardId: string;
+  reps: number;
+  lapses: number;
+  interval: number;
+  ease: number;
+  due: string;
+  lastGrade: Grade;
+  lastReviewedAt: string;
+  history: ReviewEvent[];
+}
+
+export interface LabProgress {
+  labId: string;
+  attempts: number;
+  lastGrade: Grade;
+  lastAttemptAt: string;
+  notes: string;
+  /** Spaced-review schedule for the lab (optional for older saved progress). */
+  due?: string;
+  interval?: number;
+  reps?: number;
+}
+
+export interface MockQuestionResult {
+  itemId: string;
+  title: string;
+  note: string;
+  grade: Grade;
+}
+
+export interface MockSession {
+  id: string;
+  startedAt: string;
+  finishedAt: string;
+  seconds: number;
+  focus: 'mixed' | Domain;
+  mode?: 'quick' | 'full-loop';
+  results: MockQuestionResult[];
+}
+
+export interface ProgressStore {
+  version: 1;
+  cards: Record<string, CardProgress>;
+  cardAnswers: Record<string, string>;
+  labs: Record<string, LabProgress>;
+  sessions: MockSession[];
+  settings: Settings;
+}
+
+export interface ReviewQueueItem {
+  card: Card;
+  progress?: CardProgress;
+  isNew: boolean;
+}

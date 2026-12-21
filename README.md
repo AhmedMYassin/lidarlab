@@ -1,0 +1,143 @@
+# LiDARLab
+
+**Photons → points → safety.** A local-first, concept-first learning app for automotive LiDAR and ADAS perception: hardware and optics, point-cloud data and artifacts, perception and calibration, L2–L4 safety, and the systems/data loop around them.
+
+No backend, no accounts, no analytics. All progress stays in this browser under `localStorage` (`lidarlab.progress.v1`) and can be exported or imported as JSON.
+
+LiDARLab is a fork of [BridgeLab](https://github.com/AhmedMYassin/bridgelab) by Ahmed M. Yassin. See [`ATTRIBUTION.md`](ATTRIBUTION.md) for the license split and third-party notes.
+
+---
+
+## What is inside
+
+| Content | Count | Notes |
+| --- | ---: | --- |
+| Concept cards | 168 | 18 build-up families across 11 phases; one focused question per card |
+| Labs | 29 | 6 calculation · 8 diagnostic · 5 code · 6 design · 4 incident |
+| Glossary terms | 261 | Canonical IDs, aliases, formulas, units, related terms, card back-links |
+| Original figures | 42 | Hand-authored SVG diagrams, reproducible plots, synthetic point-cloud renders |
+| Artifact Atlas entries | 12 | Symptom → mechanism → detection cues → sensor/software mitigations |
+| Bibliography sources | 53 | Papers, standards, docs, datasets |
+| Role overlays | 6 | Broad, hardware, perception, systems, validation, research |
+| Mock modes | 2 | Quick drill (5/8/12 prompts) and 8-prompt full-loop simulation |
+
+### Curriculum phases
+
+| Phase | Focus |
+| ---: | --- |
+| 0 | Orientation — the photon-to-point chain, units, frames, accuracy vs precision |
+| 1 | Optics and the link budget |
+| 2 | Ranging principles, scanning architectures, emitters |
+| 3 | Detectors and electronics |
+| 4 | Point-cloud anatomy |
+| 5 | Artifacts and weather/interference |
+| 6 | Preprocessing, representations, and features |
+| 7 | Detection, segmentation, and tracking |
+| 8 | Calibration, synchronization, and sensor health |
+| 9 | ADAS L2–L4, safety (ISO 26262 / ISO 21448 / SAE J3016), system design |
+| 10 | Integration, interviews, and end-to-end design |
+
+Every card starts with the problem it addresses, asks one focused question, and sits at an ordered step
+inside a concept family. Each has a model answer, rubric, glossary terms, referenced sources, and figures.
+Every numeric claim is conditioned on stated assumptions and linked to a source.
+
+### Routes
+
+| Route | Purpose |
+| --- | --- |
+| `#/` | Dashboard: progress, review queue, phase and competency coverage, readiness gates |
+| `#/learn` | Concept bank with filters and search; `#/learn/:cardId` is the study card |
+| `#/labs` | All labs by kind, level, and phase; `#/labs/:kind/:labId` is a lab |
+| `#/review` | Spaced review queue with self-grading |
+| `#/mock` | Timed quick drills and full-loop mock interviews |
+| `#/glossary` | Searchable glossary; `#/glossary/:termId` is a term |
+| `#/atlas` | Artifact Atlas; `#/atlas/:entryId` is an artifact entry |
+| `#/field-guide` | Field triage method, artifact shortcuts, and practice routes |
+| `#/settings` | Theme, daily new-card limit, role overlays, export/import/reset |
+
+### Labs by kind
+
+- **Calculation (6):** link budgets, SNR, photon/point-rate/data-rate budgets, timing/precision.
+- **Diagnostic (8):** triage point clouds, logs, and failure reports from symptom to mitigation.
+- **Code (5):** read short Python/NumPy/C++ preprocessing, NMS, Kalman, and health-code snippets.
+- **Design (6):** make and defend sensor, module, and vehicle architecture trade-offs.
+- **Incident (4):** postmortem field failures and regressions under incomplete evidence.
+
+---
+
+## Quick start
+
+Requires Node.js 20+ and npm. CI builds with Node 24.
+
+```bash
+npm install      # install dependencies
+npm run dev      # start Vite dev server at http://localhost:5173
+npm run validate # validate content integrity, counts, references, and figures
+npm run build    # typecheck (tsc --noEmit) and build production assets into dist/
+npm run preview  # serve the production build locally
+```
+
+The app uses `HashRouter` and Vite's relative `base: './'`, so the production build works on any static host (including GitHub Pages project sites) without URL-rewrite rules.
+
+### Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Vite dev server with HMR on port 5173 |
+| `npm run build` | `tsc --noEmit` followed by `vite build` |
+| `npm run preview` | Preview the built `dist/` |
+| `npm run validate` | Runs `scripts/validate-content.ts` with `tsx` |
+
+### Regenerating figures
+
+All 42 figures are reproducible from Python sources in `figures/`:
+
+```bash
+python3 figures/build_figures.py
+```
+
+This writes SVGs to `public/figures/`. No third-party images, photos, or AI-generated technical diagrams are bundled.
+
+---
+
+## Project structure
+
+```text
+content/            Curriculum, cards, labs, glossary, atlas, figures registry, sources
+  cards/            Card content by phase/domain
+  labs-*.ts         Lab content by part (aggregated in labs.ts)
+  curriculum.ts     Phases and role overlays
+  families.ts       18 concept families
+  glossary.ts       261 glossary terms
+  atlas.ts          12 artifact atlas entries
+  figures.ts        42 figure registry entries
+  sources.ts        Bibliography and resolveRefs
+  index.ts          Compiled content exports used by the app
+figures/            Python figure generators (svgkit + 4 domain modules)
+public/figures/     Built SVGs (42)
+scripts/            Content validator
+src/
+  components/       Layout, Markdown, Figure, CardContent, AnswerCapture, ui
+  context/          Local-first progress provider (localStorage)
+  lib/              Scheduler, readiness gates, role weighting, UI labels
+  pages/            Dashboard, Learn, CardDetail, Review, Labs, Mock, Glossary, Atlas, FieldGuide, Settings
+  types.ts          Schema for all content and progress types
+```
+
+### Design notes
+
+- **Local-first:** the progress store is versioned (`version: 1`), sanitized on load/import, and exported as `lidarlab-progress-YYYY-MM-DD.json`.
+- **Spaced repetition:** SM-2-style card scheduling plus lab review scheduling and readiness gates that distinguish “evidence missing” from failure.
+- **Role overlays:** transparent keyword/tag weighting for mock prompt selection and role-depth readiness evidence; the universal core stays included.
+- **Figures:** original SVG diagrams, reproducible plots, and synthetic point-cloud renders, credited to LiDARLab — original work, CC BY 4.0.
+- **Validation:** `npm run validate` checks exact counts, family step sequences, lab-kind coverage, glossary/source/figure/atlas references, rubric fields, code samples, single-question discipline, math/code-fence balance, and SVG files on disk.
+
+---
+
+## Licensing
+
+- **Code, scripts, and build configuration:** MIT (`LICENSE`).
+- **Original educational content** (cards, labs, glossary, atlas, original figures): CC BY 4.0 (`content/LICENSE`).
+- **Third-party assets:** none bundled; citations and standard designations retain their own terms.
+
+Copyright © 2026 Ahmed M. Yassin and LiDARLab contributors.
