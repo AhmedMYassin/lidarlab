@@ -43,10 +43,10 @@ Sign and axis conventions differ between sensors (x forward vs right, y left vs 
   c({
     id: 'chain-photon-budget', family: 'photon-to-point', step: 4, level: 2, type: 'calculation',
     title: 'Why is a long-range LiDAR return a photon-counting problem?',
-    problem: 'A 1550 nm pulse carries nanojoules, yet only a vanishing fraction returns from a dark car at 200 m.',
-    question: 'Estimate the returned pulse energy at 200 m for a 1 µJ pulse, 10% reflectivity, and a 25 mm aperture under a simple isotropic-sphere model.',
-    answer: `Treat the target as scattering the intercepted light over a hemisphere: collected fraction is roughly $\\rho A_r/(2\\pi R^2)$ for a small Lambertian patch filling the beam. With $\\rho=0.1$, $A_r=\\pi(0.0125)^2\\approx4.9\\times10^{-4}\\,\\text{m}^2$, $R=200\\,\\text{m}$: factor $\\approx 0.1\\times4.9\\times10^{-4}/(2\\pi\\times4\\times10^4)\\approx 2\\times10^{-10}$. From 1 µJ, that is about $2\\times10^{-16}\\,\\text{J}$—order 1000 photons at 1550 nm.
-A real beam that underfills the target returns more, but the lesson stands: returns near maximum range are photon-starved, so detector PDE, aperture, background light, and noise all matter.`,
+    problem: 'A 1550 nm pulse carries about a microjoule, yet only a vanishing fraction returns from a dark car at 200 m.',
+    question: 'Estimate the returned pulse energy at 200 m for a 1 µJ pulse, 10% reflectivity, and a 25 mm aperture under a simple Lambertian-target model.',
+    answer: `Treat a target smaller than the beam footprint as a small Lambertian patch filling the beam: a Lambertian surface scatters into a hemisphere (projected solid angle $\\pi$), so the collected fraction is roughly $\\rho A_r/(\\pi R^2)$. With $\\rho=0.1$, $A_r=\\pi(0.0125)^2\\approx4.9\\times10^{-4}\\,\\text{m}^2$, $R=200\\,\\text{m}$: factor $\\approx 0.1\\times4.9\\times10^{-4}/(\\pi\\times4\\times10^4)\\approx 3.9\\times10^{-10}$. From a 1 µJ pulse, that is about $3.9\\times10^{-16}\\,\\text{J}$—roughly 3000 photons at 1550 nm (order $10^3$).
+An extended target larger than the beam footprint returns more (it intercepts the whole beam and the $1/R^2$ window applies), but the lesson stands: returns near maximum range are photon-starved, so detector PDE, aperture, background light, and noise all matter.`,
     terms: ['photon', 'pulse-energy', 'receiver-aperture', 'lambertian-surface', 'link-budget', 'signal-to-noise-ratio'],
     refs: ['lidar-review', 'spie-concepts'],
     rubric: [['uses a range-squared geometric spreading term and an aperture/reflectivity fraction', 'arrives at an order-of-magnitude photon count well below the emitted photon number'], ['assumes a fixed fraction of the pulse returns regardless of range or aperture', 'confuses joules with photons without dividing by hc/λ']],
@@ -120,11 +120,11 @@ A narrow beam puts more energy on a small target; a larger aperture collects mor
     title: 'Why does received power fall as range to the fourth power for a small diffuse target?',
     problem: 'Doubling range does not merely halve the returned signal; in the small-target regime it can fall by a factor of sixteen.',
     question: 'Derive the $1/R^4$ dependence for a target smaller than the beam footprint.',
-    answer: `Two independent $1/R^2$ losses multiply. First, the emitted beam spreads: irradiance on target falls as $1/R^2$ (for a fixed beam). Second, the illuminated target scatters diffusely; treating it as a point-like Lambertian source, the fraction collected by receiver area $A_r$ falls as $A_r/(2\\pi R^2)$.
-Hence received power $P_r \\propto P_t\\rho A_r/(R^2 \\cdot R^2) \\propto 1/R^4$ once the footprint is larger than the target. If the beam footprint is *smaller* than a large wall, the wall intercepts nearly all beam power and returned power falls only as $1/R^2$—one reason small dark objects at long range are so hard.`,
+    answer: `Two independent $1/R^2$ losses multiply. First, the emitted beam spreads: irradiance on target falls as $1/R^2$ (for a fixed beam). Second, the illuminated target scatters diffusely; treating it as a point-like Lambertian source, the fraction collected by receiver area $A_r$ falls as $A_r/(\\pi R^2)$.
+Hence received power $P_r \\propto P_t\\rho A_r/(R^2 \\cdot R^2) \\propto 1/R^4$ when the target is smaller than the beam footprint (the footprint is larger than the target). For an extended target larger than the beam footprint—such as a large wall—the wall intercepts nearly all beam power and returned power falls only as $1/R^2$; this is one reason small dark objects at long range are so hard.`,
     terms: ['lidar-range-equation', 'lambertian-surface', 'beam-footprint', 'signal-to-noise-ratio', 'link-budget', 'target-cross-section', 'radiometry'],
     refs: ['lidar-review'], formula: 'P_r \\propto \\frac{P_t\\,\\rho\\,A_r}{R^2\\,R^2} = \\frac{P_t\\,\\rho\\,A_r}{R^4}',
-    rubric: [['identifies two separate 1/R² factors: beam spread and diffuse return collection', 'specifies the small-target/underfilled-beam condition and contrasts an extended wall'], ['quotes 1/R⁴ without explaining the two propagation factors', 'uses 1/R⁴ for a large wall that intercepts the whole beam']],
+    rubric: [['identifies two separate 1/R² factors: beam spread and diffuse return collection', 'specifies that the target is smaller than the beam footprint and contrasts an extended target such as a wall'], ['quotes 1/R⁴ without explaining the two propagation factors', 'uses 1/R⁴ for a large wall that intercepts the whole beam']],
     tags: ['range-equation', 'scaling', 'calculation'],
   }),
   c({
@@ -133,7 +133,7 @@ Hence received power $P_r \\propto P_t\\rho A_r/(R^2 \\cdot R^2) \\propto 1/R^4$
     problem: 'A narrow beam reaches far on a small target but covers the field of view slowly; a wide beam covers fast but starves each pixel.',
     question: 'Explain the trade-off between beam divergence, footprint size, angular resolution, and energy per target.',
     answer: `Beam divergence $\\theta$ sets footprint diameter $D(z) \\approx D_0 + z\\theta$. A **narrow** beam concentrates energy on a small spot (good for small distant targets) and supports fine angular resolution, but needs more scan positions and channels to cover the same FoV in frame time. A **wide** beam covers more scene per pulse and is more tolerant of pointing error, but energy spreads over a larger spot, the return mixes surfaces (mixed pixels), and fine detail is lost.
-For a fixed point rate, resolution and dwell time compete: scanning a 120°×25° FoV at 0.1°×0.1° requires tens of thousands of directions per frame. Architectures with many channels or ROI scanning buy resolution without losing frame rate.`,
+For a fixed point rate, resolution and dwell time compete: scanning a 120°×25° FoV at 0.1°×0.1° requires about 1200 × 250 ≈ 300,000 directions per frame. Architectures with many channels or ROI scanning buy resolution without losing frame rate.`,
     terms: ['beam-divergence', 'beam-footprint', 'angular-resolution', 'field-of-view', 'point-rate', 'mixed-pixel'],
     refs: ['spie-concepts', 'lidar-review'],
     rubric: [['connects divergence to footprint via D ≈ D₀ + zθ and to energy concentration', 'explains the resolution–coverage–frame-time trade-off'], ['claims narrower divergence is always better with no cost', 'ignores footprint growth with range']],
@@ -155,12 +155,12 @@ Photons from the wider FoV also bring more **background light**, raising shot no
     id: 'optics-reflectivity-incidence', family: 'optics-link-budget', step: 5, level: 2,
     title: 'Why do dark, oblique surfaces return so much less light?',
     problem: 'A black car at 120 m gives a weak, noisy return; a white wall at the same distance looks crisp.',
-    question: 'How do reflectivity and incidence angle reduce the returned signal, and why does incidence angle also increase noise?',
+    question: 'How do reflectivity and incidence angle reduce the returned signal, and why does incidence angle reduce SNR?',
     answer: `Returned power is proportional to the target’s **reflectivity** $\\rho$: diffuse paint might return 5–20%, retroreflective tape orders of magnitude more, and black gloss very little. **Incidence angle** $\\alpha$ from the surface normal hurts twice for a diffuse surface: projected footprint area grows as $1/\\cos\\alpha$, diluting energy per unit area, and the reflected lobe is viewed obliquely.
-At grazing angles the footprint stretches along the surface, mixes depths, and shifts the return toward a longer path; the effective signal drops roughly with $\\cos\\alpha$ while noise stays. Specular paint can send the pulse away from the receiver entirely, creating dropouts that look like voids.`,
+At grazing angles the footprint stretches along the surface, mixes depths, and shifts the return toward a longer path; the effective signal drops roughly with $\\cos\\alpha$ while noise stays roughly constant, so SNR falls. Specular paint can send the pulse away from the receiver entirely, creating dropouts that look like voids.`,
     terms: ['reflectivity', 'incidence-angle', 'beam-footprint', 'lambertian-surface', 'specular-reflection', 'signal-to-noise-ratio'],
     refs: ['lidar-review', 'spie-concepts'],
-    rubric: [['states reflectivity scales returned energy and contrast dark paint with retroreflectors', 'explains footprint stretching/dilution at grazing incidence and resulting noise'], ['treats intensity as independent of angle and range', 'forgets specular surfaces may return nothing']],
+    rubric: [['states reflectivity scales returned energy and contrast dark paint with retroreflectors', 'explains footprint stretching/dilution at grazing incidence and the resulting SNR loss'], ['treats intensity as independent of angle and range', 'forgets specular surfaces may return nothing']],
     tags: ['reflectivity', 'incidence-angle', 'radiometry'],
   }),
   c({
@@ -241,11 +241,11 @@ Using two or more PRFs (or pulse coding) gives different alias candidates for th
     title: 'Range is fine on a test target but short on a dark car at 150 m. Which budget term is suspect?',
     problem: 'A LiDAR meets its 200 m specification against a 10% reflective calibration target, yet in field tests it drops a dark car (≈5% reflectivity, oblique rear) at 150 m.',
     question: 'Rank the most likely link-budget explanations and the measurements that would separate them.',
-    answer: `The test target likely had higher reflectivity, favourable incidence, and maybe a larger projected area than a dark car. Likely causes, in order: (1) **target reflectivity and incidence** cut returned photons well below the spec target; (2) **background/veiling light** or a dirty window raises noise or attenuates the beam; (3) **beam footprint** at 150 m is larger than the car’s rear, so energy misses or mixes with road/background; (4) receiver alignment or detector PDE has drifted, or SNR threshold/peak-detection settings reject weak peaks.
-Measure per-return intensity and SNR, compare a 10% and 5% target at the same range and angle, inspect window cleanliness and background counts, and check whether the car is underfilled versus the beam. Then fix spec language or system design (aperture, energy, accumulation, ROI).`,
+    answer: `The test target likely had higher reflectivity, favourable incidence, and maybe a larger projected area than a dark car. Likely causes, in order: (1) **target reflectivity and incidence** cut returned photons well below the spec target; (2) **background/veiling light** or a dirty window raises noise or attenuates the beam; (3) **beam footprint** at 150 m is larger than the car’s rear (the car is smaller than the beam footprint), so energy misses or mixes with road/background; (4) receiver alignment or detector PDE has drifted, or SNR threshold/peak-detection settings reject weak peaks.
+Measure per-return intensity and SNR, compare a 10% and 5% target at the same range and angle, inspect window cleanliness and background counts, and check whether the car is smaller than the beam footprint (a small target) or an extended target filling the beam. Then fix spec language or system design (aperture, energy, accumulation, ROI).`,
     terms: ['link-budget', 'reflectivity', 'incidence-angle', 'beam-footprint', 'background-light', 'signal-to-noise-ratio', 'veiling'],
     refs: ['nchrp-748', 'spie-concepts'],
-    rubric: [['identifies reflectivity/incidence and footprint underfill as primary differences from the test target', 'proposes controlled reflectivity/range/angle measurements and checks window/background/noise'], ['immediately blames software detection thresholds without checking radiometry', 'accepts the single spec-target number as proof of field performance']],
+    rubric: [['identifies reflectivity/incidence and the target being smaller than the beam footprint as primary differences from the test target', 'proposes controlled reflectivity/range/angle measurements and checks window/background/noise'], ['immediately blames software detection thresholds without checking radiometry', 'accepts the single spec-target number as proof of field performance']],
     tags: ['diagnostic', 'link-budget', 'range'],
   }),
 
@@ -305,10 +305,10 @@ The histogram of counts versus time reveals a **peak** above the noise floor; pe
     problem: 'A continuous-wave ToF camera reports a wall at 12 m as 3 m after the modulation frequency is changed.',
     question: 'Derive AMCW range from phase shift and explain the ambiguity.',
     answer: `Modulate emitted intensity at frequency $f_m$ with modulation wavelength $\\lambda_m = c/f_m$. The round trip delays the returned envelope by $\\tau = 2R/c$, producing a phase shift $\\Delta\\phi = 2\\pi f_m \\tau = 4\\pi f_m R/c$. Rearranging: $R = c\\Delta\\phi/(4\\pi f_m)$. Phase is only measurable modulo $2\\pi$, so range is ambiguous beyond $R_{max} = c/(2f_m)$.
-At $f_m = 12.5\\,\\text{MHz}$, $R_{max}=12\\,\\text{m}$; a 12 m wall wraps to near 0 (or a 12 m target at slightly more reads 3 m if phase wraps through a full cycle depending on offset). Multi-frequency modulation resolves ambiguity by combining phase measurements, like multi-PRF dToF. Range noise grows with modulation frequency and lower modulation contrast; multipath mixes phases and biases range.`,
+To alias a 12 m wall to 3 m the unambiguous range must be $R_{max}=9\\,\\text{m}$, which needs $f_m=c/(2R_{max})\\approx16.7\\,\\text{MHz}$ (the round trip exceeds one modulation wavelength, so the 12 m return wraps to 3 m). At $f_m=12.5\\,\\text{MHz}$, $R_{max}=12\\,\\text{m}$, so the wall sits exactly at the wrap point. Multi-frequency modulation resolves ambiguity by combining phase measurements, like multi-PRF dToF. Range noise falls as $f_m$ rises (more phase cycles per metre), but $R_{max}$ shrinks; multipath mixes phases and biases range.`,
     terms: ['amcw', 'itof', 'range-ambiguity', 'photon-detection-efficiency', 'multipath'],
     refs: ['lidar-review', 'spie-concepts'], formula: 'R = \\frac{c\\,\\Delta\\phi}{4\\pi f_m},\\qquad R_{max} = \\frac{c}{2 f_m}',
-    rubric: [['derives R = cΔφ/(4πf_m) and unambiguous range c/(2f_m)', 'computes 12 m at 12.5 MHz and explains multi-frequency unwrapping'], ['uses 2πf_m/c without round trip factor', 'claims phase has no range ambiguity']],
+    rubric: [['derives R = cΔφ/(4πf_m) and unambiguous range c/(2f_m)', 'computes $R_{max}=c/(2f_m)$ and shows 12 m aliases to 3 m at $f_m\\approx16.7$ MHz (or sits at the wrap point at 12.5 MHz), with multi-frequency unwrapping'], ['uses 2πf_m/c without round trip factor', 'claims phase has no range ambiguity']],
     tags: ['amcw', 'itof', 'calculation'],
   }),
   c({
@@ -317,7 +317,7 @@ At $f_m = 12.5\\,\\text{MHz}$, $R_{max}=12\\,\\text{m}$; a 12 m wall wraps to ne
     problem: 'An FMCW chirp contains both delay and frequency shift from a moving target. The receiver sees only one beat tone per up- and down-chirp.',
     question: 'Write the beat frequency for a linear chirp and explain how up/down chirps separate range and velocity.',
     answer: `A linear chirp sweeps bandwidth $B$ over duration $T_c$ (slope $S=B/T_c$). A stationary target at range $R$ returns after $\\tau=2R/c$, giving a beat tone $f_{beat}=S\\tau = 2BR/(cT_c)$. A moving target adds Doppler $f_D=2v_r/\\lambda$; on an up-chirp and down-chirp the signs differ: $f_{up}=|f_{range}-f_D|$ and $f_{down}=|f_{range}+f_D|$ (sign conventions vary). Measuring both gives $f_{range}=(f_{up}+f_{down})/2$ and $f_D=(f_{down}-f_{up})/2$, hence range and radial velocity.
-For example, $B=1\\,\\text{GHz}$, $T_c=1\\,\\mu\\text{s}$, $R=150\\,\\text{m}$ gives $f_{range}=2\\cdot10^9\\cdot150/(3\\times10^8\\cdot10^{-6})=1\\,\\text{MHz}$. Range resolution is $c/(2B)=15\\,\\text{cm}$; chirp linearity and laser phase noise directly limit performance.`,
+For example, $B=1\\,\\text{GHz}$, $T_c=1\\,\\text{ms}$, $R=150\\,\\text{m}$ gives $f_{range}=2\\cdot10^9\\cdot150/(3\\times10^8\\cdot10^{-3})=1\\,\\text{MHz}$. Range resolution is $c/(2B)=15\\,\\text{cm}$; chirp linearity and laser phase noise directly limit performance.`,
     terms: ['fmcw', 'chirp', 'beat-frequency', 'doppler-velocity', 'coherent-detection'],
     refs: ['lidar-review', 'spie-concepts'], formula: 'f_{up/down} = \\left|\\frac{2BR}{cT_c} \\mp \\frac{2v_r}{\\lambda}\\right|',
     rubric: [['writes beat as chirp-slope delay term and separates Doppler via up/down chirps', 'notes range resolution c/(2B) and practical limits of chirp linearity/phase noise'], ['confuses beat frequency with pulse time-of-flight', 'claims one chirp alone unambiguously separates range and velocity']],
@@ -389,8 +389,8 @@ Robust schemes estimate the local noise floor (e.g. median/trimmed mean of bins 
     title: 'Design the ranging principle for 250 m highway detection with per-point velocity.',
     problem: 'A programme wants 250 m detection of a dark car, 0.1° angular resolution, and per-point radial velocity, with a path to automotive cost in three years.',
     question: 'Choose dToF, AMCW, or FMCW (or a hybrid) and defend the trade-offs in range, robustness, and manufacturability.',
-    answer: `AMCW is ruled out for 250 m: unambiguous range c/(2f_m) forces very low modulation frequency, making phase precision and multipath hard; it is a camera-style short-range tool. The real contest is coherent FMCW versus pulsed dToF with velocity from tracking or multi-static processing.
-**FMCW** gives per-point Doppler and coherent ambient-light/interference rejection, valuable at 250 m, but requires low-phase-noise linear chirps, narrow-linewidth 1550 nm (or advanced 905 nm) lasers, polarisation-maintaining optics, high-speed ADCs/FFTs, and thermal control; cost and maturity are the risk. **Pulsed dToF** at 1550 nm with high pulse energy, large aperture, SPAD/ADC histogramming, and multi-echo has the mature supply chain and can reach 250 m, but per-point velocity must come from temporal tracking or spatial consistency, and mutual interference needs mitigation.
+    answer: `AMCW is ruled out for 250 m quantitatively: unambiguous range $R_{max}=c/(2f_m)$ requires $f_m\\le c/(2\\times250\\,\\text{m})=600\\,\\text{kHz}$, and such a low modulation frequency gives poor phase-based range precision and makes ambient/multipath rejection harder; it is a camera-style short-range tool. The real contest is coherent FMCW versus pulsed dToF with velocity from tracking or multi-static processing.
+**FMCW** gives per-point Doppler and coherent ambient-light/interference rejection, valuable at 250 m, but requires low-phase-noise linear chirps, narrow-linewidth 1550 nm (or advanced 905 nm) lasers, polarisation-maintaining optics, high-speed ADCs/FFTs, and thermal control; cost and maturity are the risk. **Pulsed dToF** at 1550 nm with high pulse energy, large aperture, SPAD/ADC histogramming, and multi-echo has the mature supply chain and can reach 250 m, but it gives up native per-point velocity: velocity must come from temporal tracking or spatial consistency, and mutual interference needs mitigation.
 A defensible plan might baseline 1550 nm pulsed dToF for schedule and run FMCW as a parallel research track, gated by measured chirp linearity, point rate, and BOM cost.`,
     promptFigure: 'fig-ranging-waveforms',
     terms: ['fmcw', 'direct-tof', 'amcw', 'doppler-velocity', 'coherent-detection', '1550-nm', 'eye-safety'],
