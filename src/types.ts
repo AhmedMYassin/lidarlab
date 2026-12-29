@@ -46,6 +46,19 @@ export interface Rubric {
   redFlags: string[];
 }
 
+/** Spoken-answer layers: the full `answer` field is the depth version. */
+export interface AnswerLayers {
+  thirtySeconds: string;
+  threeMinutes: string;
+}
+
+/** How a mid-level, senior, and staff engineer would answer differently. */
+export interface LevelSignals {
+  mid: string;
+  senior: string;
+  staff: string;
+}
+
 export type Grade = 0 | 1 | 2 | 3;
 
 export interface CodeSample {
@@ -124,6 +137,8 @@ export interface Card {
   code?: CodeSample;
   checklist?: string[];
   followUps?: string[];
+  answerLayers?: AnswerLayers;
+  levelSignals?: LevelSignals;
   /** Bibliography IDs resolved to `references` in content/index.ts. */
   refs: string[];
   references?: Resource[];
@@ -171,6 +186,8 @@ export interface Lab {
   artifact: Artifact;
   rubric: Rubric;
   staffSignal?: string[];
+  answerLayers?: AnswerLayers;
+  levelSignals?: LevelSignals;
   familyId: string;
   standard?: string;
 }
@@ -216,8 +233,27 @@ export interface AtlasEntry {
   terms: string[];
 }
 
+export interface TrackWeek {
+  week: number;
+  title: string;
+  focus: string;
+  families: string[];
+  labs: string[];
+  outcome: string;
+  hardwareOptional?: string;
+}
+
+export interface LearningTrack {
+  id: string;
+  name: string;
+  audience: string;
+  description: string;
+  roleId: RoleOverlay['id'];
+  weeks: TrackWeek[];
+}
+
 export interface RoleOverlay {
-  id: 'broad' | 'hardware' | 'perception' | 'systems' | 'validation' | 'research';
+  id: 'broad' | 'hardware' | 'perception' | 'systems' | 'validation' | 'research' | 'software';
   name: string;
   description: string;
   topics: string[];

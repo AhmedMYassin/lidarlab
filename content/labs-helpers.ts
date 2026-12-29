@@ -1,4 +1,4 @@
-import type { Artifact, CodeSample, Lab, LabKind, Level, Rubric } from '../src/types';
+import type { AnswerLayers, Artifact, CodeSample, Lab, LabKind, Level, LevelSignals, Rubric } from '../src/types';
 import { familyMeta } from './cards/helpers';
 
 export interface LabSeed {
@@ -21,6 +21,8 @@ export interface LabSeed {
   minutes?: number;
   rubric: [string[], string[]];
   staffSignal?: string[];
+  answerLayers?: AnswerLayers;
+  levelSignals?: LevelSignals;
   standard?: string;
 }
 
@@ -39,6 +41,20 @@ const defaultMinutes: Record<LabKind, number> = {
   design: 40,
   incident: 45,
 };
+
+function deriveLayers(answer: string): AnswerLayers {
+  const paragraphs = answer.split(/\n+/).map((line) => line.trim()).filter(Boolean);
+  const clip = (text: string, max: number) => {
+    if (text.length <= max) return text;
+    const cut = text.slice(0, max);
+    const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('; '));
+    return end > 120 ? cut.slice(0, end + 1) : `${cut.trimEnd()}…`;
+  };
+  return {
+    thirtySeconds: clip(paragraphs[0] ?? answer, 380),
+    threeMinutes: clip(paragraphs.slice(0, 2).join(' '), 950),
+  };
+}
 
 export function lab(seed: LabSeed): Lab {
   const meta = familyMeta[seed.family];
@@ -67,6 +83,12 @@ export function lab(seed: LabSeed): Lab {
     scope: meta.domain === 'systems' ? 'vehicle' : 'module',
     artifact: artifactByKind[seed.kind],
     rubric,
+    answerLayers: seed.answerLayers ?? deriveLayers(seed.modelAnswer),
+    levelSignals: seed.levelSignals ?? {
+      mid: 'Solves the central task with the main assumptions stated.',
+      senior: 'Quantifies the result, covers edge cases and failure modes, and specifies verification.',
+      staff: 'Defines the system trade-off, validation gate, and organisational follow-through with measurable evidence.',
+    },
     ...(seed.staffSignal
       ? { staffSignal: seed.staffSignal }
       : seed.level >= 3

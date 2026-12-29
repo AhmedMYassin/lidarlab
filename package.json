@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "validate": "tsx scripts/validate-content.ts"
+    "validate": "tsx scripts/validate-content.ts",
+    "test": "tsx scripts/test-content.ts",
+    "recompute": "tsx scripts/test-content.ts"
   },
   "dependencies": {
     "@fontsource-variable/ibm-plex-sans": "^6.0.1",

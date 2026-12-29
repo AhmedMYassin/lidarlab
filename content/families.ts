@@ -203,6 +203,50 @@ export const families: ConceptFamily[] = [
     summary:
       'Practise end-to-end design, incident postmortems, paper critique, and structured answers that state assumptions, trade-offs, evidence, and failure modes.',
   },
+  {
+    id: 'software-geometry',
+    title: 'Software geometry and data structures',
+    phase: 6,
+    domain: 'pointcloud',
+    competency: 'preprocessing-representation',
+    problem:
+      'A perception stack is only as fast and correct as its spatial data structures and numerical code. Naive scans over 100k+ points, float drift, nondeterministic iteration, and hidden allocations turn good algorithms into missed frame deadlines.',
+    summary:
+      'Build C++ fluency for LiDAR geometry: layout and cache behaviour, k-d trees, voxel hashing, DBSCAN clustering, ICP/NDT registration, and deterministic benchmarking.',
+  },
+  {
+    id: 'software-runtime',
+    title: 'Real-time runtime, middleware and deployment',
+    phase: 9,
+    domain: 'systems',
+    competency: 'systems-mlops',
+    problem:
+      'Sensors, drivers, middleware, accelerators, and schedulers share one vehicle computer. Average throughput can look fine while p99 latency, jitter, copies, or a QoS mismatch breaks a safety function.',
+    summary:
+      'Design and debug the software runtime: concurrency and zero-copy, real-time scheduling, packet drivers, ROS 2/DDS, AUTOSAR Adaptive, GPU/SoC profiling, and INT8 quantisation.',
+  },
+  {
+    id: 'software-assurance',
+    title: 'Safety software, standards and assurance',
+    phase: 9,
+    domain: 'systems',
+    competency: 'adas-safety',
+    problem:
+      'Automotive and AI software must be developed, verified, and argued about in evidence an assessor and regulator can follow. A passing demo or average benchmark is not a safety argument.',
+    summary:
+      'Connect MISRA, ASPICE, SIL/HIL test evidence, UN R171, ISO 8800, cybersecurity, and the evolving global ADS rules to concrete engineering gates.',
+  },
+  {
+    id: 'engineering-leadership',
+    title: 'Ownership, mentoring and incident leadership',
+    phase: 10,
+    domain: 'shared',
+    competency: 'systems-mlops',
+    problem:
+      'Senior and staff engineers create leverage through technical judgement, clear ownership, healthy conflict, and incident leadership—not only through code or physics knowledge.',
+    summary:
+      'Practise structured answers for conflict, mentoring, ownership, and leading a blameless-but-accountable incident review with concrete follow-through.',
+  },
 ];
 
 export const familiesById = new Map(families.map((family) => [family.id, family]));

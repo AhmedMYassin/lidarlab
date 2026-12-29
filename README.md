@@ -12,13 +12,13 @@ LiDARLab is a fork of [BridgeLab](https://github.com/AhmedMYassin/bridgelab) by 
 
 | Content | Count | Notes |
 | --- | ---: | --- |
-| Concept cards | 168 | 18 build-up families across 11 phases; one focused question per card |
-| Labs | 29 | 6 calculation · 8 diagnostic · 5 code · 6 design · 4 incident |
-| Glossary terms | 261 | Canonical IDs, aliases, formulas, units, related terms, card back-links |
+| Concept cards | 186 | 22 build-up families across 11 phases; one focused question per card |
+| Labs | 39 | 7 calculation · 9 diagnostic · 10 code · 8 design · 5 incident |
+| Glossary terms | 293 | Canonical IDs, aliases, formulas, units, related terms, card back-links |
 | Original figures | 42 | Hand-authored SVG diagrams, reproducible plots, synthetic point-cloud renders |
 | Artifact Atlas entries | 12 | Symptom → mechanism → detection cues → sensor/software mitigations |
-| Bibliography sources | 53 | Papers, standards, docs, datasets |
-| Role overlays | 6 | Broad, hardware, perception, systems, validation, research |
+| Bibliography sources | 72 | Papers, standards, docs, datasets |
+| Role overlays | 7 | Broad, hardware, perception, systems, validation, research, software |
 | Mock modes | 2 | Quick drill (5/8/12 prompts) and 8-prompt full-loop simulation |
 
 ### Curriculum phases
@@ -38,8 +38,10 @@ LiDARLab is a fork of [BridgeLab](https://github.com/AhmedMYassin/bridgelab) by 
 | 10 | Integration, interviews, and end-to-end design |
 
 Every card starts with the problem it addresses, asks one focused question, and sits at an ordered step
-inside a concept family. Each has a model answer, rubric, glossary terms, referenced sources, and figures.
-Every numeric claim is conditioned on stated assumptions and linked to a source.
+inside a concept family. Each has a layered answer (30-second, 3-minute, full depth), follow-up questions,
+rubric and level signals, glossary terms, referenced sources, and figures. Every numeric claim is
+conditioned on stated assumptions and linked to a source. A 10-week software-engineer interview track is
+surfaced on the Field Guide page; hardware reading is optional within it.
 
 ### Routes
 
@@ -57,11 +59,11 @@ Every numeric claim is conditioned on stated assumptions and linked to a source.
 
 ### Labs by kind
 
-- **Calculation (6):** link budgets, SNR, photon/point-rate/data-rate budgets, timing/precision.
-- **Diagnostic (8):** triage point clouds, logs, and failure reports from symptom to mitigation.
-- **Code (5):** read short Python/NumPy/C++ preprocessing, NMS, Kalman, and health-code snippets.
-- **Design (6):** make and defend sensor, module, and vehicle architecture trade-offs.
-- **Incident (4):** postmortem field failures and regressions under incomplete evidence.
+- **Calculation (7):** link budgets, SNR, photon/point-rate/data-rate budgets, timing/precision, latency pipeline.
+- **Diagnostic (9):** triage point clouds, logs, and failure reports from symptom to mitigation.
+- **Code (10):** read/fix Python and C++ geometry, NMS, k-d trees, voxel hashing, DBSCAN, ICP/NDT, SPSC concurrency, Kalman, and health-code snippets.
+- **Design (8):** make and defend sensor, module, and vehicle architecture trade-offs.
+- **Incident (5):** postmortem field failures and regressions under incomplete evidence.
 
 ---
 
@@ -73,6 +75,7 @@ Requires Node.js 20+ and npm. CI builds with Node 24.
 npm install      # install dependencies
 npm run dev      # start Vite dev server at http://localhost:5173
 npm run validate # validate content integrity, counts, references, and figures
+npm test         # recompute numeric answers and run rotated-IoU/software-content tests
 npm run build    # typecheck (tsc --noEmit) and build production assets into dist/
 npm run preview  # serve the production build locally
 ```
@@ -87,6 +90,8 @@ The app uses `HashRouter` and Vite's relative `base: './'`, so the production bu
 | `npm run build` | `tsc --noEmit` followed by `vite build` |
 | `npm run preview` | Preview the built `dist/` |
 | `npm run validate` | Runs `scripts/validate-content.ts` with `tsx` |
+| `npm test` | Runs `scripts/test-content.ts`: recomputes numeric answers and tests rotated IoU, software role, layers, labs, and the 10-week track |
+| `npm run recompute` | Alias for `npm test` |
 
 ### Regenerating figures
 
@@ -105,10 +110,12 @@ This writes SVGs to `public/figures/`. No third-party images, photos, or AI-gene
 ```text
 content/            Curriculum, cards, labs, glossary, atlas, figures registry, sources
   cards/            Card content by phase/domain
+  cards/05-software.ts  C++ geometry, runtime, assurance, and leadership cards
+  labs-e.ts         Software C++/runtime/assurance/leadership labs
   labs-*.ts         Lab content by part (aggregated in labs.ts)
-  curriculum.ts     Phases and role overlays
-  families.ts       18 concept families
-  glossary.ts       261 glossary terms
+  curriculum.ts     Phases, role overlays, and the 10-week software-engineer interview track
+  families.ts       22 concept families
+  glossary.ts       293 glossary terms
   atlas.ts          12 artifact atlas entries
   figures.ts        42 figure registry entries
   sources.ts        Bibliography and resolveRefs

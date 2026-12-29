@@ -88,8 +88,20 @@ export function CardAnswer({ card }: { card: Card }) {
       <section className="answer-section">
         <div className="section-label">
           <BookOpen size={15} aria-hidden="true" />
-          Model answer
+          {card.answerLayers ? 'Depth answer (full model answer)' : 'Model answer'}
         </div>
+        {card.answerLayers && (
+          <div className="answer-layers">
+            <section className="answer-layer answer-layer-short">
+              <div className="section-label">30-second answer</div>
+              <Markdown>{card.answerLayers.thirtySeconds}</Markdown>
+            </section>
+            <section className="answer-layer answer-layer-medium">
+              <div className="section-label">3-minute answer</div>
+              <Markdown>{card.answerLayers.threeMinutes}</Markdown>
+            </section>
+          </div>
+        )}
         <Markdown>{card.answer}</Markdown>
       </section>
 
@@ -149,6 +161,7 @@ export function CardAnswer({ card }: { card: Card }) {
       <RubricChecklist
         rubric={card.rubric}
         staffSignal={card.staffSignal}
+        levelSignals={card.levelSignals}
         standard={card.standard}
       />
 

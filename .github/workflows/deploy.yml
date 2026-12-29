@@ -33,6 +33,9 @@ jobs:
       - name: Validate content
         run: npm run validate
 
+      - name: Recompute numerics and run geometry/content tests
+        run: npm test
+
       - name: Build
         run: npm run build
 

@@ -1,4 +1,4 @@
-import type { Phase, RoleOverlay } from '../src/types';
+import type { LearningTrack, Phase, RoleOverlay } from '../src/types';
 
 export const phases: Phase[] = [
   {
@@ -128,6 +128,114 @@ export const roles: RoleOverlay[] = [
     description: 'Read papers critically, compare benchmark methods, and identify assumptions and failure modes.',
     topics: ['SOTA detectors', 'Fusion', 'Benchmarks', 'Paper reading'],
   },
+  {
+    id: 'software',
+    name: 'Software engineering',
+    description: 'C++ geometry and data structures, real-time/concurrency/zero-copy pipelines, ROS 2/DDS and AUTOSAR Adaptive, profiling and quantisation, safety software process, and technical leadership.',
+    topics: ['C++ & algorithms', 'Real-time concurrency', 'ROS 2/DDS', 'AUTOSAR Adaptive', 'SIL/HIL & ASPICE', 'Leadership'],
+  },
 ];
+
+export const softwareEngineerTrack: LearningTrack = {
+  id: 'software-interview-10-week',
+  name: '10-week software-engineer interview track',
+  audience: 'Software engineers preparing for LiDAR perception, embedded/real-time, or ADAS platform interviews.',
+  description:
+    'A ten-week, project-backed interview track. Hardware physics is kept as optional reading so software candidates can explain the sensor constraints that drive their code without turning into an optics course.',
+  roleId: 'software',
+  weeks: [
+    {
+      week: 1,
+      title: 'LiDAR stack, data formats and C++ cost model',
+      focus: 'Trace photon-to-point and point-to-detection; read point-cloud layouts (SoA vs AoS, float32 vs 16-bit, timestamps, rings); reason about cache locality, padding and alignment; write a C++ point type and benchmark loop.',
+      families: ['software-geometry', 'point-cloud-anatomy'],
+      labs: ['lab-software-kdtree-radius-cpp'],
+      outcome: 'Explain where a point cloud spends memory and CPU, and estimate the cost of a scan-processing stage before coding it.',
+      hardwareOptional: 'Read chain-photon-budget and optics/SNR cards only to know which sensor conditions change data rates and noise.',
+    },
+    {
+      week: 2,
+      title: 'Spatial data structures: k-d trees and voxel hashing',
+      focus: 'Radius/kNN search complexity, balanced trees vs flat arrays, voxel hashing, collision handling, and deterministic iteration for safety-critical outputs.',
+      families: ['software-geometry'],
+      labs: ['lab-software-kdtree-radius-cpp', 'lab-software-voxel-hash-cpp'],
+      outcome: 'Choose a spatial index for nearest-neighbour, ground/ROI queries, or map storage and defend its worst-case latency and memory.',
+      hardwareOptional: 'Optional: read beam divergence and footprint cards to connect angular sampling to spatial search density.',
+    },
+    {
+      week: 3,
+      title: 'Clustering and obstacle segmentation in C++',
+      focus: 'Euclidean clustering, DBSCAN parameters, spatial hashing for neighbourhood queries, degenerate clusters, deterministic ordering, and per-frame latency.',
+      families: ['software-geometry', 'segmentation-tracking'],
+      labs: ['lab-software-dbscan-cpp'],
+      outcome: 'Implement and debug a DBSCAN/euclidean clustering variant and explain failure cases (bridging, sparse far objects, tuning eps/minPts).',
+      hardwareOptional: 'Optional: scan pattern and point density cards explain why eps fails at long range.',
+    },
+    {
+      week: 4,
+      title: 'Registration: ICP and NDT',
+      focus: 'Point-to-point vs point-to-plane ICP, correspondences and outlier rejection, NDT voxelisation and Newton optimisation, convergence checks, and determinism.',
+      families: ['software-geometry', 'calibration'],
+      labs: ['lab-software-icp-ndt-cpp'],
+      outcome: 'Diagnose non-convergence/local minima and choose ICP vs NDT for a scan-matching or calibration task with stated runtime bounds.',
+      hardwareOptional: 'Optional: calibration and time-sync cards motivate initial guesses and motion compensation.',
+    },
+    {
+      week: 5,
+      title: 'Concurrency, zero-copy and real-time scheduling',
+      focus: 'SPSC/MPSC queues, atomics and memory ordering, avoiding copies with shared buffers/loan APIs, priority inversion, PREEMPT_RT, cache/bus contention, and jitter vs mean latency.',
+      families: ['software-runtime'],
+      labs: ['lab-software-spsc-ring-cpp', 'lab-latency-pipeline-budget'],
+      outcome: 'Design a bounded-latency sensor-to-perception pipeline with explicit ownership, back-pressure, and worst-case timing evidence.',
+      hardwareOptional: 'Optional: latency-budget card relates 100 ms to vehicle travel.',
+    },
+    {
+      week: 6,
+      title: 'Packet drivers, ROS 2/DDS, and AUTOSAR Adaptive',
+      focus: 'Socket/UDP/TSN receive loops, batching and kernel bypass, PTP timestamps, DDS QoS (reliability, durability, deadline, ownership), ROS 2 executors, and Adaptive AUTOSAR services.',
+      families: ['software-runtime'],
+      labs: ['lab-software-ros2-dds-diagnostic'],
+      outcome: 'Debug drops, stale samples, and latency spikes at the middleware/driver boundary and justify a middleware architecture.',
+      hardwareOptional: 'Optional: system architecture data-rate card grounds bandwidth sizing.',
+    },
+    {
+      week: 7,
+      title: 'GPU/SoC profiling and INT8 quantisation',
+      focus: 'Amdahl law, roofline thinking, CPU/GPU/NPU contention, memory bandwidth, TensorRT/ONNX quantisation, calibration datasets, per-channel scales, and accuracy/latency regression gates.',
+      families: ['software-runtime'],
+      labs: ['lab-gpu-int8-profiling'],
+      outcome: 'Produce a profiling plan and a defensible INT8 deployment gate that checks per-range recall, not just average mAP.',
+      hardwareOptional: 'Optional: point-rate and data-rate cards bound the I/O side of the profile.',
+    },
+    {
+      week: 8,
+      title: 'Safety software: MISRA, ASPICE, SIL/HIL and standards',
+      focus: 'MISRA C++ rules and deviations, ASPICE process levels and traceability, SIL vs HIL test coverage, fault injection, UN R171/UN R157, ISO 8800 AI safety, and the June 2026 global ADS rules.',
+      families: ['software-assurance'],
+      labs: ['lab-software-assurance-sil-hil'],
+      outcome: 'Map a code change to requirements, tests, safety evidence, and a release gate an assessor would accept.',
+      hardwareOptional: 'Optional: ISO 26262/SOTIF cards explain the system safety context.',
+    },
+    {
+      week: 9,
+      title: 'Field failures, ownership and incident leadership',
+      focus: 'Lead a blameless but accountable postmortem, separate triggering condition from contributing process gaps, write a corrective-action plan with owners/dates, and communicate across teams.',
+      families: ['engineering-leadership', 'software-assurance'],
+      labs: ['lab-incident-software-leadership'],
+      outcome: 'Run a postmortem that produces testable corrective actions and protects psychological safety while owning outcomes.',
+      hardwareOptional: 'Optional: field incident labs show LiDAR-specific failure chains.',
+    },
+    {
+      week: 10,
+      title: 'Mock loops and behavioural stories',
+      focus: 'Timed coding, system design and review questions plus STAR stories for conflict, mentoring, ownership, ambiguity, and safety pushback; close gaps with targeted review.',
+      families: ['engineering-leadership', 'interview'],
+      labs: ['lab-latency-pipeline-budget', 'lab-software-icp-ndt-cpp'],
+      outcome: 'Deliver a 30-second, 3-minute, and depth answer per topic and pass a full mock loop with level-specific feedback.',
+    },
+  ],
+};
+
+export const tracks: LearningTrack[] = [softwareEngineerTrack];
 
 export const phasesById = new Map(phases.map((phase) => [phase.id, phase]));

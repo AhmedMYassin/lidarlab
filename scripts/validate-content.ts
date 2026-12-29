@@ -36,14 +36,14 @@ import type {
 } from '../src/types';
 
 const EXPECTED = {
-  cards: 168,
-  labs: 29,
-  terms: 261,
+  cards: 186,
+  labs: 39,
+  terms: 293,
   figures: 42,
   atlas: 12,
   phases: 11,
-  roles: 6,
-  families: 18,
+  roles: 7,
+  families: 22,
   visualLessons: 3,
 };
 
@@ -91,14 +91,18 @@ const FAMILY_COUNTS: Record<string, number> = {
   'adas-safety': 11,
   'system-design': 7,
   interview: 6,
+  'software-geometry': 5,
+  'software-runtime': 5,
+  'software-assurance': 4,
+  'engineering-leadership': 4,
 };
 
 const LAB_KIND_COUNTS: Record<LabKind, number> = {
-  calculation: 6,
-  diagnostic: 8,
-  code: 5,
-  design: 6,
-  incident: 4,
+  calculation: 7,
+  diagnostic: 9,
+  code: 10,
+  design: 8,
+  incident: 5,
 };
 
 const DOMAINS: Domain[] = ['hardware', 'pointcloud', 'perception', 'systems', 'shared'];
@@ -133,7 +137,7 @@ const COMPETENCIES: Competency[] = [
   'systems-mlops',
 ];
 const CODE_LANGUAGES: CodeSample['language'][] = ['python', 'cpp', 'bash', 'yaml', 'json', 'text'];
-const ROLE_IDS = ['broad', 'hardware', 'perception', 'systems', 'validation', 'research'];
+const ROLE_IDS = ['broad', 'hardware', 'perception', 'systems', 'validation', 'research', 'software'];
 
 const errors: string[] = [];
 const warnings: string[] = [];

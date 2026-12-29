@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react';
 import { CheckCircle2, ShieldAlert, Target } from 'lucide-react';
-import type { Rubric } from '../types';
+import type { LevelSignals, Rubric } from '../types';
 import { InlineMarkdown } from './Markdown';
 
 export function RubricChecklist({
   rubric,
   staffSignal,
+  levelSignals,
   standard,
   title = 'Self-check against the rubric',
 }: {
   rubric?: Rubric;
   staffSignal?: string[];
+  levelSignals?: LevelSignals;
   standard?: string;
   title?: string;
 }) {
@@ -21,7 +23,7 @@ export function RubricChecklist({
     setChecked(new Set());
   }, [rubricKey]);
 
-  if (!rubric && (!staffSignal || staffSignal.length === 0) && !standard) return null;
+  if (!rubric && (!staffSignal || staffSignal.length === 0) && !levelSignals && !standard) return null;
 
   const toggle = (index: number) => {
     setChecked((previous) => {
@@ -76,6 +78,20 @@ export function RubricChecklist({
               </li>
             ))}
           </ul>
+        </div>
+      )}
+
+      {levelSignals && (
+        <div className="level-signals">
+          <div className="rubric-flags-title">
+            <Target size={14} aria-hidden="true" />
+            How the bar changes with level
+          </div>
+          <dl className="level-signal-grid">
+            <div><dt>Mid</dt><dd><InlineMarkdown>{levelSignals.mid}</InlineMarkdown></dd></div>
+            <div><dt>Senior</dt><dd><InlineMarkdown>{levelSignals.senior}</InlineMarkdown></dd></div>
+            <div><dt>Staff</dt><dd><InlineMarkdown>{levelSignals.staff}</InlineMarkdown></dd></div>
+          </dl>
         </div>
       )}
 

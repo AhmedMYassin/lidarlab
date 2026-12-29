@@ -144,7 +144,7 @@ export function LabListPage() {
         }
         description={
           kind === 'all'
-            ? '29 labs across five kinds. Every lab is a realistic LiDAR scenario with a model analysis, a rubric, glossary terms, and figures.'
+            ? `${labs.length} labs across five kinds. Every lab is a realistic LiDAR scenario with a model analysis, a rubric, glossary terms, and figures.`
             : meta?.description
         }
         actions={
@@ -449,14 +449,27 @@ export function LabDetailPage() {
               <section className="answer-section lab-answer">
                 <div className="section-label">
                   <Icon size={15} aria-hidden="true" />
-                  Model analysis
+                  {lab.answerLayers ? 'Depth analysis (full model answer)' : 'Model analysis'}
                 </div>
+                {lab.answerLayers && (
+                  <div className="answer-layers">
+                    <section className="answer-layer answer-layer-short">
+                      <div className="section-label">30-second answer</div>
+                      <Markdown>{lab.answerLayers.thirtySeconds}</Markdown>
+                    </section>
+                    <section className="answer-layer answer-layer-medium">
+                      <div className="section-label">3-minute answer</div>
+                      <Markdown>{lab.answerLayers.threeMinutes}</Markdown>
+                    </section>
+                  </div>
+                )}
                 <Markdown>{lab.modelAnswer}</Markdown>
               </section>
 
               <RubricChecklist
                 rubric={lab.rubric}
                 staffSignal={lab.staffSignal}
+                levelSignals={lab.levelSignals}
                 standard={lab.standard}
               />
 

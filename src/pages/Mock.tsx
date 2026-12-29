@@ -307,6 +307,7 @@ function MockAnswer({ item }: { item: MockItem }) {
       <RubricChecklist
         rubric={item.lab.rubric}
         staffSignal={item.lab.staffSignal}
+        levelSignals={item.lab.levelSignals}
         standard={item.lab.standard}
       />
       {item.lab.checklist && item.lab.checklist.length > 0 && (

@@ -181,7 +181,7 @@ export function sanitizeStore(raw: unknown): ProgressStore {
       settings.dailyNewLimit = Math.max(0, Math.min(50, Math.round(raw.settings.dailyNewLimit)));
     }
     if (Array.isArray(raw.settings.roles)) {
-      const allowed = new Set(['broad', 'hardware', 'perception', 'systems', 'validation', 'research']);
+      const allowed = new Set(['broad', 'hardware', 'perception', 'systems', 'validation', 'research', 'software']);
       const roles = raw.settings.roles.filter(
         (role): role is Settings['roles'][number] => typeof role === 'string' && allowed.has(role),
       );

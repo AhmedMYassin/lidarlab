@@ -1,4 +1,5 @@
 import type {
+  AnswerLayers,
   Artifact,
   Card,
   CardType,
@@ -6,6 +7,7 @@ import type {
   Competency,
   Domain,
   Level,
+  LevelSignals,
   Rubric,
   Scope,
   Solution,
@@ -37,6 +39,10 @@ export const familyMeta: Record<string, FamilyMeta> = {
   'adas-safety': { phase: 9, domain: 'systems', competency: 'adas-safety', figure: 'fig-adas-levels' },
   'system-design': { phase: 9, domain: 'systems', competency: 'systems-mlops', figure: 'fig-system-architecture' },
   interview: { phase: 10, domain: 'shared', competency: 'systems-mlops', figure: 'fig-end-to-end-stack' },
+  'software-geometry': { phase: 6, domain: 'pointcloud', competency: 'preprocessing-representation', figure: 'fig-preprocessing-pipeline' },
+  'software-runtime': { phase: 9, domain: 'systems', competency: 'systems-mlops', figure: 'fig-system-architecture' },
+  'software-assurance': { phase: 9, domain: 'systems', competency: 'adas-safety', figure: 'fig-adas-levels' },
+  'engineering-leadership': { phase: 10, domain: 'shared', competency: 'systems-mlops', figure: 'fig-end-to-end-stack' },
 };
 
 export interface CardSeed {
@@ -68,6 +74,8 @@ export interface CardSeed {
   solutions?: Solution[];
   checklist?: string[];
   followUps?: string[];
+  answerLayers?: AnswerLayers;
+  levelSignals?: LevelSignals;
   staffSignal?: string[];
   standard?: string;
 }
@@ -94,6 +102,21 @@ const defaultScope: Record<Domain, Scope> = {
 };
 
 const defaultMinutes: Record<Level, number> = { 1: 3, 2: 5, 3: 7, 4: 10 };
+
+/** Derive a concise spoken layer from the opening paragraphs when not authored explicitly. */
+function deriveLayers(answer: string): AnswerLayers {
+  const paragraphs = answer.split(/\n+/).map((line) => line.trim()).filter(Boolean);
+  const clip = (text: string, max: number) => {
+    if (text.length <= max) return text;
+    const cut = text.slice(0, max);
+    const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('; '));
+    return end > 120 ? cut.slice(0, end + 1) : `${cut.trimEnd()}…`;
+  };
+  return {
+    thirtySeconds: clip(paragraphs[0] ?? answer, 380),
+    threeMinutes: clip(paragraphs.slice(0, 2).join(' '), 950),
+  };
+}
 
 /** Compact constructor that fills consistent metadata defaults. */
 export function c(seed: CardSeed): Card {
@@ -132,6 +155,12 @@ export function c(seed: CardSeed): Card {
     ...(seed.solutions ? { solutions: seed.solutions } : {}),
     ...(seed.checklist ? { checklist: seed.checklist } : {}),
     ...(seed.followUps ? { followUps: seed.followUps } : {}),
+    answerLayers: seed.answerLayers ?? deriveLayers(seed.answer),
+    levelSignals: seed.levelSignals ?? {
+      mid: 'States the mechanism and correct terminology for the core case.',
+      senior: 'Quantifies the trade-off, names failure modes and edge conditions, and proposes how to verify them.',
+      staff: 'Frames the system-level contract, cross-team trade-offs, and evidence or gates that make the answer defensible at scale.',
+    },
     ...(seed.standard ? { standard: seed.standard } : {}),
     ...(seed.staffSignal
       ? { staffSignal: seed.staffSignal }

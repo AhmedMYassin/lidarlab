@@ -19,7 +19,7 @@ import {
   Sparkles,
   Target,
 } from 'lucide-react';
-import { cards, families, labs, phases, roles } from '../../content';
+import { cards, families, glossary, labs, phases, roles } from '../../content';
 import { useProgress } from '../context/ProgressContext';
 import { InlineMarkdown } from '../components/Markdown';
 import {
@@ -170,7 +170,7 @@ export function Dashboard() {
           <p className="hero-description">
             {cards.length} leveled concept cards across {families.length} concept families and {phases.length}{' '}
             phases, {labs.length} calculation, diagnostic, code, design, and incident labs, an artifact atlas,
-            a {261}-term glossary, and original figures. Every number is conditioned and sourced; everything
+            a {glossary.length}-term glossary, and original figures. Every number is conditioned and sourced; everything
             runs local-first in this browser.
           </p>
           <div className="hero-actions">

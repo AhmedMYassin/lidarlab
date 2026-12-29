@@ -6,11 +6,12 @@ import { perceptionCoreCards } from './cards/03-perception-a';
 import { perceptionAppliedCards } from './cards/03-perception-b';
 import { calibrationHealthCards } from './cards/04-systems-a';
 import { systemsInterviewCards } from './cards/04-systems-b';
+import { softwareCards } from './cards/05-software';
 import { rawLabs } from './labs';
 import { glossary as rawGlossary } from './glossary';
 import { figures, figuresById } from './figures';
 import { atlas, atlasById } from './atlas';
-import { phases, roles } from './curriculum';
+import { phases, roles, tracks } from './curriculum';
 import { families, familiesById } from './families';
 import { sources, resolveRefs } from './sources';
 import { visualLessons } from './visual-lessons';
@@ -24,6 +25,7 @@ export const cards: Card[] = [
   ...perceptionAppliedCards,
   ...calibrationHealthCards,
   ...systemsInterviewCards,
+  ...softwareCards,
 ].map((card) => ({ ...card, references: resolveRefs(card.refs) }));
 
 /** All 29 labs, each with its bibliography references resolved. */
@@ -40,7 +42,7 @@ export const glossaryById = new Map(glossary.map((term) => [term.id, term]));
 export const cardsById = new Map(cards.map((card) => [card.id, card]));
 export const labsById = new Map(labs.map((lab) => [lab.id, lab]));
 
-export { figures, figuresById, atlas, atlasById, phases, roles, families, familiesById, sources, visualLessons };
+export { figures, figuresById, atlas, atlasById, phases, roles, tracks, families, familiesById, sources, visualLessons };
 export { resolveRefs };
 
 /** Labs grouped by kind for the Labs page. */

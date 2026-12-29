@@ -18,6 +18,7 @@ import {
   Target,
 } from 'lucide-react';
 import { PageHeader } from '../components/ui';
+import { cards, families, glossary, labs, phases, tracks } from '../../content';
 
 const TRIAGE_PASS = [
   {
@@ -102,13 +103,13 @@ const PRACTICE_LINKS = [
     to: '/learn',
     icon: BookOpen,
     title: 'Concept bank',
-    body: '168 leveled Q&A cards in 18 build-up families across 11 phases.',
+    body: `${cards.length} leveled Q&A cards in ${families.length} build-up families across ${phases.length} phases, with layered 30-second/3-minute/depth answers and follow-ups.`,
   },
   {
     to: '/labs',
     icon: FlaskConical,
     title: 'Five lab kinds',
-    body: '29 calculation, diagnostic, code, design, and incident labs with rubrics.',
+    body: `${labs.length} calculation, diagnostic, code (Python and C++), design, and incident labs with rubrics.`,
   },
   {
     to: '/atlas',
@@ -120,7 +121,7 @@ const PRACTICE_LINKS = [
     to: '/glossary',
     icon: Library,
     title: 'Glossary',
-    body: '260+ canonical terms with formulas, units, aliases, and card back-links.',
+    body: `${glossary.length} canonical terms with formulas, units, aliases, and card back-links.`,
   },
   {
     to: '/mock',
@@ -296,6 +297,46 @@ export function FieldGuide() {
           </p>
         </section>
       </div>
+
+      {tracks.map((track) => (
+        <section className="panel" key={track.id}>
+          <div className="panel-head">
+            <div>
+              <p className="eyebrow">Interview track · {track.audience}</p>
+              <h2>{track.name}</h2>
+            </div>
+            <Target size={18} className="muted" aria-hidden="true" />
+          </div>
+          <p className="panel-note">{track.description}</p>
+          <div className="playbook-practice-grid">
+            {track.weeks.map((week) => (
+              <article className="playbook-practice-card" key={week.week}>
+                <span className="playbook-practice-icon">W{week.week}</span>
+                <div>
+                  <strong>{week.title}</strong>
+                  <p>{week.focus}</p>
+                  <p className="panel-note">
+                    Outcome: {week.outcome}
+                    {week.hardwareOptional ? ` · ${week.hardwareOptional}` : ''}
+                  </p>
+                  <div className="tag-row">
+                    {week.families.map((familyId) => (
+                      <Link key={familyId} to={`/learn?family=${familyId}`} className="tag">
+                        #{familyId}
+                      </Link>
+                    ))}
+                    {week.labs.map((labId) => (
+                      <Link key={labId} to={`/labs/${labs.find((lab) => lab.id === labId)?.kind ?? 'code'}/${labId}`} className="tag">
+                        lab:{labId}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      ))}
 
       <section className="panel">
         <div className="panel-head">
