@@ -10,6 +10,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { cards, cardsById, familiesById, phases } from '../../content';
+import { visualLessonsByFamily } from '../../content/visual-lessons';
 import { useProgress } from '../context/ProgressContext';
 import { formatDue, formatRelative, scheduleCard } from '../lib/progress';
 import { cardCompetency, cardLevel } from '../lib/ui';
@@ -43,6 +44,7 @@ export function CardDetail() {
   const progress = card ? store.cards[card.id] : undefined;
   const phase = card ? phases.find((item) => item.id === card.phase) : undefined;
   const family = card ? familiesById.get(card.familyId) : undefined;
+  const visualLesson = family ? visualLessonsByFamily.get(family.id) : undefined;
   const siblings = useMemo(() => {
     if (!card) return [];
     return cards
@@ -120,9 +122,20 @@ export function CardDetail() {
           <ArrowLeft size={16} aria-hidden="true" />
           Concept bank
         </Link>
-        <span className="study-nav-progress">
-          {phases.findIndex((item) => item.id === card.phase) + 1} / {phases.length} phases
-        </span>
+        <div className="study-nav-actions">
+          {visualLesson && (
+            <Link
+              to={`/learn/${visualLesson.anchorCardId}/visual`}
+              className="btn btn-secondary btn-small visual-card-link"
+            >
+              <Sparkles size={14} aria-hidden="true" />
+              Visual walkthrough
+            </Link>
+          )}
+          <span className="study-nav-progress">
+            {phases.findIndex((item) => item.id === card.phase) + 1} / {phases.length} phases
+          </span>
+        </div>
       </div>
 
       <article className="study-card">

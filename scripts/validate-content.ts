@@ -18,6 +18,7 @@ import {
   phases,
   roles,
   sources,
+  visualLessons,
 } from '../content';
 import { sourceIds } from '../content/sources';
 import type {
@@ -43,7 +44,33 @@ const EXPECTED = {
   phases: 11,
   roles: 6,
   families: 18,
+  visualLessons: 3,
 };
+
+const VISUAL_SCENE_IDS = [
+  'chain-overview',
+  'range-time',
+  'spherical',
+  'photon-budget',
+  'point-attributes',
+  'accuracy-precision',
+  'frames',
+  'range-bias',
+  'artifact-direct',
+  'single-bounce',
+  'multi-bounce',
+  'artifact-triage',
+  'glass-layers',
+  'ghost-diagnose',
+  'ghost-mitigate',
+  'scan-timeline',
+  'translation-shear',
+  'yaw-shear',
+  'deskew-transform',
+  'pipeline-order',
+  'motion-symptoms',
+  'motion-test',
+];
 
 const FAMILY_COUNTS: Record<string, number> = {
   'photon-to-point': 8,
@@ -490,6 +517,123 @@ function validateAtlas(
   }
 }
 
+function validateVisualLessons(
+  familyMap: Map<string, (typeof families)[number]>,
+  cardMap: Map<string, Card>,
+): void {
+  if (visualLessons.length !== EXPECTED.visualLessons) {
+    fail(
+      'visualLessons',
+      `expected ${EXPECTED.visualLessons} visual lessons, found ${visualLessons.length}`,
+    );
+  }
+  const lessonIds = new Set<string>();
+  const familiesSeen = new Set<string>();
+  const anchorsSeen = new Set<string>();
+  for (const lesson of visualLessons) {
+    const scope = `visualLesson:${lesson.id}`;
+    if (!isNonEmptyString(lesson.id)) fail(scope, 'id must be non-empty');
+    if (lessonIds.has(lesson.id)) fail(scope, 'duplicate visual lesson id');
+    lessonIds.add(lesson.id);
+    if (!isNonEmptyString(lesson.title) || !isNonEmptyString(lesson.eyebrow) || !isNonEmptyString(lesson.blurb)) {
+      fail(scope, 'title, eyebrow, and blurb must be non-empty');
+    }
+    const family = familyMap.get(lesson.familyId);
+    if (!family) {
+      fail(scope, `unknown familyId “${lesson.familyId}”`);
+    } else {
+      if (familiesSeen.has(lesson.familyId)) fail(scope, 'duplicate walkthrough for one family');
+      familiesSeen.add(lesson.familyId);
+      if (lesson.phase !== family.phase) fail(scope, `phase ${lesson.phase} does not match family phase ${family.phase}`);
+      if (lesson.domain !== family.domain) fail(scope, `domain “${lesson.domain}” does not match family domain “${family.domain}”`);
+    }
+    const anchor = cardMap.get(lesson.anchorCardId);
+    if (!anchor) {
+      fail(scope, `unknown anchorCardId “${lesson.anchorCardId}”`);
+    } else {
+      if (anchor.familyId !== lesson.familyId) {
+        fail(scope, `anchor card “${anchor.id}” belongs to “${anchor.familyId}”, not “${lesson.familyId}”`);
+      }
+      if (anchorsSeen.has(anchor.id)) fail(scope, `duplicate anchor card “${anchor.id}”`);
+      anchorsSeen.add(anchor.id);
+    }
+    if (!Number.isInteger(lesson.phase) || lesson.phase < 0 || lesson.phase >= EXPECTED.phases) {
+      fail(scope, `invalid phase “${String(lesson.phase)}”`);
+    }
+    if (!DOMAINS.includes(lesson.domain)) fail(scope, `unknown domain “${String(lesson.domain)}”`);
+    if (!Array.isArray(lesson.steps) || lesson.steps.length === 0) {
+      fail(scope, 'steps must be a non-empty array');
+      continue;
+    }
+    if (!Array.isArray(lesson.chapters) || lesson.chapters.length === 0) {
+      fail(scope, 'chapters must be a non-empty array');
+    }
+    const chapterIds = new Set<string>();
+    const stepIds = new Set<string>();
+    for (const step of lesson.steps) {
+      const stepScope = `${scope}:step:${step.id || '?'}`;
+      if (!isNonEmptyString(step.id)) fail(scope, 'step id must be non-empty');
+      if (stepIds.has(step.id)) fail(stepScope, 'duplicate step id within lesson');
+      stepIds.add(step.id);
+      for (const field of ['kicker', 'title', 'summary', 'concept', 'takeaway'] as const) {
+        if (!isNonEmptyString(step[field])) fail(stepScope, `${field} must be non-empty`);
+        else checkMathAndFences(stepScope, field, step[field]);
+      }
+      if (!VISUAL_SCENE_IDS.includes(step.scene)) {
+        fail(stepScope, `unknown visual scene “${String(step.scene)}”`);
+      }
+      checkStringArray(stepScope, 'points', step.points, { min: 2, unique: false });
+      if (!Array.isArray(step.models) || step.models.length === 0) {
+        fail(stepScope, 'models must be a non-empty array');
+      } else {
+        step.models.forEach((model, index) => {
+          if (!isNonEmptyString(model.label) || !isNonEmptyString(model.value)) {
+            fail(stepScope, `models[${index}] needs a label and value`);
+          } else {
+            checkMathAndFences(stepScope, `models[${index}].value`, model.value);
+          }
+        });
+      }
+      const cardIds = checkStringArray(stepScope, 'cardIds', step.cardIds, { min: 1 });
+      for (const id of cardIds) {
+        if (!cardMap.has(id)) fail(stepScope, `unknown card id “${id}”`);
+      }
+      if (family && !cardIds.some((id) => cardMap.get(id)?.familyId === lesson.familyId)) {
+        fail(stepScope, 'step must link at least one card from its own family');
+      }
+      for (const id of checkStringArray(stepScope, 'refs', step.refs, { min: 1 })) {
+        if (!sourceIds.has(id)) fail(stepScope, `unknown source id “${id}”`);
+      }
+    }
+    if (!Array.isArray(lesson.chapters) || lesson.chapters.length === 0) continue;
+    const covered = new Set<number>();
+    for (const chapter of lesson.chapters) {
+      const chapterScope = `${scope}:chapter:${chapter.id || '?'}`;
+      if (!isNonEmptyString(chapter.id)) fail(scope, 'chapter id must be non-empty');
+      if (chapterIds.has(chapter.id)) fail(chapterScope, 'duplicate chapter id');
+      chapterIds.add(chapter.id);
+      if (!isNonEmptyString(chapter.title) || !isNonEmptyString(chapter.tag)) {
+        fail(chapterScope, 'title and tag must be non-empty');
+      }
+      if (!Array.isArray(chapter.steps) || chapter.steps.length === 0) {
+        fail(chapterScope, 'steps must be a non-empty array');
+        continue;
+      }
+      for (const index of chapter.steps) {
+        if (!Number.isInteger(index) || index < 0 || index >= lesson.steps.length) {
+          fail(chapterScope, `step index “${String(index)}” is out of range`);
+          continue;
+        }
+        if (covered.has(index)) fail(chapterScope, `step index ${index} is listed more than once`);
+        covered.add(index);
+      }
+    }
+    for (let index = 0; index < lesson.steps.length; index += 1) {
+      if (!covered.has(index)) fail(scope, `step index ${index} is not assigned to a chapter`);
+    }
+  }
+}
+
 function validateGlossary(
   cardList: Card[],
   labList: Lab[],
@@ -686,6 +830,7 @@ function main(): void {
   for (const lab of labs) validateLab(lab, familyMap, termMap, figureMap);
 
   validateAtlas(figureMap, cardIdsSeen, labIdsSeen, termMap);
+  validateVisualLessons(familyMap, new Map(cards.map((card) => [card.id, card])));
 
   // Atlas figure usage included; every registered figure must be used somewhere.
   const usedFigures = new Set<string>();
@@ -731,7 +876,8 @@ function main(): void {
   console.log('LiDARLab content validation passed.');
   console.log(
     `  ${phases.length} phases · ${families.length} families · ${cards.length} cards · ${labs.length} labs · ` +
-      `${glossary.length} terms · ${figures.length} figures · ${atlas.length} atlas entries · ${sources.length} sources`,
+      `${glossary.length} terms · ${figures.length} figures · ${atlas.length} atlas entries · ${sources.length} sources · ` +
+      `${visualLessons.length} visual lessons (${visualLessons.reduce((total, lesson) => total + lesson.steps.length, 0)} steps)`,
   );
   console.log(
     `  Labs by kind: calculation ${kindCounts.calculation}, diagnostic ${kindCounts.diagnostic}, ` +

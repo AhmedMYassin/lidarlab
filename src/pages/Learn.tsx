@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, BookOpen, Search, SlidersHorizontal, X } from 'lucide-react';
-import { cards, families, familiesById, phases } from '../../content';
+import { cards, families, familiesById, phases, visualLessons } from '../../content';
 import { useProgress } from '../context/ProgressContext';
 import {
   CARD_TYPE_LABEL,
@@ -182,6 +182,38 @@ export function Learn() {
           </Link>
         }
       />
+
+      <section className="visual-walkthroughs" aria-labelledby="visual-walkthroughs-heading">
+        <div className="visual-walkthroughs-head">
+          <div>
+            <div className="section-label">Interactive</div>
+            <h2 id="visual-walkthroughs-heading">Visual walkthroughs</h2>
+          </div>
+          <p>
+            Step through the physics and geometry on interactive boards. Walkthrough progress stays
+            in this session and never changes card reviews.
+          </p>
+        </div>
+        <div className="visual-walkthrough-grid">
+          {visualLessons.map((lesson) => (
+            <Link
+              key={lesson.id}
+              to={`/learn/${lesson.anchorCardId}/visual`}
+              className="visual-walkthrough-card"
+            >
+              <span className="visual-walkthrough-tag">
+                {familiesById.get(lesson.familyId)?.title ?? 'Concept family'}
+              </span>
+              <strong>{lesson.title}</strong>
+              <p>{lesson.blurb}</p>
+              <span className="visual-walkthrough-meta">
+                {lesson.steps.length} steps · {lesson.chapters.length} chapters
+                <ArrowRight size={14} aria-hidden="true" />
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
 
       <section className="filter-panel" aria-label="Filter concepts">
         <div className="search-field">

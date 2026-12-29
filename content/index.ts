@@ -13,6 +13,7 @@ import { atlas, atlasById } from './atlas';
 import { phases, roles } from './curriculum';
 import { families, familiesById } from './families';
 import { sources, resolveRefs } from './sources';
+import { visualLessons } from './visual-lessons';
 
 /** All 168 concept cards, each with its bibliography references resolved. */
 export const cards: Card[] = [
@@ -39,7 +40,7 @@ export const glossaryById = new Map(glossary.map((term) => [term.id, term]));
 export const cardsById = new Map(cards.map((card) => [card.id, card]));
 export const labsById = new Map(labs.map((lab) => [lab.id, lab]));
 
-export { figures, figuresById, atlas, atlasById, phases, roles, families, familiesById, sources };
+export { figures, figuresById, atlas, atlasById, phases, roles, families, familiesById, sources, visualLessons };
 export { resolveRefs };
 
 /** Labs grouped by kind for the Labs page. */

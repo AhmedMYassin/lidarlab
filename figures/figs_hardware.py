@@ -161,7 +161,7 @@ def fig_ranging_waveforms():
             v += 9 * math.exp(-(b - 44) / 9.0)
         vals.append(v)
     for b, v in enumerate(vals):
-        s.rect(mx(b), my(v), max(1.4, 386 / 128 - 1.2), my(0) - my(v), fill=ACCENT if 36 <= b <= 48 else "#2f6f78", stroke="none", rx=1)
+        s.rect(mx(b), my(v), max(1.4, 386 / 128 - 1.2), my(0) - my(v), fill=ACCENT if 36 <= b <= 48 else "#3d4a52", stroke="none", rx=1)
     s.text(mx(46), my(54), "return peak", size=10.5, color=ACCENT)
     s.text(mx(70), my(14), "afterpulse tail", size=10, color=AMBER)
     s.text(520, 506, "many pulses accumulate in bins; pile-up distorts early/late bins", size=11, color=MUTED)
@@ -175,7 +175,7 @@ def fig_scanning_architectures():
     cx, cy = 150, 206
     for i in range(12):
         a = i * 30
-        col = "#1b3f45" if i % 2 == 0 else "#152b33"
+        col = "#211a16" if i % 2 == 0 else "#181512"
         s.polygon([(cx, cy), (cx + 118 * math.cos(math.radians(a)), cy - 118 * math.sin(math.radians(a))),
                    (cx + 118 * math.cos(math.radians(a + 30)), cy - 118 * math.sin(math.radians(a + 30)))], fill=col, stroke="none")
         s.line(cx, cy, cx + 118 * math.cos(math.radians(a)), cy - 118 * math.sin(math.radians(a)), color=ACCENT, sw=1.2, opacity=0.5)
@@ -207,7 +207,7 @@ def fig_scanning_architectures():
     base_y = 418
     for i in range(12):
         x = 60 + i * 26
-        s.rect(x, base_y, 15, 46, fill="#1c3648", stroke=BLUE, rx=3, sw=1.1)
+        s.rect(x, base_y, 15, 46, fill="#1f3445", stroke=BLUE, rx=3, sw=1.1)
         ph = (i % 4) * 1.1
         s.line(x + 7, base_y, x + 7 + 26 * math.sin(ph), base_y - 54 - 8 * math.cos(ph), color=BLUE, sw=1.3, opacity=0.75)
     for k in (-38, -8, 22, 52):
@@ -219,13 +219,13 @@ def fig_scanning_architectures():
     s.text(400, 456, "sidelobes = ghost beams", size=11, color=RED)
     # Panel 4 flash
     s.panel(492, 314, 444, 212, "Flash (whole-FoV illumination)")
-    s.rect(530, 356, 168, 118, fill="#0d1722", stroke=GRID, rx=4)
+    s.rect(530, 356, 168, 118, fill="#171715", stroke=GRID, rx=4)
     # 2D array dots representing pixel returns
     for r in range(6):
         for c in range(10):
             x = 544 + c * 14.2
             y = 370 + r * 16
-            col = ACCENT if (r + c) % 5 == 0 else "#3c6f8a"
+            col = ACCENT if (r + c) % 5 == 0 else "#4a4a44"
             s.circle(x, y, 3.2, fill=col, opacity=0.85)
     for (x2, y2) in [(736, 356), (770, 374), (736, 460)]:
         s.arrow(700, 415, x2, y2, color=AMBER, sw=1.5, dash="4 4")
@@ -239,12 +239,12 @@ def fig_emitter_families():
     s = _frame("Emitter families", "Edge-emitting laser vs addressable VCSEL array vs 1550 nm fiber MOPA")
     # Panel 1 EEL
     s.panel(24, 82, 288, 430, "Edge-emitting laser (EEL)")
-    s.rect(58, 160, 170, 62, fill="#2a3f53", stroke=BLUE, rx=6)
+    s.rect(58, 160, 170, 62, fill="#3a3a35", stroke=BLUE, rx=6)
     s.rect(58, 186, 170, 14, fill=AMBER, stroke="none", rx=2, opacity=0.75)
     s.rect(52, 158, 10, 66, fill=BLUE, stroke=BLUE, rx=2)
     s.text(90, 152, "n-contact", size=10, color=MUTED)
     s.text(90, 240, "p-contact", size=10, color=MUTED)
-    s.rect(224, 187, 16, 12, fill="#0d1722", stroke=AMBER, rx=2)
+    s.rect(224, 187, 16, 12, fill="#171715", stroke=AMBER, rx=2)
     # elliptical beam
     s.polygon([(242, 193), (306, 140), (318, 154), (242, 193)], fill=AMBER, stroke="none", opacity=0.22)
     s.polygon([(242, 193), (312, 178), (314, 206), (242, 193)], fill=AMBER, stroke="none", opacity=0.18)
@@ -255,7 +255,7 @@ def fig_emitter_families():
     s.pill(48, 446, "905 nm workhorse", AMBER)
     # Panel 2 VCSEL
     s.panel(336, 82, 288, 430, "VCSEL array (2D, addressable)")
-    s.rect(376, 150, 208, 124, fill="#0c1620", stroke=VIOLET, rx=8)
+    s.rect(376, 150, 208, 124, fill="#111110", stroke=VIOLET, rx=8)
     for r in range(4):
         for c in range(6):
             x, y = 400 + c * 31, 172 + r * 25
@@ -264,7 +264,7 @@ def fig_emitter_families():
             s.circle(x, y, 11, fill="none", stroke=col, sw=1, opacity=0.35)
     for c in range(6):
         s.line(400 + c * 31, 274, 400 + c * 31, 300, color=BORDER, sw=1)
-    s.rect(378, 300, 204, 26, fill="#132434", stroke=BORDER, rx=4)
+    s.rect(378, 300, 204, 26, fill="#141413", stroke=BORDER, rx=4)
     s.text(480, 317, "row / zone drivers", size=10.5, color=MUTED, anchor="middle", mono=True)
     s.arrow(480, 300, 480, 358, color=VIOLET, sw=2)
     s.text(480, 376, "circular low-divergence beam", size=11.5, color=VIOLET, anchor="middle")
@@ -307,16 +307,16 @@ def fig_detector_families():
         # schematic
         if name.startswith("PIN"):
             s.rect(x + 48, 188, 114, 22, fill=BLUE, stroke=BLUE, opacity=0.35, rx=2)
-            s.rect(x + 48, 188, 38, 22, fill="#2a4a66", stroke=BLUE, rx=2)
-            s.rect(x + 124, 188, 38, 22, fill="#2a4a66", stroke=BLUE, rx=2)
-            s.rect(x + 88, 188, 34, 22, fill="#0d1722", stroke="none")
+            s.rect(x + 48, 188, 38, 22, fill="#1f3445", stroke=BLUE, rx=2)
+            s.rect(x + 124, 188, 38, 22, fill="#1f3445", stroke=BLUE, rx=2)
+            s.rect(x + 88, 188, 34, 22, fill="#171715", stroke="none")
             s.text(x + 105, 228, "i · n · p", size=10.5, color=MUTED, anchor="middle", mono=True, )
             s.line(x + 48, 182, x + 162, 182, color=AMBER, sw=2)
             s.arrow(x + 105, 170, x + 105, 186, color=AMBER, sw=2)
             s.text(x + 105, 256, "photon → e-h pair", size=10.5, color=MUTED, anchor="middle")
         elif name == "APD":
             s.rect(x + 48, 188, 114, 26, fill=ACCENT, stroke=ACCENT, opacity=0.25, rx=2)
-            s.rect(x + 86, 188, 38, 26, fill="#1f5f5a", stroke=ACCENT)
+            s.rect(x + 86, 188, 38, 26, fill="#5a2416", stroke=ACCENT)
             s.text(x + 105, 205, "×M", size=12, color=TEXT, anchor="middle", weight="700")
             s.line(x + 48, 182, x + 162, 182, color=AMBER, sw=2)
             s.arrow(x + 105, 170, x + 105, 186, color=AMBER, sw=2)
@@ -324,7 +324,7 @@ def fig_detector_families():
             s.text(x + 105, 260, "bias near breakdown", size=10.5, color=MUTED, anchor="middle")
         elif name.startswith("SPAD"):
             s.rect(x + 52, 186, 106, 28, fill=VIOLET, stroke=VIOLET, opacity=0.2, rx=2)
-            s.rect(x + 88, 186, 34, 28, fill="#3b3472", stroke=VIOLET)
+            s.rect(x + 88, 186, 34, 28, fill="#3c2f63", stroke=VIOLET)
             s.line(x + 52, 180, x + 158, 180, color=AMBER, sw=2)
             s.arrow(x + 105, 168, x + 105, 184, color=AMBER, sw=2)
             # pulse
@@ -335,7 +335,7 @@ def fig_detector_families():
             for r in range(3):
                 for c in range(4):
                     cx, cy = x + 60 + c * 30, 186 + r * 28
-                    col2 = PINK if (r in (1,) and c in (1, 2)) else "#5d3149"
+                    col2 = PINK if (r in (1,) and c in (1, 2)) else "#5a2f43"
                     s.circle(cx, cy, 10, fill=col2, stroke=PINK, sw=1.2)
             s.text(x + 105, 292, "summed microcells", size=10.5, color=MUTED, anchor="middle")
             s.text(x + 105, 268, "+", size=18, color=PINK, anchor="middle", weight="700")
@@ -360,7 +360,7 @@ def fig_spad_histogram():
     vals = [bg[b] + signal[b] + after[b] + (rng.random() - 0.5) * 2.4 for b in range(bins)]
     mx, my = s.axes(70, 124, 600, 310, xlim=(0, 128), ylim=(0, 55), xlabel="TDC bin (1 ns per bin)", ylabel="photon counts", xticks=[0, 16, 32, 48, 64, 80, 96, 112, 128], yticks=[0, 10, 20, 30, 40, 50])
     for b, v in enumerate(vals):
-        col = ACCENT if 34 <= b <= 43 else ("#8a6a3c" if b > 43 and after[b] > 1.2 else "#2b5866")
+        col = ACCENT if 34 <= b <= 43 else ("#8a6a3c" if b > 43 and after[b] > 1.2 else "#3f3f3a")
         s.rect(mx(b), my(max(0, v)), 3.6, my(0) - my(max(0, v)), fill=col, stroke="none", rx=0.8, opacity=0.95)
     # threshold line (median + k MAD style)
     s.line(mx(0), my(8), mx(128), my(8), color=RED, sw=1.6, dash="6 4")
@@ -443,7 +443,7 @@ def fig_spad_histogram_tdc():
         v = 26 * math.exp(-0.5 * ((b - 45) / 0.9) ** 2) + 13 * math.exp(-0.5 * ((b - 58) / 1.0) ** 2) + 1.5
         h.append(v)
     for b, v in zip(cx, h):
-        s.rect(mx(b) - 2.2, my(v), 4.4, my(0) - my(v), fill=ACCENT if abs(b - 45) < 3 else ("#5b4d8f" if b > 52 else "#2b5866"), stroke="none", rx=0.8)
+        s.rect(mx(b) - 2.2, my(v), 4.4, my(0) - my(v), fill=ACCENT if abs(b - 45) < 3 else ("#5b4d8f" if b > 52 else "#3f3f3a"), stroke="none", rx=0.8)
     s.line(mx(34), my(5), mx(74), my(5), color=RED, sw=1.3, dash="5 4")
     s.text(mx(36), my(37), "weak target peak", size=10.5, color=VIOLET)
     s.arrow(mx(58), my(34), mx(58), my(16), color=VIOLET, sw=1.4, head=6)

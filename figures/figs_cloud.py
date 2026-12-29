@@ -22,7 +22,7 @@ def _heat(v):
         if a <= v <= b:
             t = (v - a) / (b - a)
             return "#%02x%02x%02x" % tuple(int(ca[k] + (cb[k] - ca[k]) * t) for k in range(3))
-    return "#fb7185"
+    return "#ff8c85"
 
 
 def fig_pointcloud_anatomy():
@@ -111,7 +111,7 @@ def fig_density_vs_range():
         lo, hi = math.log10(0.1), math.log10(10000)
         return 124 + 300 - (math.log10(v) - lo) / (hi - lo) * 300
     # redraw ticks labels at log positions (axes drew linear ticks, ugly) -> clear by drawing panel again
-    s.rect(76, 124, 520, 300, fill="#0d1722", stroke=GRID, rx=4, sw=1)
+    s.rect(76, 124, 520, 300, fill="#171715", stroke=GRID, rx=4, sw=1)
     for v in [0.1, 1, 10, 100, 1000, 10000]:
         s.line(76, mylog(v), 596, mylog(v), color=GRID, sw=1, opacity=0.7)
         s.text(69, mylog(v) + 3.5, ("%g" % v), size=10.5, color=FAINT, anchor="end")
@@ -150,7 +150,7 @@ def fig_density_vs_range():
         y = 170 + i * 62
         n = dens(R) * ped_area
         w = min(220, max(10, n * 1.2))
-        s.rect(656, y, 220, 22, fill="#0d1722", stroke=GRID, rx=4)
+        s.rect(656, y, 220, 22, fill="#171715", stroke=GRID, rx=4)
         s.rect(656, y, w, 22, fill=ACCENT, stroke="none", rx=4, opacity=0.75)
         s.text(656, y + 42, f"{R} m: {lab}  ({n:.1f} ideal, before occlusion/reflectivity)", size=10.8, color=MUTED)
     s.line(656, 414, 912, 414, color=GRID, sw=1)
@@ -223,7 +223,7 @@ def fig_blooming_vs_ghost():
     s.arrow(tx - 82, 286, tx - 18, 286, color=AMBER, sw=1.6)
     s.text(tx - 78, 306, "halo of extra returns", size=10.8, color=AMBER)
     # inset histogram
-    s.rect(48, 344, 210, 122, fill="#0d1722", stroke=GRID, rx=6)
+    s.rect(48, 344, 210, 122, fill="#171715", stroke=GRID, rx=6)
     s.text(60, 364, "received pulse", size=10.5, color=MUTED)
     pts = [(60 + t, 448 - 88 * math.exp(-0.5 * ((t - 62) / 7) ** 2) - (14 * math.exp(-0.5 * ((t - 104) / 6) ** 2) if t > 80 else 0)) for t in range(0, 170)]
     pts = [(60 + t, 448) if t > 170 else (60 + t, 448 - 78 * math.exp(-0.5 * ((t - 58) / 8) ** 2)) for t in range(0, 170)]
@@ -260,7 +260,7 @@ def fig_blooming_vs_ghost():
     s.arrow(644, 318, 736, 266, color=AMBER, sw=1.6, dash="4 4")
     s.text(586, 330, "extra path via bounces → larger range", size=10.5, color=MUTED)
     # inset cloud profile
-    s.rect(516, 398, 396, 96, fill="#0d1722", stroke=GRID, rx=6)
+    s.rect(516, 398, 396, 96, fill="#171715", stroke=GRID, rx=6)
     s.text(528, 416, "range profile along one ray", size=10.5, color=MUTED)
     s.line(528, 478, 892, 478, color=GRID, sw=1.2)
     s.line(650, 424, 650, 478, color=BLUE, sw=3)
@@ -302,7 +302,7 @@ def fig_ghost_multipath():
     s.text(gx, 228, "apparent ghost", size=11, color=VIOLET, anchor="middle")
     s.text(gx, 284, "R_app = R + extra/2", size=10.5, color=VIOLET, anchor="middle", mono=True)
     # formula card inside panel bottom
-    s.rect(48, 382, 534, 106, fill="#0d1722", stroke=GRID, rx=8)
+    s.rect(48, 382, 534, 106, fill="#171715", stroke=GRID, rx=8)
     s.text(64, 408, "Measured round-trip delay = true path + extra bounce path", size=12, color=TEXT)
     s.text(64, 436, "R_apparent = (c · Δt) / 2 = R_true + extra_path / 2", size=13.5, color=AMBER, mono=True)
     s.text(64, 464, "More bounces → larger offset; grazing incidence makes reflection strong.", size=11.5, color=MUTED)
@@ -348,7 +348,7 @@ def fig_mixed_pixel_edge():
     s.arrow(292, 282, 488, 250, color=BLUE, sw=1.4, dash="4 4")
     s.text(170, 346, "part of footprint hits near edge, part hits far wall", size=11, color=MUTED)
     # inset echo diagram
-    s.rect(48, 372, 512, 118, fill="#0d1722", stroke=GRID, rx=8)
+    s.rect(48, 372, 512, 118, fill="#171715", stroke=GRID, rx=8)
     s.text(64, 394, "single-return receiver", size=11, color=AMBER, weight="600")
     s.text(64, 412, "waveform = a·echo(15 m) + b·echo(30 m)", size=10.8, color=MUTED, mono=True)
     ax0, ax1 = 64, 544
@@ -363,7 +363,7 @@ def fig_mixed_pixel_edge():
     # right panel
     s.panel(608, 82, 328, 430, "Why it matters")
     s.lines(626, 122, ["• Edge points float between foreground", "  and background → phantom obstacle", "  or swallowed thin object.", "", "• Range error depends on amplitude ratio:", "  a near-weak vs far-strong edge can", "  report anywhere between the two.", "", "• Multi-echo / waveform receivers report", "  both peaks; dual-return flags help.", "", "• At object edges, propagate 'mixed'", "  uncertainty instead of trusting one", "  range value."], size=12, color=MUTED, lh=20)
-    s.rect(626, 414, 292, 74, fill="#0d1722", stroke=GRID, rx=8)
+    s.rect(626, 414, 292, 74, fill="#171715", stroke=GRID, rx=8)
     s.text(642, 440, "Design response", size=11.5, color=ACCENT, weight="700")
     s.lines(642, 460, ["shorter pulse / tighter beam; multi-echo;", "edge-aware filtering; retain thin poles."], size=11, color=TEXT, lh=16)
     return s.render()
@@ -383,7 +383,7 @@ def fig_glass_multipath():
     s.circle(420, 205, 20, fill=VIOLET, opacity=0.65)
     s.text(420, 172, "interior object", size=10.8, color=VIOLET, anchor="middle")
     # internal multipath back wall at x=510
-    s.line(520, 130, 520, 420, color="#4a6078", sw=4)
+    s.line(520, 130, 520, 420, color="#4a4a44", sw=4)
     s.text(526, 124, "interior wall", size=10.5, color=MUTED)
     # rays: surface reflection (lidar→glass→back along same path; shown as short arrow bounce)
     s.arrow(108, 290, 296, 258, color=BLUE, sw=1.8, head=6)
@@ -399,7 +399,7 @@ def fig_glass_multipath():
     s.arrow(300, 384, 112, 336, color=AMBER, sw=1.5, dash="5 4")
     s.text(330, 312, "internal bounce → ghost", size=10.5, color=AMBER)
     # inset range profile
-    s.rect(48, 392, 512, 96, fill="#0d1722", stroke=GRID, rx=8)
+    s.rect(48, 392, 512, 96, fill="#171715", stroke=GRID, rx=8)
     s.text(64, 414, "Returns seen along the ray (schematic)", size=10.8, color=MUTED)
     s.line(64, 466, 544, 466, color=GRID, sw=1.5)
     markers = [(140, "pane 8 m", BLUE, 0.85), (258, "interior 14 m", ACCENT, 0.65), (386, "ghost 21 m", AMBER, 0.42), (470, "wall 27 m", VIOLET, 0.35)]
@@ -530,12 +530,12 @@ def fig_interference_crosstalk():
             s.rect(bx + c * 30, by + r * 30, 26, 26, fill=col, stroke=BORDER, rx=4, sw=1)
     s.text(bx + 75, by + 86, "hit", size=10, color=BG, anchor="middle", weight="700")
     for dr, dc in ((0, 1), (0, -1), (1, 0), (-1, 0)):
-        s.rect(bx + (2 + dc) * 30, by + (2 + dr) * 30, 26, 26, fill="#6a5430", stroke=AMBER, rx=4, sw=1, opacity=0.8)
+        s.rect(bx + (2 + dc) * 30, by + (2 + dr) * 30, 26, 26, fill="#5a4720", stroke=AMBER, rx=4, sw=1, opacity=0.8)
     # histogram
     mx, my = s.axes(560, 360, 348, 112, xlim=(0, 100), ylim=(0, 40), xlabel="time (ns)", ylabel="counts", xticks=[0, 25, 50, 75, 100], yticks=[0, 20, 40])
     for b in range(0, 100):
         v = 30 * math.exp(-0.5 * ((b - 28) / 2.4) ** 2) + 7 * math.exp(-0.5 * ((b - 63) / 4.5) ** 2) + 0.8
-        col = AMBER if 24 <= b <= 32 else (VIOLET if 52 <= b <= 72 else "#2b5866")
+        col = AMBER if 24 <= b <= 32 else (VIOLET if 52 <= b <= 72 else "#3f3f3a")
         s.rect(mx(b), my(v), 2.8, my(0) - my(v), fill=col, stroke="none")
     s.text(mx(64), my(16), "afterpulse tail", size=10.5, color=VIOLET)
     s.text(mx(30), my(36), "main", size=10.5, color=AMBER)
@@ -580,7 +580,7 @@ def fig_preprocessing_pipeline():
             s.polyline([(x + bw / 2, y + bh + 6), (x + bw / 2, y + bh + 26), (36 + bw / 2, y + bh + 26), (36 + bw / 2, y + bh + 44)], color=MUTED, sw=2.2)
             s.arrow(36 + bw / 2, y + bh + 38, 36 + bw / 2, y + bh + 52, color=MUTED, sw=2.2, head=8)
     # bottom callout
-    s.rect(36, 470, 888, 54, fill="#0d1722", stroke=GRID, rx=10)
+    s.rect(36, 470, 888, 54, fill="#171715", stroke=GRID, rx=10)
     s.text(52, 494, "Design trade-off: aggressive removal/downsampling cuts compute but can erase far sparse pedestrians/debris; keep raw features, z-offsets and range-stratified recall tests.", size=11.5, color=AMBER)
     s.text(52, 514, "Validate the whole pipeline end-to-end: a filter that deletes the 0.3 m fallen sign makes downstream detection impossible.", size=11, color=MUTED)
     return s.render()
@@ -592,7 +592,7 @@ def fig_ground_segmentation():
     # ground profile polyline (flat, ramp up, flat, curb drop) drawn in panel
     base_y = 388
     pts = [(60, base_y), (250, base_y), (330, base_y - 22), (410, base_y - 44), (520, base_y - 44), (560, base_y - 30), (620, base_y - 30), (640, base_y - 8), (700, base_y - 8), (720, base_y), (900, base_y)]
-    s.polygon(pts + [(900, 492), (60, 492)], fill="#16302f", stroke="none", opacity=0.55)
+    s.polygon(pts + [(900, 492), (60, 492)], fill="#2b1c15", stroke="none", opacity=0.55)
     s.polyline(pts, color=GREEN, sw=3.5)
     # global plane dashed across - fails on ramp
     s.line(60, base_y + 2, 900, base_y + 2, color=RED, sw=1.6, dash="7 5")
@@ -611,8 +611,8 @@ def fig_ground_segmentation():
     s.rect(470, 286, 84, 46, fill=PANEL2, stroke=AMBER, rx=12, sw=2)
     s.text(512, 276, "parked car", size=11, color=AMBER, anchor="middle")
     # bush
-    s.circle(770, 316, 30, fill="#1f4433", stroke=GREEN, sw=1.5, opacity=0.9)
-    s.circle(750, 328, 22, fill="#1f4433", stroke=GREEN, sw=1.5, opacity=0.9)
+    s.circle(770, 316, 30, fill="#1c3a2c", stroke=GREEN, sw=1.5, opacity=0.9)
+    s.circle(750, 328, 22, fill="#1c3a2c", stroke=GREEN, sw=1.5, opacity=0.9)
     s.text(772, 276, "bush on slope", size=11, color=GREEN, anchor="middle")
     # curb marker
     s.arrow(648, 420, 648, 384, color=BLUE, sw=1.6, head=6)
@@ -624,7 +624,7 @@ def fig_ground_segmentation():
     # ramp label
     s.text(286, 330, "ramp", size=11.5, color=GREEN, weight="600")
     # legend
-    s.rect(690, 104, 232, 118, fill="#0d1722", stroke=GRID, rx=8)
+    s.rect(690, 104, 232, 118, fill="#171715", stroke=GRID, rx=8)
     leg = [("ground surface", GREEN), ("non-ground object", AMBER), ("low near-ground hazard", RED), ("road geometry cue", BLUE)]
     for i, (lab, col) in enumerate(leg):
         s.line(706, 126 + i * 23, 734, 126 + i * 23, color=col, sw=3.5)
@@ -648,7 +648,7 @@ def fig_representations():
         s.text(x + W0 / 2, 114, title, size=12.5, color=col, anchor="middle", weight="700")
         # drawing area
         gx, gy, gw, gh = x + 14, 128, W0 - 28, 156
-        s.rect(gx, gy, gw, gh, fill="#0c1620", stroke=GRID, rx=5)
+        s.rect(gx, gy, gw, gh, fill="#111110", stroke=GRID, rx=5)
         rng = random.Random(30 + i)
         if kind == "points":
             # two clusters of points
@@ -677,7 +677,7 @@ def fig_representations():
                 z = rng.randint(0, 2)
                 px, py = gx + 36 + c * 20 + z * 9, gy + 96 - r * 16 - z * 12
                 if gx + 8 < px < gx + gw - 30 and gy + 8 < py < gy + gh - 24:
-                    s.rect(px, py, 16, 13, fill=col, stroke="#0c1620", rx=2, opacity=0.35 + z * 0.22 + rng.random() * 0.1)
+                    s.rect(px, py, 16, 13, fill=col, stroke="#111110", rx=2, opacity=0.35 + z * 0.22 + rng.random() * 0.1)
         elif kind == "range":
             for r in range(8):
                 for c in range(10):
@@ -703,7 +703,7 @@ def fig_representations():
         s.line(x + 12, 360, x + W0 - 12, 360, color=GRID, sw=1)
         s.text(x + 12, 374, "typical use", size=9.5, color=FAINT, weight="700", letter=0.4)
     # bottom band
-    s.rect(26, 402, 908, 104, fill="#0d1722", stroke=GRID, rx=10)
+    s.rect(26, 402, 908, 104, fill="#171715", stroke=GRID, rx=10)
     s.text(44, 430, "Feature choices matter as much as the container", size=12.5, color=ACCENT, weight="700")
     s.text(44, 454, "Per point/voxel: xyz, range, intensity (normalised), ring, timestamp/age, return index, local density, normals/eigenvalues, point-offset inside voxel.", size=11.5, color=MUTED)
     s.text(44, 478, "BEV fusion shares one map across detection, tracking, occupancy, lane and segmentation heads, but each task needs different resolution and height information.", size=11.5, color=MUTED)

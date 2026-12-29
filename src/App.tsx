@@ -5,6 +5,7 @@ import { Layout } from './components/Layout';
 import { Dashboard } from './pages/Dashboard';
 import { Learn } from './pages/Learn';
 import { CardDetail } from './pages/CardDetail';
+import { VisualLesson } from './pages/VisualLesson';
 import { Review } from './pages/Review';
 import { LabDetailPage, LabListPage } from './pages/Labs';
 import { MockInterview } from './pages/Mock';
@@ -25,7 +26,7 @@ function NotFound() {
         </Link>
       }
     >
-      The route does not exist. Use the sidebar to get back to the curriculum.
+      The route does not exist. Use the navigation menu to get back to the curriculum.
     </EmptyState>
   );
 }
@@ -38,6 +39,7 @@ export default function App() {
           <Route element={<Layout />}>
             <Route index element={<Dashboard />} />
             <Route path="learn" element={<Learn />} />
+            <Route path="learn/:cardId/visual" element={<VisualLesson />} />
             <Route path="learn/:cardId" element={<CardDetail />} />
             <Route path="field-guide" element={<FieldGuide />} />
             <Route path="playbook" element={<Navigate to="/field-guide" replace />} />

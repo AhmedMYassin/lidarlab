@@ -291,3 +291,68 @@ export interface ReviewQueueItem {
   progress?: CardProgress;
   isNew: boolean;
 }
+
+export type VisualSceneId =
+  | 'chain-overview'
+  | 'range-time'
+  | 'spherical'
+  | 'photon-budget'
+  | 'point-attributes'
+  | 'accuracy-precision'
+  | 'frames'
+  | 'range-bias'
+  | 'artifact-direct'
+  | 'single-bounce'
+  | 'multi-bounce'
+  | 'artifact-triage'
+  | 'glass-layers'
+  | 'ghost-diagnose'
+  | 'ghost-mitigate'
+  | 'scan-timeline'
+  | 'translation-shear'
+  | 'yaw-shear'
+  | 'deskew-transform'
+  | 'pipeline-order'
+  | 'motion-symptoms'
+  | 'motion-test';
+
+export interface VisualModelItem {
+  label: string;
+  /** Markdown with inline or display math. */
+  value: string;
+}
+
+export interface VisualStep {
+  id: string;
+  kicker: string;
+  title: string;
+  summary: string;
+  concept: string;
+  points: string[];
+  models: VisualModelItem[];
+  takeaway: string;
+  scene: VisualSceneId;
+  cardIds: string[];
+  refs: string[];
+}
+
+export interface VisualChapter {
+  id: string;
+  title: string;
+  tag: string;
+  steps: number[];
+}
+
+export interface VisualLesson {
+  id: string;
+  /** The canonical card route that opens this walkthrough. */
+  anchorCardId: string;
+  familyId: string;
+  phase: number;
+  domain: Domain;
+  title: string;
+  eyebrow: string;
+  blurb: string;
+  chapters: VisualChapter[];
+  steps: VisualStep[];
+}

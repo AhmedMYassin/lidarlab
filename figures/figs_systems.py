@@ -97,7 +97,7 @@ def fig_blockage_signals():
             blocked = (i == 3) or (i == 4 and j < 2)
             scen = (i == 8 and j >= 1)
             val = 0.06 if blocked else (0.5 if scen else 0.72 + 0.14 * math.sin(i * 1.3 + j))
-            col = "#8f3d4a" if blocked else ("#35505f" if scen else ACCENT)
+            col = "#8f3d4a" if blocked else ("#4a4a44" if scen else ACCENT)
             s.polygon(pts, fill=col, stroke=BG, sw=1, opacity=0.55 if blocked else (0.4 if scen else 0.28 + 0.4 * val))
     s.text(cx, 92, "front", size=9.5, color=FAINT, anchor="middle")
     s.text(cx + 8, 280, "ego", size=9, color=TEXT)
@@ -117,7 +117,7 @@ def fig_blockage_signals():
             inten = 0.15 + 0.1 * rng.random()
             if rr < 1.6:
                 inten += 0.65
-            s.circle(px, py, 1.7, fill=AMBER if rr < 1.6 else "#3d5c70", opacity=inten)
+            s.circle(px, py, 1.7, fill=AMBER if rr < 1.6 else "#4a4a44", opacity=inten)
     s.ellipse(482, 222, 34, 20, fill="none", stroke=AMBER, sw=2, dash="4 4")
     s.text(482, 238, "input window", size=9.5, color=AMBER, anchor="middle")
     s.text(516, 182, "fixed ring → contamination", size=10.2, color=AMBER)
@@ -166,7 +166,7 @@ def fig_adas_levels():
     for i, (lv, typ, mon, fb, ex, cname, note) in enumerate(rows):
         y = 118 + i * 66
         col = {"GRAY": MUTED, "AMBER": AMBER, "BLUE": BLUE, "ACCENT": ACCENT, "VIOLET": VIOLET}[cname]
-        s.rect(24, y, 912, 58, fill=PANEL if i % 2 == 0 else "#0d1722", stroke=GRID if i % 2 == 0 else "none", rx=8, sw=1)
+        s.rect(24, y, 912, 58, fill=PANEL if i % 2 == 0 else "#171715", stroke=GRID if i % 2 == 0 else "none", rx=8, sw=1)
         s.text(48, y + 34, lv, size=22, color=col, weight="800")
         s.lines(88, y + 24, typ.split("\n"), size=11, color=TEXT, lh=15, weight="600")
         s.lines(252, y + 24, _wrap(mon, 18), size=10.4, color=MUTED, lh=14)
@@ -269,11 +269,11 @@ def fig_reprojection_error():
     # Left: image plane with shifted projection
     s.panel(24, 82, 520, 430, "Projected LiDAR edges vs camera edges")
     gx, gy, gw, gh = 52, 122, 464, 246
-    s.rect(gx, gy, gw, gh, fill="#0c1620", stroke=GRID, rx=6)
+    s.rect(gx, gy, gw, gh, fill="#111110", stroke=GRID, rx=6)
     # camera image sketch: road lines + car
-    s.line(gx, gy + gh - 30, gx + gw, gy + gh - 30, color="#2b4b5f", sw=1.4)
-    s.line(gx + 60, gy + gh - 30, gx + gw * 0.44, gy + 40, color="#3e6f85", sw=2, dash="6 5")
-    s.line(gx + gw - 60, gy + gh - 30, gx + gw * 0.56, gy + 40, color="#3e6f85", sw=2, dash="6 5")
+    s.line(gx, gy + gh - 30, gx + gw, gy + gh - 30, color="#2e2e2a", sw=1.4)
+    s.line(gx + 60, gy + gh - 30, gx + gw * 0.44, gy + 40, color="#5a5a52", sw=2, dash="6 5")
+    s.line(gx + gw - 60, gy + gh - 30, gx + gw * 0.56, gy + 40, color="#5a5a52", sw=2, dash="6 5")
     # projected box (true - green, shifted - amber dashed)
     bx, by = gx + gw * 0.5, gy + 108
     s.rect(bx - 70, by - 36, 140, 86, fill="none", stroke=GREEN, rx=4, sw=2.2)
@@ -360,7 +360,7 @@ def fig_fault_taxonomy():
             y += 15 * len(_wrap(it, 21)) + 12
         s.polyline([(cx, 172), (cx, 148), (480, 148), (480, 136)], color=col, sw=1.4)
     # bottom diagnostic strip
-    s.panel(20, 420, 924, 110, None, fill="#0d1722", stroke=BORDER)
+    s.panel(20, 420, 924, 110, None, fill="#171715", stroke=BORDER)
     s.text(38, 446, "Separate with observability + persistence:", size=12, color=ACCENT, weight="700")
     s.lines(38, 468, [
         "• Is the anomaly fixed in the sensor frame (sensor/window) or does it move in the world (scene)? Does cleaning or a second sensor remove it?",
@@ -389,7 +389,7 @@ def fig_window_contamination():
         x = 24 + i * 231
         s.panel(x, 82, 219, 300, None)
         s.text(x + 109, 112, title, size=13, color=col, anchor="middle", weight="700")
-        s.rect(x + 18, 130, 183, 120, fill="#0c1620", stroke=GRID, rx=8)
+        s.rect(x + 18, 130, 183, 120, fill="#111110", stroke=GRID, rx=8)
         icon(s, x + 18, 130, 183, 120)
         s.text(x + 109, 274, state, size=10.8, color=col, anchor="middle", weight="600")
         s.text(x + 18, 304, "near: " + near, size=10.2, color=MUTED)
@@ -412,9 +412,9 @@ def fig_sotif_odd():
     s.panel(24, 82, 540, 430, "Scenario space")
     # 2x2 grid
     gx, gy, gw, gh = 70, 128, 450, 320
-    s.rect(gx, gy, gw, gh, fill="#0c1620", stroke=GRID, rx=6)
+    s.rect(gx, gy, gw, gh, fill="#111110", stroke=GRID, rx=6)
     # ODD boundary ellipse inside
-    s.ellipse(gx + gw * 0.46, gy + gh * 0.48, gw * 0.4, gh * 0.38, fill="#16343a", stroke=ACCENT, sw=2, dash="6 5", opacity=0.7)
+    s.ellipse(gx + gw * 0.46, gy + gh * 0.48, gw * 0.4, gh * 0.38, fill="#37150f", stroke=ACCENT, sw=2, dash="6 5", opacity=0.7)
     s.text(gx + gw * 0.46, gy + gh * 0.48 - 8, "ODD", size=14, color=ACCENT, anchor="middle", weight="700")
     s.text(gx + gw * 0.46, gy + gh * 0.48 + 12, "operational design domain", size=10, color=MUTED, anchor="middle")
     # quadrants labels
@@ -588,7 +588,7 @@ def fig_data_loop():
         s.text(x, y - 12, t, size=10.8, color=c, anchor="middle", weight="700")
         s.lines(x, y + 8, _wrap(d, 27), size=8.6, color=MUTED, lh=11, anchor="middle")
     # centre
-    s.rect(cx - 110, cy - 58, 220, 116, fill="#0d1722", stroke=ACCENT, rx=16, sw=1.5, dash="5 4")
+    s.rect(cx - 110, cy - 58, 220, 116, fill="#171715", stroke=ACCENT, rx=16, sw=1.5, dash="5 4")
     s.text(cx, cy - 22, "Versioned end-to-end", size=11.5, color=TEXT, anchor="middle", weight="700")
     s.text(cx, cy - 2, "traceability", size=11.5, color=TEXT, anchor="middle", weight="700")
     s.text(cx, cy + 24, "safety events always logged", size=9.6, color=AMBER, anchor="middle")

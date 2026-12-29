@@ -72,7 +72,7 @@ def fig_detection_tree():
         # connector from root
         s.polyline([(480, 138), (480, 154), (x + 108, 154), (x + 108, 168)], color=col, sw=1.6)
     # heads bar
-    s.panel(24, 470, 912, 56, None, fill="#0d1722", stroke=BORDER)
+    s.panel(24, 470, 912, 56, None, fill="#171715", stroke=BORDER)
     s.text(40, 494, "Detection heads", size=12, color=ACCENT, weight="700")
     heads = [("anchor-based", "prior boxes + IoU/NMS", AMBER), ("anchor-free / centre", "heatmap + offset + size", BLUE),
              ("set / query", "bipartite matching", GREEN), ("segmentation-first", "points → instances", VIOLET)]
@@ -99,7 +99,7 @@ def fig_segmentation_tracking():
         s.lines(x + 12, 137, _wrap(sub, 22), size=10.5, color=MUTED, lh=15)
         # icon
         gx, gy, gw, gh = x + 12, 170, w - 24, 86
-        s.rect(gx, gy, gw, gh, fill="#0c1620", stroke=GRID, rx=5)
+        s.rect(gx, gy, gw, gh, fill="#111110", stroke=GRID, rx=5)
         rng = random.Random(hash(kind) % 999 + 5)
         if kind == "cloud":
             for _ in range(75):
@@ -155,7 +155,7 @@ def fig_anchors_nms():
         s.text(x + 224, 110, title, size=13, color=TEXT, anchor="middle", weight="700")
         # BEV grid
         gx, gy, gw, gh = x + 44, 138, 360, 250
-        s.rect(gx, gy, gw, gh, fill="#0c1620", stroke=GRID, rx=4)
+        s.rect(gx, gy, gw, gh, fill="#111110", stroke=GRID, rx=4)
         for i in range(1, 6):
             s.line(gx + i * gw / 6, gy, gx + i * gw / 6, gy + gh, color=GRID, sw=1, opacity=0.6)
             s.line(gx, gy + i * gh / 5, gx + gw, gy + i * gh / 5, color=GRID, sw=1, opacity=0.6)
@@ -187,7 +187,7 @@ def fig_anchors_nms():
     grid_panel(492, "After NMS: 1 final detection", True)
     # middle arrow-ish between panels? overflow ok
     # bottom formulas
-    s.panel(24, 476, 912, 54, None, fill="#0d1722", stroke=BORDER)
+    s.panel(24, 476, 912, 54, None, fill="#171715", stroke=BORDER)
     s.text(40, 498, "Rotated IoU = area(A ∩ B) / area(A ∪ B)  ·  NMS: keep max score, suppress boxes with IoU > τ (e.g. 0.5); class-wise", size=11.8, color=ACCENT)
     s.text(40, 518, "Trade-off: τ too low removes close real objects; τ too high leaves duplicates. Rotated boxes matter for long vehicles and angled junctions.", size=11.2, color=MUTED)
     return s.render()
@@ -211,14 +211,14 @@ def fig_range_stratified_recall():
         if new[i] < base[i] - 0.03:
             s.text(mx(x), my(new[i]) - 8, f"{new[i]:.2f}", size=9.5, color=RED, anchor="middle")
     # legend
-    s.rect(672, 130, 244, 96, fill="#0d1722", stroke=GRID, rx=8)
+    s.rect(672, 130, 244, 96, fill="#171715", stroke=GRID, rx=8)
     s.rect(690, 150, 16, 12, fill=BLUE, rx=2)
     s.text(714, 161, "baseline", size=11.5, color=TEXT)
     s.rect(690, 176, 16, 12, fill=AMBER, rx=2)
     s.text(714, 187, "candidate (overall mAP +1.8)", size=11.2, color=TEXT)
     s.text(690, 212, "red numbers = regression slice", size=10.3, color=RED)
     # summary box
-    s.rect(672, 250, 244, 220, fill="#0d1722", stroke=BORDER, rx=10)
+    s.rect(672, 250, 244, 220, fill="#171715", stroke=BORDER, rx=10)
     s.text(690, 280, "Aggregate vs slice", size=12, color=ACCENT, weight="700")
     s.text(690, 306, "Overall recall: base 0.80 → new 0.81", size=11, color=GREEN)
     s.text(690, 328, "Far > 70 m: base 0.55 → new 0.41", size=11, color=RED, weight="700")
@@ -240,7 +240,7 @@ def fig_sparse_convolution():
             for c in range(n):
                 occ = (r, c) in occupied
                 if dense:
-                    fill = "#1c3b40" if occ else "#17262f"
+                    fill = "#2a2a26" if occ else "#171715"
                     stroke = ACCENT if occ else GRID
                 else:
                     fill = ACCENT if occ else "none"
@@ -262,7 +262,7 @@ def fig_sparse_convolution():
             s.text(gx + 9 * cell - 6, gy + 9 * cell + 24, "gather only from occupied rule sites", size=10.8, color=MUTED, anchor="end")
     draw(24, True)
     draw(492, False)
-    s.panel(24, 456, 912, 76, None, fill="#0d1722", stroke=BORDER)
+    s.panel(24, 456, 912, 76, None, fill="#171715", stroke=BORDER)
     s.text(40, 480, "Cost scales with number of occupied sites × kernel volume, not with the whole 3D bounding volume.", size=12, color=ACCENT)
     s.text(40, 502, "Trade-off: sparse kernels are custom (often less hardware-friendly), need good hash/rule-book construction; quantisation still sets minimum feature size.", size=11.2, color=MUTED)
     s.text(40, 522, "PointPillars avoids 3D conv entirely by collapsing z into pillars; VoxelNet/SECOND keep z with sparse or submanifold convolutions.", size=11.2, color=MUTED)
@@ -288,7 +288,7 @@ def fig_bevfusion():
     s.text(252, 368, "encode to BEV", size=10.5, color=ACCENT)
     s.text(238, 322, "scatter voxels", size=9.5, color=FAINT)
     # BEV fusion block
-    s.rect(298, 206, 180, 116, fill="#14343a", stroke=ACCENT, rx=12, sw=2)
+    s.rect(298, 206, 180, 116, fill="#37150f", stroke=ACCENT, rx=12, sw=2)
     s.text(388, 242, "BEV feature", size=13, color=TEXT, anchor="middle", weight="700")
     s.text(388, 266, "concatenate / attention", size=10.5, color=ACCENT, anchor="middle")
     s.text(388, 288, "gate when a modality is", size=10, color=MUTED, anchor="middle")
@@ -324,12 +324,12 @@ def fig_lane_intensity():
     rng = random.Random(14)
     # draw BEV strip rotated
     x0, y0, w, h = 54, 116, 852, 148
-    s.rect(x0, y0, w, h, fill="#0c1620", stroke=GRID, rx=6)
+    s.rect(x0, y0, w, h, fill="#111110", stroke=GRID, rx=6)
     # road surface points
     for _ in range(420):
         x = x0 + rng.uniform(6, w - 6)
         y = y0 + rng.uniform(6, h - 6)
-        s.circle(x, y, 1.3, fill="#31506b", opacity=0.55)
+        s.circle(x, y, 1.3, fill="#3f4b55", opacity=0.55)
     # lane lines at y fractions 0.3, 0.62, 0.86
     for j, ly in enumerate((y0 + h * 0.3, y0 + h * 0.62, y0 + h * 0.88)):
         for x in range(int(x0 + 12), int(x0 + w - 12), 13):
@@ -337,7 +337,7 @@ def fig_lane_intensity():
                 continue
             edge = 1.0 - abs((x - (x0 + w / 2)) / (w / 2)) * 0.45
             inten = 0.55 + 0.4 * rng.random() * edge
-            col = "#7ef0d8" if inten > 0.75 else ("#3fa89f" if inten > 0.5 else "#2c6f78")
+            col = "#ffb199" if inten > 0.75 else ("#e46b45" if inten > 0.5 else "#85402a")
             s.circle(x, ly + rng.uniform(-2.5, 2.5), 2.1, fill=col, opacity=0.9)
     s.text(x0 + 8, y0 + 18, "solid edge + dashed lane paint (intensity enhanced)", size=10.5, color=ACCENT)
     s.text(x0 + w - 8, y0 + h - 10, "grazing incidence at left/right narrows and dims the line", size=9.8, color=FAINT, anchor="end")
@@ -379,7 +379,7 @@ def fig_tracking_occlusion():
     # layout: road horizontal, object moves left to right, occluder in middle, ego lidar bottom
     ox0, oy = 70, 220
     # occluder (truck) in middle
-    s.rect(400, 140, 130, 92, fill="#1b2633", stroke=AMBER, rx=8, sw=2)
+    s.rect(400, 140, 130, 92, fill="#141413", stroke=AMBER, rx=8, sw=2)
     s.text(465, 190, "occluder", size=11.5, color=AMBER, anchor="middle", weight="700")
     s.text(465, 208, "data void behind", size=10, color=MUTED, anchor="middle")
     # ego lidar

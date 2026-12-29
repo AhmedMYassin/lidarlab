@@ -10,6 +10,8 @@
     "validate": "tsx scripts/validate-content.ts"
   },
   "dependencies": {
+    "@fontsource-variable/ibm-plex-sans": "^6.0.1",
+    "@fontsource/ibm-plex-mono": "^6.0.1",
     "katex": "^0.16.47",
     "lucide-react": "^0.468.0",
     "react": "^19.0.0",

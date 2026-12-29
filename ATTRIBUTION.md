@@ -32,6 +32,10 @@ here:
 - license and license URL;
 - changes made (for example, cropping or annotation).
 
+### Typography
+
+LiDARLab self-hosts **IBM Plex Sans** and **IBM Plex Mono** through the Fontsource packages `@fontsource-variable/ibm-plex-sans` and `@fontsource/ibm-plex-mono`. Both font families are by IBM and are licensed under the **SIL Open Font License 1.1** (https://openfontlicense.org). The license text is included in each package's distribution.
+
 ## References and citations
 
 Cards, labs, and glossary entries link to external papers, standards, and

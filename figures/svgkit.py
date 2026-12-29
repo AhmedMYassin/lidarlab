@@ -11,25 +11,25 @@ from typing import Iterable, Sequence
 
 W, H = 960, 560
 
-BG = "#0b131c"
-PANEL = "#101b26"
-PANEL2 = "#142230"
-GRID = "#1f3041"
-BORDER = "#2a3f53"
-TEXT = "#e6eef6"
-MUTED = "#93a7ba"
-FAINT = "#61758a"
-ACCENT = "#5eead4"
-AMBER = "#f0b35a"
-RED = "#fb7185"
-VIOLET = "#b4a0fb"
-BLUE = "#7dd3fc"
-GREEN = "#4ade80"
-PINK = "#f472b6"
+BG = "#0c0c0b"
+PANEL = "#131312"
+PANEL2 = "#1a1a18"
+GRID = "#262624"
+BORDER = "#3a3a35"
+TEXT = "#d9d7d2"
+MUTED = "#a3a19a"
+FAINT = "#8a8881"
+ACCENT = "#f4512c"
+AMBER = "#e6b45f"
+RED = "#ff8c85"
+VIOLET = "#b3a3e8"
+BLUE = "#8eb8f0"
+GREEN = "#8fd08a"
+PINK = "#e58aa8"
 PALETTE = [ACCENT, AMBER, RED, VIOLET, BLUE, GREEN, PINK]
 
-FONT = "'Inter','Segoe UI',Roboto,Helvetica,Arial,sans-serif"
-MONO = "'JetBrains Mono','SFMono-Regular',Consolas,monospace"
+FONT = "'IBM Plex Sans','Inter','Segoe UI',Roboto,Helvetica,Arial,sans-serif"
+MONO = "'IBM Plex Mono','SFMono-Regular',Consolas,monospace"
 
 
 def esc(s) -> str:
@@ -157,7 +157,7 @@ class SVG:
     # ----- axes and plots ------------------------------------------------
     def axes(self, x, y, w, h, xlim=(0, 1), ylim=(0, 1), xlabel="", ylabel="", xticks=None, yticks=None,
              grid=True, xfmt="{:g}", yfmt="{:g}"):
-        self.rect(x, y, w, h, fill="#0d1722", stroke=GRID, rx=4, sw=1)
+        self.rect(x, y, w, h, fill="#171715", stroke=GRID, rx=4, sw=1)
         x0, x1 = xlim
         y0, y1 = ylim
 
@@ -206,7 +206,7 @@ class SVG:
     def render(self) -> str:
         header = ""
         if self.title:
-            self.rect(0, 0, self.w, 62, fill="#0e1924", stroke="none", rx=0, opacity=1)
+            self.rect(0, 0, self.w, 62, fill="#111110", stroke="none", rx=0, opacity=1)
             self.line(0, 62, self.w, 62, color=BORDER, sw=1)
             self.text(28, 30, self.title, size=19, color=TEXT, weight="700")
             if self.subtitle:
