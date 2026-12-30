@@ -141,7 +141,7 @@ export function VisualLesson() {
       <div className="vl-crumb">
         <Link to="/learn" className="back-link">
           <ArrowLeft size={16} aria-hidden="true" />
-          Concept bank
+          Questions
         </Link>
         <span className="vl-crumb-sep">/</span>
         <Link to={`/learn?family=${lesson.familyId}`} className="vl-crumb-family">

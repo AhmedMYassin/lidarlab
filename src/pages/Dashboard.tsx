@@ -156,11 +156,6 @@ export function Dashboard() {
               <Play size={16} aria-hidden="true" />
               Continue preparing
             </Link>
-            {studiedCards.length === 0 && (
-              <Link to="/walkthrough/photon-to-point" className="btn btn-secondary">
-                Start visual walkthrough
-              </Link>
-            )}
           </div>
           <div className="hero-notes">
             <span>
@@ -205,49 +200,6 @@ export function Dashboard() {
         ))}
       </section>
 
-      <section className="panel competence-panel" aria-labelledby="dashboard-competence">
-        <div className="panel-head">
-          <div>
-            <p className="eyebrow">Evidence-based readiness</p>
-            <h2 id="dashboard-competence">Eight dimensions · five demonstrated-competence levels</h2>
-          </div>
-          <Target size={18} className="muted" aria-hidden="true" />
-        </div>
-        <p className="panel-note">
-          Reading a card counts only as Exposure. Understanding requires retained recall; Application requires a solved
-          lab; Engineering judgment requires design/incident evidence; Ownership requires defending L3+ work in a
-          full-loop mock.
-        </p>
-        <div className="competence-grid">
-          {competence.map((item) => (
-            <article className="competence-card" key={item.id}>
-              <div className="competence-card-head">
-                <strong>{item.label}</strong>
-                <span className="competence-level-badge">
-                  L{item.level} · {item.levelLabel}
-                </span>
-              </div>
-              <p className="panel-note">{item.description}</p>
-              <ProgressBar
-                value={(item.level / 5) * 100}
-                height={6}
-                tone={item.level >= 4 ? 'green' : item.level >= 2 ? 'teal' : 'amber'}
-              />
-              <ul className="competence-evidence">
-                <li>{item.evidence.exposure}</li>
-                <li>{item.evidence.understanding}</li>
-                <li>{item.evidence.application}</li>
-                <li>{item.evidence.judgment}</li>
-                <li>{item.evidence.ownership}</li>
-              </ul>
-              <p className="panel-note">
-                <strong>Next:</strong> {item.nextStep}
-              </p>
-            </article>
-          ))}
-        </div>
-      </section>
-
       <section className="panel" aria-labelledby="dashboard-journey">
         <div className="panel-head">
           <div>
@@ -290,7 +242,7 @@ export function Dashboard() {
         <div className="quick-links">
           {[
             { to: '/journey', label: 'Guided journey', Icon: Compass },
-            { to: '/learn', label: 'Question bank', Icon: BookOpen },
+            { to: '/learn', label: 'Questions', Icon: BookOpen },
             { to: '/mock', label: 'Mock interview', Icon: Mic },
             { to: '/decisions', label: 'Decision challenges', Icon: Target },
             { to: '/projects', label: 'Flagship projects', Icon: Layers },

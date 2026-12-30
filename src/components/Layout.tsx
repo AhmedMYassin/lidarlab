@@ -29,7 +29,7 @@ const STUDY_ITEMS: NavItem[] = [
   { to: '/labs', label: 'Practice', icon: FlaskConical },
   { to: '/decisions', label: 'Investigate', icon: Compass },
   { to: '/mock', label: 'Interview', icon: Mic },
-  { to: '/learn', label: 'Question bank', icon: Library },
+  { to: '/learn', label: 'Questions', icon: Library },
 ];
 
 const PRIMARY_TABS = STUDY_ITEMS;
@@ -210,7 +210,7 @@ export function Layout() {
           <div className="sidebar-progress">
             <div className="sidebar-progress-row">
               <span>
-                <BookOpen size={13} aria-hidden="true" /> Concept bank
+                <BookOpen size={13} aria-hidden="true" /> Questions
               </span>
               <span>
                 {introduced}/{cards.length}

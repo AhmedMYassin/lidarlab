@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -11,22 +11,15 @@ import {
   Map as MapIcon,
   Mic,
   Play,
-  Target,
 } from 'lucide-react';
 import {
-  cards,
   decisionChallenges,
   familiesById,
   flagshipProjects,
-  learningProfiles,
   phases,
-  tracks,
   visualLessons,
 } from '../../content';
-import { useProgress } from '../context/ProgressContext';
-import { computeCompetenceMatrix } from '../lib/competence';
-import { labs } from '../../content';
-import { PageHeader, ProgressBar } from '../components/ui';
+import { PageHeader } from '../components/ui';
 
 const JOURNEY_STAGES = [
   {
@@ -79,33 +72,6 @@ const JOURNEY_STAGES = [
   },
 ];
 
-const TRIAGE_PASS = [
-  {
-    title: 'What exactly do you see in the data?',
-    body: 'Name the observation precisely — geometry, intensity, range offset, timing, echo count, or a missing return — and separate sensor facts from inference.',
-  },
-  {
-    title: 'What is the simplest physical or numerical mechanism?',
-    body: 'Walk the photon-to-point chain — emission, propagation, reflection, receiver, detector, timing, range computation, transforms — and ask which stage creates this exact signature.',
-  },
-  {
-    title: 'What else would look the same?',
-    body: 'List look-alikes before choosing a cause, such as blooming vs a thin object, multipath vs a real wall behind glass, or misalignment vs motion.',
-  },
-  {
-    title: 'How can the sensor, software, or test separate them?',
-    body: 'Pick discriminating evidence: multi-echo or waveform shape, intensity and spatial spread, temporal persistence, cross-sensor agreement, or targeted test patterns.',
-  },
-  {
-    title: 'What is the conditioned number?',
-    body: 'Quantify only with explicit assumptions — wavelength, pulse energy, aperture, reflectivity, range, background, target fill, and timing budget — with units and limits.',
-  },
-  {
-    title: 'What does it mean for the system and the safety case?',
-    body: 'Translate the mechanism into degraded-mode behaviour: latency, false-positive burden, availability, fallback, ODD monitoring, validation coverage, and the fix loop.',
-  },
-];
-
 const LEARNING_PATTERN = [
   ['Problem', 'What engineering problem are we solving?'],
   ['Visual explanation', 'Show the mechanism on an interactive board.'],
@@ -117,10 +83,6 @@ const LEARNING_PATTERN = [
 ];
 
 export function GuidedJourney() {
-  const { store } = useProgress();
-  const [profileId, setProfileId] = useState(learningProfiles[0].id);
-  const profile = learningProfiles.find((item) => item.id === profileId) ?? learningProfiles[0];
-  const matrix = useMemo(() => computeCompetenceMatrix(cards, labs, store), [store]);
   const lessonById = useMemo(() => new Map(visualLessons.map((lesson) => [lesson.id, lesson])), []);
 
   return (
@@ -128,7 +90,6 @@ export function GuidedJourney() {
       <PageHeader
         eyebrow="Learn · Guided engineering journey"
         title="From understanding LiDAR to engineering production-ready ADAS systems"
-        description="Follow one continuous system: a vehicle receives LiDAR measurements, turns them into a point cloud, detects and tracks objects, and delivers bounded-latency, health-annotated information to ADAS. Every interview question opens in the visual walkthrough view; the guided family walkthroughs tie the concepts together."
         actions={
           <Link to="/walkthrough/photon-to-point" className="btn btn-primary">
             <Play size={16} aria-hidden="true" />
@@ -241,7 +202,7 @@ export function GuidedJourney() {
                     </Link>
                   ) : (
                     <Link to="/learn" className="text-link">
-                      Question bank →
+                      Questions →
                     </Link>
                   )}
                 </p>
@@ -249,111 +210,6 @@ export function GuidedJourney() {
             </article>
           );
         })}
-      </section>
-
-      <section className="panel" aria-labelledby="journey-profile">
-        <div className="panel-head">
-          <div>
-            <p className="eyebrow">Adaptive preparation</p>
-            <h2 id="journey-profile">Choose your preparation profile</h2>
-          </div>
-          <Target size={18} className="muted" aria-hidden="true" />
-        </div>
-        <div className="journey-profile-row">
-          {learningProfiles.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={`journey-profile-card${profileId === item.id ? ' is-active' : ''}`}
-              onClick={() => setProfileId(item.id)}
-              aria-pressed={profileId === item.id}
-            >
-              <strong>{item.name}</strong>
-              <span>{item.audience}</span>
-            </button>
-          ))}
-        </div>
-        <div className="journey-profile-detail">
-          <p>
-            <strong>Learning emphasis:</strong> {profile.emphasis}
-          </p>
-          <p className="panel-note">
-            <strong>Start here:</strong>{' '}
-            {profile.startHere.map((to, index) => (
-              <span key={to}>
-                {index > 0 && ' · '}
-                <Link to={to} className="text-link">{to}</Link>
-              </span>
-            ))}
-          </p>
-          <div className="tag-row">
-            {profile.recommendedFamilies.map((familyId) => (
-              <Link key={familyId} to={`/learn?family=${familyId}`} className="tag">
-                #{familyId}
-              </Link>
-            ))}
-          </div>
-          <p className="panel-note">
-            Recommended labs:{' '}
-            {profile.recommendedLabs.map((labId, index) => {
-              const lab = labs.find((item) => item.id === labId);
-              if (!lab) return null;
-              return (
-                <span key={labId}>
-                  {index > 0 && ', '}
-                  <Link to={`/labs/${lab.kind}/${lab.id}`} className="text-link">
-                    {lab.title}
-                  </Link>
-                </span>
-              );
-            })}
-          </p>
-          <p className="panel-note">
-            Depth levels distinguish <strong>must know</strong>, <strong>should know</strong>, and{' '}
-            <strong>advanced specialization</strong>: software-engineering depth is mandatory for the
-            software-engineer track, while hardware physics is included to make informed architectural decisions.
-          </p>
-        </div>
-      </section>
-
-      <section className="panel" aria-labelledby="journey-track">
-        <div className="panel-head">
-          <div>
-            <p className="eyebrow">Outcome-driven roadmap</p>
-            <h2 id="journey-track">10-week software-engineer interview track</h2>
-          </div>
-          <Compass size={18} className="muted" aria-hidden="true" />
-        </div>
-        {tracks.map((track) => (
-          <div key={track.id}>
-            <p className="panel-note">{track.description}</p>
-            <div className="playbook-practice-grid">
-              {track.weeks.map((week) => (
-                <article className="playbook-practice-card" key={week.week}>
-                  <span className="playbook-practice-icon">W{week.week}</span>
-                  <div>
-                    <strong>{week.title}</strong>
-                    <p>{week.focus}</p>
-                    <p className="panel-note">
-                      <strong>Outcome:</strong> {week.outcome}
-                      {week.hardwareOptional ? ` · ${week.hardwareOptional}` : ''}
-                    </p>
-                    <div className="tag-row">
-                      {week.labs.map((labId) => {
-                        const lab = labs.find((item) => item.id === labId);
-                        return lab ? (
-                          <Link key={labId} to={`/labs/${lab.kind}/${lab.id}`} className="tag">
-                            {lab.title}
-                          </Link>
-                        ) : null;
-                      })}
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        ))}
       </section>
 
       <section className="panel" aria-labelledby="journey-flagship">
@@ -378,65 +234,6 @@ export function GuidedJourney() {
         </div>
       </section>
 
-      <section className="panel" aria-labelledby="journey-competence">
-        <div className="panel-head">
-          <div>
-            <p className="eyebrow">Evidence-based readiness</p>
-            <h2 id="journey-competence">Demonstrated competence, not cards completed</h2>
-          </div>
-          <Target size={18} className="muted" aria-hidden="true" />
-        </div>
-        <p className="panel-note">
-          Reading a card counts only as Exposure. Understanding requires retained recall, Application requires a solved
-          lab, Engineering judgment requires design/incident evidence, and Ownership requires defending a production
-          design or failure-handling exercise in a full-loop mock.
-        </p>
-        <div className="competence-grid">
-          {matrix.map((item) => (
-            <article className="competence-card" key={item.id}>
-              <div className="competence-card-head">
-                <strong>{item.label}</strong>
-                <span className="competence-level-badge">
-                  L{item.level} · {item.levelLabel}
-                </span>
-              </div>
-              <p className="panel-note">{item.description}</p>
-              <ProgressBar value={(item.level / 5) * 100} height={6} tone={item.level >= 4 ? 'green' : item.level >= 2 ? 'teal' : 'amber'} />
-              <ul className="competence-evidence">
-                <li>{item.evidence.exposure}</li>
-                <li>{item.evidence.understanding}</li>
-                <li>{item.evidence.application}</li>
-                <li>{item.evidence.judgment}</li>
-                <li>{item.evidence.ownership}</li>
-              </ul>
-              <p className="panel-note">
-                <strong>Next:</strong> {item.nextStep}
-              </p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="panel" aria-labelledby="journey-triage">
-        <div className="panel-head">
-          <div>
-            <p className="eyebrow">Field triage</p>
-            <h2 id="journey-triage">How to attack any question — the diagnostic method</h2>
-          </div>
-          <Compass size={18} className="muted" aria-hidden="true" />
-        </div>
-        <ol className="journey-triage-list">
-          {TRIAGE_PASS.map((step, index) => (
-            <li key={step.title}>
-              <span className="journey-triage-number">{index + 1}</span>
-              <div>
-                <strong>{step.title}</strong>
-                <p>{step.body}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
     </div>
   );
 }

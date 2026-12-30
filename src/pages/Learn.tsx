@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, Search, SlidersHorizontal, X } from 'lucide-react';
+import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { cards, families, familiesById, phases } from '../../content';
 import { useProgress } from '../context/ProgressContext';
 import {
@@ -14,12 +14,9 @@ import {
 } from '../lib/ui';
 import { InlineMarkdown } from '../components/Markdown';
 import {
-  DifficultyDots,
-  DomainBadge,
   LevelBadge,
   MasteryMark,
   PageHeader,
-  TypeBadge,
 } from '../components/ui';
 import type { CardType, Domain, Level } from '../types';
 
@@ -35,17 +32,6 @@ const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
 
 const TYPE_OPTIONS = Object.entries(CARD_TYPE_LABEL) as [CardType, string][];
 const LEVEL_OPTIONS: Level[] = [1, 2, 3, 4];
-
-function plainText(markdown: string): string {
-  return markdown
-    .replace(/```[\s\S]*?```/g, ' ')
-    .replace(/`([^`]+)`/g, '$1')
-    .replace(/[*_>#]/g, '')
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-    .replace(/\$([^$]+)\$/g, '$1')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
 
 function statusOf(
   cardId: string,
@@ -187,9 +173,9 @@ export function Learn() {
   return (
     <div className="learn-page">
       <PageHeader
-        eyebrow="Question bank"
-        title="Every interview question, in the visual walkthrough view"
-        description="This is the complete list of interview questions. Every question opens in the visual walkthrough view with an interactive board, a model answer, a rubric checklist, follow-ups, and self-grading. Filter by phase, family, type, level, or study status to target weak concepts and spaced review."
+        eyebrow="Questions"
+        title="Every interview question, one visual walkthrough away"
+        description="Filter by phase, family, type, level, or study status. Every question opens in the visual walkthrough view."
       />
 
       <div className="panel learn-due-strip">
@@ -361,7 +347,7 @@ export function Learn() {
           <div className="empty-icon">
             <Search size={26} aria-hidden="true" />
           </div>
-          <h2>No concepts match those filters</h2>
+          <h2>No questions match those filters</h2>
           <p>Try a broader search or clear one of the filters.</p>
           <div className="empty-action">
             <button type="button" className="btn btn-secondary" onClick={reset}>
@@ -380,7 +366,7 @@ export function Learn() {
                   <p>{item.description}</p>
                 </div>
                 <span className="phase-group-count">
-                  {items.length} {items.length === 1 ? 'card' : 'cards'}
+                  {items.length} {items.length === 1 ? 'question' : 'questions'}
                 </span>
               </div>
               <div className="family-groups">
@@ -399,42 +385,34 @@ export function Learn() {
                             : `${familyItems.length} ${familyItems.length === 1 ? 'question' : 'questions'}`}
                         </span>
                       </div>
-                      <div className="card-grid">
+                      <ul className="learn-question-list">
                         {familyItems.map((card) => {
                           const progress = store.cards[card.id];
+                          const reviewed = (progress?.reps ?? 0) >= 2;
+                          const due =
+                            !!progress && new Date(progress.due).getTime() <= now.getTime();
                           return (
-                            <Link to={`/learn/${card.id}`} className="concept-card" key={card.id}>
-                              <div className="concept-card-top">
-                                <DomainBadge domain={card.domain} />
-                                <TypeBadge type={card.type} />
+                            <li key={card.id}>
+                              <Link to={`/learn/${card.id}`} className="learn-question-row">
+                                <span className="learn-question-title">
+                                  <InlineMarkdown>{card.title}</InlineMarkdown>
+                                </span>
+                                {reviewed && (
+                                  <MasteryMark grade={progress?.lastGrade} reviewed />
+                                )}
+                                {due && (
+                                  <span
+                                    className="learn-question-due"
+                                    title="Due for review"
+                                    aria-label="Due for review"
+                                  />
+                                )}
                                 <LevelBadge level={cardLevel(card)} />
-                                {totalInFamily > 1 && <span className="step-badge">Step {card.step}</span>}
-                                <span className="concept-card-spacer" />
-                                <MasteryMark
-                                  grade={progress?.lastGrade}
-                                  reviewed={(progress?.reps ?? 0) >= 2}
-                                />
-                              </div>
-                              <h3>
-                                <InlineMarkdown>{card.title}</InlineMarkdown>
-                              </h3>
-                              <p className="concept-card-question">{plainText(card.question)}</p>
-                              <div className="concept-card-tags">
-                                {card.tags.slice(0, 3).map((tag) => (
-                                  <span className="tag" key={tag}>
-                                    #{tag}
-                                  </span>
-                                ))}
-                              </div>
-                              <div className="concept-card-foot">
-                                <DifficultyDots difficulty={card.difficulty} />
-                                <span className="muted small">{card.minutes} min</span>
-                                <ArrowRight size={16} className="concept-card-arrow" aria-hidden="true" />
-                              </div>
-                            </Link>
+                              </Link>
+                            </li>
                           );
                         })}
-                      </div>
+                      </ul>
                     </section>
                   );
                 })}

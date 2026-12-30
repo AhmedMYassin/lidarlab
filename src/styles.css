@@ -1193,61 +1193,6 @@ kbd {
   white-space: nowrap;
 }
 
-.card-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-  gap: 11px;
-}
-
-.concept-card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-height: 186px;
-  padding: 16px 17px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--surface);
-  color: inherit;
-  text-decoration: none;
-  transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
-}
-
-.concept-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-soft);
-}
-
-.concept-card-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-
-.concept-card-spacer {
-  flex: 1;
-}
-
-.concept-card h3 {
-  margin: 2px 0 0;
-  font-size: 16px;
-  line-height: 1.35;
-  letter-spacing: -0.015em;
-}
-
-.concept-card-question {
-  display: -webkit-box;
-  margin: 0;
-  overflow: hidden;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.55;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-
 .concept-card-tags {
   display: flex;
   flex-wrap: wrap;
@@ -1269,7 +1214,7 @@ kbd {
   transition: transform 0.15s, color 0.15s;
 }
 
-.concept-card:hover .concept-card-arrow, .lab-card:hover .concept-card-arrow {
+.lab-card:hover .concept-card-arrow {
   color: var(--accent);
   transform: translateX(3px);
 }
@@ -1783,7 +1728,7 @@ kbd {
   font-weight: 500;
 }
 
-.study-head h1 .inline-markdown code, .concept-card h3 .inline-markdown code, .lab-card h3 .inline-markdown code, .debrief-title strong .inline-markdown code {
+.study-head h1 .inline-markdown code, .lab-card h3 .inline-markdown code, .debrief-title strong .inline-markdown code {
   border-color: transparent;
   color: var(--accent);
 }
@@ -2957,66 +2902,6 @@ kbd {
 }
 
 /* --------------------------------------------------------------------------
-   Interview track week cards
-   -------------------------------------------------------------------------- */
-.playbook-practice-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 11px;
-}
-
-.playbook-practice-card {
-  display: flex;
-  gap: 11px;
-  align-items: center;
-  padding: 13px;
-  border: 1px solid var(--border);
-  border-radius: 13px;
-  background: var(--surface-2);
-  text-decoration: none;
-  transition: border-color 0.15s ease, transform 0.15s ease;
-}
-
-.playbook-practice-card:hover {
-  border-color: var(--border-strong);
-  transform: translateY(-1px);
-}
-
-.playbook-practice-icon {
-  width: 34px;
-  height: 34px;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 10px;
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
-.playbook-practice-card > div {
-  flex: 1;
-  min-width: 0;
-}
-
-.playbook-practice-card strong {
-  display: block;
-  font-size: 12.5px;
-  margin-bottom: 2px;
-}
-
-.playbook-practice-card p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 11.5px;
-  line-height: 1.5;
-}
-
-.playbook-practice-card > svg {
-  flex-shrink: 0;
-  color: var(--faint);
-}
-
-/* --------------------------------------------------------------------------
    Responsive
    -------------------------------------------------------------------------- */
 /* --------------------------------------------------------------------------
@@ -3185,17 +3070,6 @@ kbd {
   white-space: nowrap;
 }
 
-.step-badge {
-  padding: 2px 7px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  color: var(--faint);
-  font-family: var(--mono);
-  font-size: 9.5px;
-  font-weight: 650;
-  white-space: nowrap;
-}
-
 .family-overview {
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
@@ -3241,10 +3115,6 @@ kbd {
 @media (max-width: 1160px) {
   .mock-layout, .settings-grid {
     grid-template-columns: 1fr;
-  }
-
-  .playbook-practice-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .mock-side {
@@ -3301,10 +3171,6 @@ kbd {
 @media (max-width: 760px) {
   .page {
     padding: 20px 15px 64px;
-  }
-
-  .playbook-practice-grid {
-    grid-template-columns: 1fr;
   }
 
   .page-header {
@@ -3443,11 +3309,11 @@ kbd {
     align-items: flex-start;
   }
 
-  .card-grid, .lab-grid {
+  .lab-grid {
     grid-template-columns: 1fr;
   }
 
-  .concept-card, .lab-card {
+  .lab-card {
     min-height: 0;
   }
 

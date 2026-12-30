@@ -47,19 +47,18 @@ LiDARLab is a fork of [BridgeLab](https://github.com/AhmedMYassin/bridgelab) by 
 
 Every card starts with the problem it addresses, asks one focused question, and sits at an ordered step
 inside a concept family. Each opens in the unified visual walkthrough view: a family build-up stepper,
-concept panel, interactive board, gated model answer (30-second, 3-minute, full depth), rubric and level
+concept panel, interactive board, gated model answer (good enough answer, full depth), rubric and level
 signals, self-grading with spaced repetition, follow-ups, glossary terms, referenced sources, and figures.
 Every numeric claim is conditioned on stated assumptions and linked to a source. Rich family walkthroughs
-add longer guided visual lessons at `#/walkthrough/:lessonId`. A 10-week software-engineer interview track
-is surfaced on the Guided Journey page; hardware reading is optional within it.
+add longer guided visual lessons at `#/walkthrough/:lessonId`.
 
 ### Routes
 
 | Route | Purpose |
 | --- | --- |
-| `#/` | Dashboard launchpad: due-today, study stats, competence matrix, journey stages, and quick links |
-| `#/journey` | Guided journey: visual-first path, field triage method, preparation profiles, and 10-week software track |
-| `#/learn` | Question list (the question bank): filters/search, due-today strip, and concept families |
+| `#/` | Dashboard launchpad: due-today, study stats, journey stages, and quick links |
+| `#/journey` | Guided journey: continuous scenario, visual walkthroughs, six learning stages, and flagship projects & decision challenges |
+| `#/learn` | Questions: filters/search, due-today strip, and compact question lists grouped by phase and concept family |
 | `#/learn/:cardId` | Unified question lesson: interactive board, gated model answer, rubric, self-grading, follow-ups, family pager |
 | `#/walkthrough/:lessonId` | Rich family visual walkthroughs |
 | `#/labs` | Practice labs by kind, level, and phase; `#/labs/:kind/:labId` is a lab |

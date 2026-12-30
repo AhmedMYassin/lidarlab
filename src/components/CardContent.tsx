@@ -104,12 +104,8 @@ export function CardAnswer({
         </div>
         {card.answerLayers && (
           <div className="answer-layers">
-            <section className="answer-layer answer-layer-short">
-              <div className="section-label">30-second answer</div>
-              <Markdown>{card.answerLayers.thirtySeconds}</Markdown>
-            </section>
             <section className="answer-layer answer-layer-medium">
-              <div className="section-label">3-minute answer</div>
+              <div className="section-label">Good enough answer</div>
               <Markdown>{card.answerLayers.threeMinutes}</Markdown>
             </section>
           </div>

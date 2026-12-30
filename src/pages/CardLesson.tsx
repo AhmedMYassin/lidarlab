@@ -212,7 +212,7 @@ export function CardLesson() {
       <div className="vl-crumb">
         <Link to="/learn" className="back-link">
           <ArrowLeft size={16} aria-hidden="true" />
-          Concept bank
+          Questions
         </Link>
         <span className="vl-crumb-sep">/</span>
         {family ? (
@@ -600,7 +600,7 @@ export function CardLesson() {
             </Link>
             <Link to="/learn" className="btn btn-ghost">
               <RotateCcw size={15} aria-hidden="true" />
-              Question bank
+              Questions
             </Link>
           </div>
         </div>
