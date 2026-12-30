@@ -147,12 +147,6 @@ export function LabListPage() {
             ? `${labs.length} labs across five kinds. Every lab is a realistic LiDAR scenario with a model analysis, a rubric, glossary terms, and figures.`
             : meta?.description
         }
-        actions={
-          <Link to="/field-guide" className="btn btn-secondary">
-            <Lightbulb size={16} aria-hidden="true" />
-            Field Guide
-          </Link>
-        }
       />
 
       <section className="panel lab-summary">

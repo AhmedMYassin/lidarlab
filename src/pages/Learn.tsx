@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, BookOpen, Search, SlidersHorizontal, X } from 'lucide-react';
-import { cards, families, familiesById, phases, visualLessons } from '../../content';
+import { ArrowRight, Search, SlidersHorizontal, X } from 'lucide-react';
+import { cards, families, familiesById, phases } from '../../content';
 import { useProgress } from '../context/ProgressContext';
 import {
   CARD_TYPE_LABEL,
@@ -73,6 +73,21 @@ export function Learn() {
   const status = (params.get('status') as StatusFilter | null) ?? 'all';
   const familyId = params.get('family') ?? 'all';
   const query = params.get('q') ?? '';
+
+  const dueCount = useMemo(
+    () =>
+      cards.filter((card) => {
+        const progress = store.cards[card.id];
+        return progress && new Date(progress.due).getTime() <= now.getTime();
+      }).length,
+    [store, now],
+  );
+
+  const startDueReview = () => {
+    const next = new URLSearchParams();
+    next.set('status', 'due');
+    setParams(next, { replace: true });
+  };
 
   const familySize = useMemo(() => {
     const sizes = new Map<string, number>();
@@ -172,47 +187,25 @@ export function Learn() {
   return (
     <div className="learn-page">
       <PageHeader
-        eyebrow="Question bank · secondary revision tool"
-        title="Search, filter, and revisit the concept questions"
-        description="Use the visual guided journey for first-time learning. Keep this question bank for quick knowledge checks, spaced review, weak-concept search, and interview-answer practice. Each card starts with the problem it solves and asks one focused question."
-        actions={
-          <Link to="/journey" className="btn btn-primary">
-            <BookOpen size={16} aria-hidden="true" />
-            Guided visual journey
-          </Link>
-        }
+        eyebrow="Question bank"
+        title="Every interview question, in the visual walkthrough view"
+        description="This is the complete list of interview questions. Every question opens in the visual walkthrough view with an interactive board, a model answer, a rubric checklist, follow-ups, and self-grading. Filter by phase, family, type, level, or study status to target weak concepts and spaced review."
       />
 
-      <section className="visual-walkthroughs" aria-labelledby="visual-walkthroughs-heading">
-        <div className="visual-walkthroughs-head">
-          <div>
-            <div className="section-label">Primary learning path</div>
-            <h2 id="visual-walkthroughs-heading">Visual walkthroughs</h2>
-          </div>
-          <p>
-            Start with the guided visual journey for first-time learning; these walkthrough links are kept here for quick revision. Walkthrough progress stays in this session and never changes card reviews.
-          </p>
-        </div>
-        <div className="visual-walkthrough-grid">
-          {visualLessons.map((lesson) => (
-            <Link
-              key={lesson.id}
-              to={`/learn/${lesson.anchorCardId}/visual`}
-              className="visual-walkthrough-card"
-            >
-              <span className="visual-walkthrough-tag">
-                {familiesById.get(lesson.familyId)?.title ?? 'Concept family'}
-              </span>
-              <strong>{lesson.title}</strong>
-              <p>{lesson.blurb}</p>
-              <span className="visual-walkthrough-meta">
-                {lesson.steps.length} steps · {lesson.chapters.length} chapters
-                <ArrowRight size={14} aria-hidden="true" />
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
+      <div className="panel learn-due-strip">
+        {dueCount > 0 ? (
+          <>
+            <span>
+              <strong>{dueCount}</strong> {dueCount === 1 ? 'question' : 'questions'} due for review
+            </span>
+            <button type="button" className="btn btn-primary btn-small" onClick={startDueReview}>
+              Start review
+            </button>
+          </>
+        ) : (
+          <span className="muted small">No questions due — nice.</span>
+        )}
+      </div>
 
       <section className="filter-panel" aria-label="Filter concepts">
         <div className="search-field">

@@ -4,12 +4,14 @@ import { photonScenes } from './scenes-photon';
 import { artifactScenes } from './scenes-artifacts';
 import { motionScenes } from './scenes-motion';
 import { pipelineScenes } from './scenes-pipeline';
+import { genericScenes } from './scenes-generic';
 
 const SCENES: Record<string, ComponentType> = {
   ...photonScenes,
   ...artifactScenes,
   ...motionScenes,
   ...pipelineScenes,
+  ...genericScenes,
 };
 
 export function VisualScene({ scene }: { scene: VisualSceneId }) {

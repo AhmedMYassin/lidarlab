@@ -654,7 +654,7 @@ export function MockInterview() {
           <button type="button" className="btn btn-secondary" onClick={() => setStage('setup')}>
             Change setup
           </button>
-          <Link to="/review" className="btn btn-ghost">
+          <Link to="/learn" className="btn btn-ghost">
             Review weak cards
             <ArrowRight size={16} aria-hidden="true" />
           </Link>
@@ -810,7 +810,7 @@ export function MockInterview() {
                 <div>
                   <strong>Debrief the misses.</strong>
                   <p>
-                    Re-read the weak concepts, then open them in Learn, Labs, and Review to reschedule them.
+                    Re-read the weak concepts, then open them in Learn and Labs to reschedule them.
                     Full-loop results feed the readiness gates.
                   </p>
                 </div>

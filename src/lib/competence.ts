@@ -2,7 +2,7 @@ import type { Card, Lab, ProgressStore } from '../types';
 import { cardLevel, labLevel, qualityScore } from './ui';
 import { isRetainedCard, isSolvedLab } from './readiness';
 
-export interface DimensionEvidence {
+interface DimensionEvidence {
   id: string;
   label: string;
   description: string;
@@ -183,4 +183,3 @@ export function computeCompetenceMatrix(
   });
 }
 
-export { LEVEL_LABELS };

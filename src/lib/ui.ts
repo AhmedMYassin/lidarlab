@@ -51,14 +51,6 @@ export const LAB_KIND_LABEL: Record<LabKind, string> = {
   incident: 'Incident lab',
 };
 
-export const LAB_KIND_DESCRIPTION: Record<LabKind, string> = {
-  calculation: 'Link budgets, SNR, point rate, data rate, precision, and latency with explicit assumptions.',
-  diagnostic: 'Triage a point cloud, log, or failure report: symptom → mechanism → detection → mitigation.',
-  code: 'Read short Python/NumPy/C++ perception or preprocessing snippets and find the bug.',
-  design: 'Make and defend architecture trade-offs for a sensor, module, or vehicle programme.',
-  incident: 'Postmortem a field failure or regression under incomplete evidence.',
-};
-
 export const LEVEL_LABEL: Record<Level, string> = {
   1: 'L1 Foundation',
   2: 'L2 Working',
@@ -87,21 +79,6 @@ export const COMPETENCY_LABEL: Record<Competency, string> = {
   'adas-safety': 'ADAS & safety',
   'systems-mlops': 'Systems, validation & MLOps',
 };
-
-export const COMPETENCY_ORDER: Competency[] = [
-  'optics-radiometry',
-  'ranging-architectures',
-  'detectors-electronics',
-  'pointcloud-data',
-  'artifacts-robustness',
-  'preprocessing-representation',
-  'detection-segmentation',
-  'calibration-synchronization',
-  'sensor-health-diagnostics',
-  'tracking-localization',
-  'adas-safety',
-  'systems-mlops',
-];
 
 export const GRADE_META: Record<
   Grade,
@@ -142,11 +119,7 @@ export const DIFFICULTY_LABEL: Record<number, string> = {
 
 export const GRADES: Grade[] = [0, 1, 2, 3];
 
-export function phaseTone(phase: number): string {
-  return `phase-${phase}`;
-}
-
-export const GRADE_QUALITY: Record<Grade, number> = {
+const GRADE_QUALITY: Record<Grade, number> = {
   0: 0,
   1: 0.5,
   2: 0.85,
@@ -161,15 +134,6 @@ export function qualityScore(grades: Grade[]): number {
   if (grades.length === 0) return 0;
   const total = grades.reduce<number>((sum, grade) => sum + GRADE_QUALITY[grade], 0);
   return Math.round((total / grades.length) * 100);
-}
-
-export function shuffle<T>(items: T[]): T[] {
-  const copy = [...items];
-  for (let i = copy.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
 }
 
 export function pluralize(count: number, singular: string, plural = `${singular}s`): string {

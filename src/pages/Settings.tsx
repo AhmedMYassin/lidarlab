@@ -137,7 +137,7 @@ export function SettingsPage() {
           <section className="panel settings-panel">
             <div className="panel-head">
               <div>
-                <p className="eyebrow">Review queue</p>
+                <p className="eyebrow">Daily pacing</p>
                 <h2>New cards per day</h2>
               </div>
               <RefreshCw size={18} className="muted" aria-hidden="true" />
@@ -156,7 +156,7 @@ export function SettingsPage() {
               ))}
             </div>
             <p className="panel-note">
-              Limits how many never-seen concepts enter the Review queue each day. You can always open new cards
+              Limits how many never-seen concepts enter the due/new queue each day. You can always open new cards
               directly from Learn; the limit only paces scheduled intake. Current setting:{' '}
               <strong>{store.settings.dailyNewLimit} new cards/day</strong>.
             </p>

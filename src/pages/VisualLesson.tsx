@@ -11,7 +11,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { cardsById, familiesById, resolveRefs } from '../../content';
-import { visualLessonsByAnchor, visualLessonsByFamily } from '../../content/visual-lessons';
+import { visualLessonsById } from '../../content/visual-lessons';
 import { InlineMarkdown, Markdown } from '../components/Markdown';
 import { VisualScene } from '../components/visual/VisualScene';
 import { EmptyState } from '../components/ui';
@@ -49,14 +49,11 @@ function saveVisited(visited: VisitedMap): void {
 }
 
 export function VisualLesson() {
-  const { cardId } = useParams<{ cardId: string }>();
+  const { lessonId } = useParams<{ lessonId: string }>();
   const [params, setParams] = useSearchParams();
   const [visited, setVisited] = useState<VisitedMap>(() => loadVisited());
 
-  const card = cardId ? cardsById.get(cardId) : undefined;
-  const lesson =
-    (card ? visualLessonsByFamily.get(card.familyId) : undefined) ??
-    (cardId ? visualLessonsByAnchor.get(cardId) : undefined);
+  const lesson = lessonId ? visualLessonsById.get(lessonId) : undefined;
 
   const stepCount = lesson?.steps.length ?? 0;
   const rawStep = Number(params.get('step'));
@@ -348,9 +345,6 @@ export function VisualLesson() {
               <ArrowLeft size={16} aria-hidden="true" />
               Previous step
             </button>
-            <Link to={`/learn/${lesson.anchorCardId}`} className="btn btn-ghost">
-              Written card
-            </Link>
             <button
               type="button"
               className="btn btn-primary vl-pager-btn"

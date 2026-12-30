@@ -357,7 +357,8 @@ export type VisualSceneId =
   | 'motion-test'
   | 'voxel-scale'
   | 'frame-budget'
-  | 'adas-output';
+  | 'adas-output'
+  | 'family-buildup';
 
 export interface VisualModelItem {
   label: string;

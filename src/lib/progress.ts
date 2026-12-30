@@ -15,7 +15,7 @@ export const EXPORT_VERSION = 1;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MINUTE_MS = 60 * 1000;
 
-export const defaultSettings: Settings = {
+const defaultSettings: Settings = {
   theme: 'system',
   dailyNewLimit: 10,
   roles: ['broad', 'hardware', 'perception', 'systems', 'validation'],
@@ -292,7 +292,7 @@ export function scheduleCard(
  * after one day and later successes stretch the interval. Failed attempts
  * come back quickly. A variant is encouraged on the next pass.
  */
-export function scheduleLab(
+function scheduleLab(
   previous: LabProgress | undefined,
   labId: string,
   grade: Grade,
@@ -346,23 +346,6 @@ export function gradeLab(
   };
 }
 
-export function buildLabReviewQueue<T extends { id: string }>(
-  labs: T[],
-  store: ProgressStore,
-  now: Date = new Date(),
-): { lab: T; progress: LabProgress }[] {
-  return labs
-    .map((lab) => ({ lab, progress: store.labs[lab.id] }))
-    .filter(
-      (entry): entry is { lab: T; progress: LabProgress } =>
-        !!entry.progress &&
-        entry.progress.attempts > 0 &&
-        !!entry.progress.due &&
-        new Date(entry.progress.due).getTime() <= now.getTime(),
-    )
-    .sort((a, b) => new Date(a.progress.due!).getTime() - new Date(b.progress.due!).getTime());
-}
-
 export function saveLabNotes(store: ProgressStore, labId: string, notes: string): ProgressStore {
   const previous = store.labs[labId];
   return {
@@ -389,29 +372,17 @@ export function addMockSession(store: ProgressStore, session: MockSession): Prog
   };
 }
 
-export function localDateKey(date: Date | string): string {
+function localDateKey(date: Date | string): string {
   const d = typeof date === 'string' ? new Date(date) : date;
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-export function isSameLocalDay(a: Date | string, b: Date | string): boolean {
+function isSameLocalDay(a: Date | string, b: Date | string): boolean {
   return localDateKey(a) === localDateKey(b);
-}
-
-function startOfLocalDay(now: Date): Date {
-  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
-}
-
-export function isCardNew(progress: CardProgress | undefined): boolean {
-  return !progress;
 }
 
 export function isConfident(progress: CardProgress | undefined): boolean {
   return !!progress && progress.lastGrade >= 2;
-}
-
-export function isMastered(progress: CardProgress | undefined): boolean {
-  return !!progress && progress.lastGrade >= 2 && progress.reps >= 2;
 }
 
 interface QueueResult {
@@ -456,14 +427,6 @@ export function buildReviewQueue(
   };
 }
 
-export function getNextDue(store: ProgressStore, now: Date = new Date()): string | null {
-  const dueTimes = Object.values(store.cards)
-    .map((progress) => new Date(progress.due).getTime())
-    .filter((time) => time > now.getTime());
-  if (dueTimes.length === 0) return null;
-  return new Date(Math.min(...dueTimes)).toISOString();
-}
-
 export function formatDue(iso: string, now: Date = new Date()): string {
   const target = new Date(iso).getTime();
   const diff = target - now.getTime();
@@ -497,69 +460,6 @@ export function formatDuration(totalSeconds: number): string {
   const minutes = Math.floor(safe / 60);
   const seconds = safe % 60;
   return `${minutes}:${String(seconds).padStart(2, '0')}`;
-}
-
-export function activityByDay(store: ProgressStore, days = 14, now: Date = new Date()): { date: string; count: number }[] {
-  const counts = new Map<string, number>();
-  for (const progress of Object.values(store.cards)) {
-    for (const event of progress.history) {
-      const key = localDateKey(event.at);
-      counts.set(key, (counts.get(key) ?? 0) + 1);
-    }
-  }
-  for (const lab of Object.values(store.labs)) {
-    if (lab.attempts > 0 && lab.lastAttemptAt) {
-      const key = localDateKey(lab.lastAttemptAt);
-      counts.set(key, (counts.get(key) ?? 0) + 1);
-    }
-  }
-  for (const session of store.sessions) {
-    const key = localDateKey(session.finishedAt);
-    counts.set(key, (counts.get(key) ?? 0) + Math.max(1, session.results.length));
-  }
-
-  const today = startOfLocalDay(now);
-  return Array.from({ length: days }, (_, index) => {
-    const date = new Date(today.getTime() - (days - 1 - index) * DAY_MS);
-    const key = localDateKey(date);
-    return { date: key, count: counts.get(key) ?? 0 };
-  });
-}
-
-export function computeStreak(store: ProgressStore, now: Date = new Date()): number {
-  const active = new Set<string>();
-  for (const progress of Object.values(store.cards)) {
-    for (const event of progress.history) active.add(localDateKey(event.at));
-  }
-  for (const lab of Object.values(store.labs)) {
-    if (lab.attempts > 0 && lab.lastAttemptAt) active.add(localDateKey(lab.lastAttemptAt));
-  }
-  for (const session of store.sessions) active.add(localDateKey(session.finishedAt));
-
-  const today = startOfLocalDay(now);
-  let cursor = new Date(today);
-  if (!active.has(localDateKey(cursor))) {
-    cursor = new Date(today.getTime() - DAY_MS);
-    if (!active.has(localDateKey(cursor))) return 0;
-  }
-  let streak = 0;
-  while (active.has(localDateKey(cursor))) {
-    streak += 1;
-    cursor = new Date(cursor.getTime() - DAY_MS);
-  }
-  return streak;
-}
-
-export function totalReviews(store: ProgressStore): number {
-  return Object.values(store.cards).reduce((sum, progress) => sum + progress.history.length, 0);
-}
-
-export function todayReviews(store: ProgressStore, now: Date = new Date()): number {
-  return Object.values(store.cards).reduce(
-    (sum, progress) =>
-      sum + progress.history.filter((event) => isSameLocalDay(event.at, now)).length,
-    0,
-  );
 }
 
 export function downloadProgress(store: ProgressStore): void {

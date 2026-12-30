@@ -46,26 +46,28 @@ LiDARLab is a fork of [BridgeLab](https://github.com/AhmedMYassin/bridgelab) by 
 | 10 | Integration, interviews, and end-to-end design |
 
 Every card starts with the problem it addresses, asks one focused question, and sits at an ordered step
-inside a concept family. Each has a layered answer (30-second, 3-minute, full depth), follow-up questions,
-rubric and level signals, glossary terms, referenced sources, and figures. Every numeric claim is
-conditioned on stated assumptions and linked to a source. A 10-week software-engineer interview track is
-surfaced on the Field Guide page; hardware reading is optional within it.
+inside a concept family. Each opens in the unified visual walkthrough view: a family build-up stepper,
+concept panel, interactive board, gated model answer (30-second, 3-minute, full depth), rubric and level
+signals, self-grading with spaced repetition, follow-ups, glossary terms, referenced sources, and figures.
+Every numeric claim is conditioned on stated assumptions and linked to a source. Rich family walkthroughs
+add longer guided visual lessons at `#/walkthrough/:lessonId`. A 10-week software-engineer interview track
+is surfaced on the Guided Journey page; hardware reading is optional within it.
 
 ### Routes
 
 | Route | Purpose |
 | --- | --- |
-| `#/` | Dashboard: progress, review queue, phase and competency coverage, readiness gates |
-| `#/journey` | Guided visual-first learning journey, preparation profiles, and 10-week software track |
-| `#/learn` | Question bank (secondary revision): filters/search; `#/learn/:cardId` is the study card; `#/learn/:cardId/visual` is a visual lesson |
+| `#/` | Dashboard launchpad: due-today, study stats, competence matrix, journey stages, and quick links |
+| `#/journey` | Guided journey: visual-first path, field triage method, preparation profiles, and 10-week software track |
+| `#/learn` | Question list (the question bank): filters/search, due-today strip, and concept families |
+| `#/learn/:cardId` | Unified question lesson: interactive board, gated model answer, rubric, self-grading, follow-ups, family pager |
+| `#/walkthrough/:lessonId` | Rich family visual walkthroughs |
 | `#/labs` | Practice labs by kind, level, and phase; `#/labs/:kind/:labId` is a lab |
 | `#/decisions` | Engineering Decision Challenges with commit-then-reveal reasoning |
 | `#/projects` | Five flagship end-to-end engineering projects |
-| `#/review` | Spaced review queue with self-grading |
 | `#/mock` | Timed quick drills and full-loop mock interviews |
 | `#/glossary` | Searchable glossary; `#/glossary/:termId` is a term |
 | `#/atlas` | Artifact Atlas; `#/atlas/:entryId` is an artifact entry |
-| `#/field-guide` | Field triage method, artifact shortcuts, and practice routes |
 | `#/settings` | Theme, daily new-card limit, role overlays, export/import/reset |
 
 ### Labs by kind
@@ -127,9 +129,9 @@ content/            Curriculum, cards, labs, glossary, atlas, figures registry, 
   labs-e.ts         Software C++/runtime/assurance/leadership labs
   projects.ts       Five flagship end-to-end projects
   decisions.ts      Engineering Decision Challenges
-  curriculum.ts     Profiles, competence levels, and interview track
+  curriculum.ts     Phases, role overlays, profiles, competence levels, and the 10-week software-engineer interview track
   labs-*.ts         Lab content by part (aggregated in labs.ts)
-  curriculum.ts     Phases, role overlays, and the 10-week software-engineer interview track
+  visual-lessons.ts Rich family visual walkthroughs
   families.ts       22 concept families (generated depth mix in stats block)
   glossary.ts       generated glossary terms
   atlas.ts          12 artifact atlas entries
@@ -140,17 +142,17 @@ figures/            Python figure generators (svgkit + 4 domain modules)
 public/figures/     Built SVGs (42)
 scripts/            Content validator
 src/
-  components/       Layout, Markdown, Figure, CardContent, AnswerCapture, ui
+  components/       Layout, Markdown, Figure, CardContent, AnswerCapture, ui, visual scenes
   context/          Local-first progress provider (localStorage)
-  lib/              Scheduler, readiness gates, role weighting, UI labels
-  pages/            Dashboard, Learn, CardDetail, Review, Labs, Mock, Glossary, Atlas, FieldGuide, Settings
+  lib/              Scheduler, readiness helpers, competence matrix, role weighting, UI labels
+  pages/            Dashboard, GuidedJourney, Learn, CardLesson, VisualLesson, Labs, Mock, Glossary, Atlas, Projects, Decisions, Settings
   types.ts          Schema for all content and progress types
 ```
 
 ### Design notes
 
 - **Local-first:** the progress store is versioned (`version: 1`), sanitized on load/import, and exported as `lidarlab-progress-YYYY-MM-DD.json`.
-- **Spaced repetition:** SM-2-style card scheduling plus lab review scheduling and readiness gates that distinguish “evidence missing” from failure.
+- **Spaced repetition:** SM-2-style card scheduling, lab review scheduling, and an evidence-based competence matrix that distinguishes “exposure” from demonstrated mastery.
 - **Role overlays:** transparent keyword/tag weighting for mock prompt selection and role-depth readiness evidence; the universal core stays included.
 - **Figures:** original SVG diagrams, reproducible plots, and synthetic point-cloud renders, credited to LiDARLab — original work, CC BY 4.0.
 - **Validation:** `npm run validate` checks exact counts, family step sequences, lab-kind coverage, glossary/source/figure/atlas references, rubric fields, code samples, single-question discipline, math/code-fence balance, and SVG files on disk.

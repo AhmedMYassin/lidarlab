@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   BookOpen,
@@ -10,7 +10,6 @@ import {
   Menu,
   Mic,
   Moon,
-  RefreshCw,
   Settings as SettingsIcon,
   Sun,
   Layers,
@@ -20,7 +19,6 @@ import {
 } from 'lucide-react';
 import { cards } from '../../content';
 import { useProgress } from '../context/ProgressContext';
-import { buildReviewQueue } from '../lib/progress';
 import { ProgressBar } from './ui';
 
 type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean };
@@ -32,13 +30,11 @@ const STUDY_ITEMS: NavItem[] = [
   { to: '/decisions', label: 'Investigate', icon: Compass },
   { to: '/mock', label: 'Interview', icon: Mic },
   { to: '/learn', label: 'Question bank', icon: Library },
-  { to: '/review', label: 'Review', icon: RefreshCw },
 ];
 
 const PRIMARY_TABS = STUDY_ITEMS;
 
 const REFERENCE_ITEMS: NavItem[] = [
-  { to: '/field-guide', label: 'Field Guide', icon: Compass },
   { to: '/glossary', label: 'Glossary', icon: Library },
   { to: '/atlas', label: 'Artifact Atlas', icon: MapIcon },
   { to: '/projects', label: 'Flagship Projects', icon: Layers },
@@ -63,9 +59,7 @@ export function Layout() {
   const location = useLocation();
   const { store, updateSettings } = useProgress();
 
-  const queue = useMemo(() => buildReviewQueue(cards, store), [store]);
   const introduced = Object.keys(store.cards).length;
-  const dueCount = queue.totalDue;
   const theme = store.settings.theme;
   const isLight =
     theme === 'light' ||
@@ -96,8 +90,6 @@ export function Layout() {
     updateSettings({ theme: isLight ? 'dark' : 'light' });
   };
 
-  const badgeFor = (to: string) => (to === '/review' && dueCount > 0 ? dueCount : null);
-
   return (
     <div className={`app-shell${navOpen ? ' drawer-open' : ''}`}>
       <a className="skip-link" href="#main-content">
@@ -118,21 +110,17 @@ export function Layout() {
         <Brand />
 
         <nav className="app-tabs" aria-label="Primary navigation">
-          {PRIMARY_TABS.map(({ to, label, icon: Icon, end }) => {
-            const badge = badgeFor(to);
-            return (
-              <NavLink
-                key={to}
-                to={to}
-                end={end}
-                className={({ isActive }) => `app-tab${isActive ? ' is-active' : ''}`}
-              >
-                <Icon size={15} aria-hidden="true" />
-                <span>{label}</span>
-                {badge !== null && <span className="app-tab-badge">{badge}</span>}
-              </NavLink>
-            );
-          })}
+          {PRIMARY_TABS.map(({ to, label, icon: Icon, end }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              className={({ isActive }) => `app-tab${isActive ? ' is-active' : ''}`}
+            >
+              <Icon size={15} aria-hidden="true" />
+              <span>{label}</span>
+            </NavLink>
+          ))}
         </nav>
 
         <div className="app-header-actions">
@@ -186,21 +174,17 @@ export function Layout() {
 
         <nav className="app-drawer-nav">
           <p className="app-drawer-label">Study</p>
-          {STUDY_ITEMS.map(({ to, label, icon: Icon, end }) => {
-            const badge = badgeFor(to);
-            return (
-              <NavLink
-                key={to}
-                to={to}
-                end={end}
-                className={({ isActive }) => `app-drawer-item${isActive ? ' active' : ''}`}
-              >
-                <Icon size={17} aria-hidden="true" />
-                <span>{label}</span>
-                {badge !== null && <span className="nav-badge">{badge}</span>}
-              </NavLink>
-            );
-          })}
+          {STUDY_ITEMS.map(({ to, label, icon: Icon, end }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              className={({ isActive }) => `app-drawer-item${isActive ? ' active' : ''}`}
+            >
+              <Icon size={17} aria-hidden="true" />
+              <span>{label}</span>
+            </NavLink>
+          ))}
           <p className="app-drawer-label">Reference</p>
           {REFERENCE_ITEMS.map(({ to, label, icon: Icon }) => (
             <NavLink

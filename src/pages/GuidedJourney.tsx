@@ -4,7 +4,6 @@ import {
   ArrowRight,
   BookOpen,
   Brain,
-  CheckCircle2,
   Compass,
   FlaskConical,
   Gauge,
@@ -80,6 +79,33 @@ const JOURNEY_STAGES = [
   },
 ];
 
+const TRIAGE_PASS = [
+  {
+    title: 'What exactly do you see in the data?',
+    body: 'Name the observation precisely — geometry, intensity, range offset, timing, echo count, or a missing return — and separate sensor facts from inference.',
+  },
+  {
+    title: 'What is the simplest physical or numerical mechanism?',
+    body: 'Walk the photon-to-point chain — emission, propagation, reflection, receiver, detector, timing, range computation, transforms — and ask which stage creates this exact signature.',
+  },
+  {
+    title: 'What else would look the same?',
+    body: 'List look-alikes before choosing a cause, such as blooming vs a thin object, multipath vs a real wall behind glass, or misalignment vs motion.',
+  },
+  {
+    title: 'How can the sensor, software, or test separate them?',
+    body: 'Pick discriminating evidence: multi-echo or waveform shape, intensity and spatial spread, temporal persistence, cross-sensor agreement, or targeted test patterns.',
+  },
+  {
+    title: 'What is the conditioned number?',
+    body: 'Quantify only with explicit assumptions — wavelength, pulse energy, aperture, reflectivity, range, background, target fill, and timing budget — with units and limits.',
+  },
+  {
+    title: 'What does it mean for the system and the safety case?',
+    body: 'Translate the mechanism into degraded-mode behaviour: latency, false-positive burden, availability, fallback, ODD monitoring, validation coverage, and the fix loop.',
+  },
+];
+
 const LEARNING_PATTERN = [
   ['Problem', 'What engineering problem are we solving?'],
   ['Visual explanation', 'Show the mechanism on an interactive board.'],
@@ -102,9 +128,9 @@ export function GuidedJourney() {
       <PageHeader
         eyebrow="Learn · Guided engineering journey"
         title="From understanding LiDAR to engineering production-ready ADAS systems"
-        description="Follow one continuous system: a vehicle receives LiDAR measurements, turns them into a point cloud, detects and tracks objects, and delivers bounded-latency, health-annotated information to ADAS. Visual walkthroughs are the primary learning path; the question bank is your secondary revision tool."
+        description="Follow one continuous system: a vehicle receives LiDAR measurements, turns them into a point cloud, detects and tracks objects, and delivers bounded-latency, health-annotated information to ADAS. Every interview question opens in the visual walkthrough view; the guided family walkthroughs tie the concepts together."
         actions={
-          <Link to="/learn/chain-photon-to-point/visual" className="btn btn-primary">
+          <Link to="/walkthrough/photon-to-point" className="btn btn-primary">
             <Play size={16} aria-hidden="true" />
             Start with visual walkthroughs
           </Link>
@@ -126,7 +152,7 @@ export function GuidedJourney() {
         </p>
         <p className="panel-note">
           Every phase contributes one piece of this pipeline. The flagship walkthrough{' '}
-          <Link to="/learn/sys-architecture-data-rate/visual" className="text-link">
+          <Link to="/walkthrough/pipeline-to-adas" className="text-link">
             “One frame, one ADAS decision”
           </Link>{' '}
           ties the whole system together, including voxel-size trade-offs, frame-overrun behaviour, and degraded operation.
@@ -167,7 +193,7 @@ export function GuidedJourney() {
           {visualLessons.map((lesson) => (
             <Link
               key={lesson.id}
-              to={`/learn/${lesson.anchorCardId}/visual`}
+              to={`/walkthrough/${lesson.id}`}
               className="visual-walkthrough-card"
             >
               <span className="visual-walkthrough-tag">
@@ -210,7 +236,7 @@ export function GuidedJourney() {
                 <p className="panel-note">
                   {phaseList.length > 0 && `Phases: ${phaseList.map((phase) => phase.id).join(', ')} · `}
                   {lesson ? (
-                    <Link to={`/learn/${lesson.anchorCardId}/visual`} className="text-link">
+                    <Link to={`/walkthrough/${lesson.id}`} className="text-link">
                       Visual walkthrough →
                     </Link>
                   ) : (
@@ -349,11 +375,6 @@ export function GuidedJourney() {
             <strong>{decisionChallenges.length} decision challenges</strong>
             <span>Commit to a decision, explain reasoning, then compare expected senior reasoning and evidence.</span>
           </Link>
-          <Link to="/field-guide" className="journey-highlight-card">
-            <CheckCircle2 size={18} aria-hidden="true" />
-            <strong>Field triage guide</strong>
-            <span>Symptom → mechanism → discriminating evidence → mitigation.</span>
-          </Link>
         </div>
       </section>
 
@@ -394,6 +415,27 @@ export function GuidedJourney() {
             </article>
           ))}
         </div>
+      </section>
+
+      <section className="panel" aria-labelledby="journey-triage">
+        <div className="panel-head">
+          <div>
+            <p className="eyebrow">Field triage</p>
+            <h2 id="journey-triage">How to attack any question — the diagnostic method</h2>
+          </div>
+          <Compass size={18} className="muted" aria-hidden="true" />
+        </div>
+        <ol className="journey-triage-list">
+          {TRIAGE_PASS.map((step, index) => (
+            <li key={step.title}>
+              <span className="journey-triage-number">{index + 1}</span>
+              <div>
+                <strong>{step.title}</strong>
+                <p>{step.body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </section>
     </div>
   );

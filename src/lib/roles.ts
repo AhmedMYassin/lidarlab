@@ -148,7 +148,7 @@ const ROLE_KEYWORDS: Record<Exclude<RoleOverlay['id'], 'broad'>, string[]> = {
   ],
 };
 
-export interface RoleMatchable {
+interface RoleMatchable {
   tags?: string[];
   title?: string;
   type?: string;
@@ -156,7 +156,7 @@ export interface RoleMatchable {
   domain?: string;
 }
 
-export function roleRelevance(item: RoleMatchable, roleId: RoleOverlay['id']): number {
+function roleRelevance(item: RoleMatchable, roleId: RoleOverlay['id']): number {
   if (roleId === 'broad') return 0;
   const haystack = [
     ...(item.tags ?? []),

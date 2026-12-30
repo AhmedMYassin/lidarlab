@@ -81,7 +81,19 @@ export function ReferenceLinks({ references }: { references?: Card['references']
   );
 }
 
-export function CardAnswer({ card }: { card: Card }) {
+export function CardAnswer({
+  card,
+  showRubric = true,
+  showTerms = true,
+  showFollowUps = true,
+  showReferences = true,
+}: {
+  card: Card;
+  showRubric?: boolean;
+  showTerms?: boolean;
+  showFollowUps?: boolean;
+  showReferences?: boolean;
+}) {
   const figureIds = [...card.figures];
   return (
     <div className="answer-block">
@@ -156,16 +168,18 @@ export function CardAnswer({ card }: { card: Card }) {
         </section>
       )}
 
-      <TermChips termIds={card.terms} />
+      {showTerms && <TermChips termIds={card.terms} />}
 
-      <RubricChecklist
-        rubric={card.rubric}
-        staffSignal={card.staffSignal}
-        levelSignals={card.levelSignals}
-        standard={card.standard}
-      />
+      {showRubric && (
+        <RubricChecklist
+          rubric={card.rubric}
+          staffSignal={card.staffSignal}
+          levelSignals={card.levelSignals}
+          standard={card.standard}
+        />
+      )}
 
-      {(card.checklist?.length || card.followUps?.length) && (
+      {(card.checklist?.length || (showFollowUps && card.followUps?.length)) && (
         <div className="answer-columns">
           {card.checklist && card.checklist.length > 0 && (
             <section className="answer-card">
@@ -182,7 +196,7 @@ export function CardAnswer({ card }: { card: Card }) {
               </ul>
             </section>
           )}
-          {card.followUps && card.followUps.length > 0 && (
+          {showFollowUps && card.followUps && card.followUps.length > 0 && (
             <section className="answer-card answer-followups">
               <div className="section-label">
                 <ArrowRight size={15} aria-hidden="true" />
@@ -200,7 +214,7 @@ export function CardAnswer({ card }: { card: Card }) {
         </div>
       )}
 
-      <ReferenceLinks references={card.references} />
+      {showReferences && <ReferenceLinks references={card.references} />}
     </div>
   );
 }

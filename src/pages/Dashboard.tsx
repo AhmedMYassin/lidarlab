@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -8,53 +8,74 @@ import {
   CheckCircle2,
   Compass,
   FlaskConical,
-  Flame,
   Layers,
   Library,
-  Map,
   Mic,
   Play,
-  RotateCcw,
   ScanSearch,
   Sparkles,
   Target,
 } from 'lucide-react';
-import { atlas, cards, families, flagshipProjects, glossary, labs, phases, roles, visualLessons } from '../../content';
+import { cards, decisionChallenges, labs } from '../../content';
 import { useProgress } from '../context/ProgressContext';
 import { InlineMarkdown } from '../components/Markdown';
-import {
-  activityByDay,
-  buildLabReviewQueue,
-  buildReviewQueue,
-  computeStreak,
-  formatDue,
-  getNextDue,
-  isConfident,
-  isMastered,
-  todayReviews,
-} from '../lib/progress';
-import {
-  COMPETENCY_LABEL,
-  COMPETENCY_ORDER,
-  LAB_KIND_LABEL,
-  cardCompetency,
-  cardLevel,
-  labLevel,
-  percent,
-  pluralize,
-  qualityScore,
-} from '../lib/ui';
-import { computeReadinessGates, gateStatusLabel } from '../lib/readiness';
+import { buildReviewQueue, isConfident } from '../lib/progress';
+import { isSolvedLab } from '../lib/readiness';
 import { computeCompetenceMatrix } from '../lib/competence';
-import { selectedRoleBoost } from '../lib/roles';
-import {
-  DifficultyDots,
-  DomainBadge,
-  LevelBadge,
-  PhasePill,
-  ProgressBar,
-} from '../components/ui';
-import type { LabKind } from '../types';
+import { percent } from '../lib/ui';
+import { ProgressBar } from '../components/ui';
+
+const JOURNEY_STAGES = [
+  { number: '01', title: 'How LiDAR sees the world', families: ['photon-to-point', 'optics-link-budget', 'ranging-principles'] },
+  { number: '02', title: 'How measurements become a point cloud', families: ['point-cloud-anatomy', 'artifacts', 'calibration'] },
+  { number: '03', title: 'How software processes the point cloud', families: ['preprocessing', 'representations-features', 'software-geometry'] },
+  { number: '04', title: 'How perception understands objects', families: ['detection', 'segmentation-tracking', 'weather-interference'] },
+  { number: '05', title: 'How the vehicle uses perception', families: ['adas-safety', 'system-design', 'sensor-health', 'software-runtime'] },
+  { number: '06', title: 'How a senior engineer builds the system', families: ['software-runtime', 'software-assurance', 'engineering-leadership', 'interview'] },
+];
+
+const DIMENSION_SPECS: Record<string, { families: string[]; hardware?: boolean; ids?: string[] }> = {
+  fundamentals: {
+    families: ['photon-to-point', 'optics-link-budget', 'ranging-principles', 'emitters', 'detectors-electronics'],
+    hardware: true,
+  },
+  pointcloud: { families: ['pointcloud', 'preprocessing', 'artifacts', 'weather-interference', 'representations-features'] },
+  perception: { families: ['detection', 'segmentation-tracking'] },
+  cpp: {
+    families: ['software-geometry'],
+    ids: ['rt-concurrency-zero-copy', 'rt-races-deadlocks', 'rt-api-interfaces', 'rt-frame-overrun', 'sw-cpp-performance'],
+  },
+  realtime: { families: ['software-runtime'], ids: ['sys-architecture-data-rate'] },
+  'system-design': { families: ['system-design', 'adas-safety', 'calibration'] },
+  safety: { families: ['adas-safety', 'software-assurance', 'sensor-health', 'calibration'] },
+  seniority: { families: ['engineering-leadership', 'interview'] },
+};
+
+function cardsForDimension(id: string) {
+  const spec = DIMENSION_SPECS[id];
+  if (!spec) return cards;
+  return cards.filter(
+    (card) =>
+      spec.families.includes(card.familyId) ||
+      (spec.hardware && card.domain === 'hardware') ||
+      (spec.ids?.includes(card.id) ?? false),
+  );
+}
+
+function countRevealedDecisions(): number {
+  if (typeof window === 'undefined') return 0;
+  try {
+    const raw = window.localStorage.getItem('lidarlab.decisions.v1');
+    if (!raw) return 0;
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return 0;
+    return Object.values(parsed as Record<string, unknown>).filter(
+      (entry) => !!entry && typeof entry === 'object' && (entry as { revealed?: unknown }).revealed === true,
+    ).length;
+  } catch {
+    return 0;
+  }
+}
 
 function toneForPercent(value: number): 'accent' | 'teal' | 'amber' | 'green' {
   if (value >= 70) return 'green';
@@ -63,610 +84,228 @@ function toneForPercent(value: number): 'accent' | 'teal' | 'amber' | 'green' {
   return 'amber';
 }
 
-const LAB_KIND_ORDER: LabKind[] = ['calculation', 'diagnostic', 'code', 'design', 'incident'];
-
 export function Dashboard() {
   const { store } = useProgress();
   const now = useMemo(() => new Date(), []);
   const queue = useMemo(() => buildReviewQueue(cards, store, now), [store, now]);
-  const dueLabs = useMemo(() => buildLabReviewQueue(labs, store, now), [store, now]);
-  const gates = useMemo(() => computeReadinessGates(cards, labs, store), [store]);
   const competence = useMemo(() => computeCompetenceMatrix(cards, labs, store), [store]);
-  const activity = useMemo(() => activityByDay(store, 14, now), [store, now]);
-  const streak = useMemo(() => computeStreak(store, now), [store, now]);
+  const revealedDecisions = useMemo(() => countRevealedDecisions(), []);
 
-  const introducedCards = cards.filter((card) => store.cards[card.id]);
-  const confidentCards = cards.filter((card) => isConfident(store.cards[card.id]));
-  const masteredCards = cards.filter((card) => isMastered(store.cards[card.id]));
-  const reviewsToday = todayReviews(store, now);
-  const nextDue = getNextDue(store, now);
-  const nextCard =
-    queue.queue[0]?.card ??
-    cards.find((card) => !store.cards[card.id]) ??
-    cards.find((card) => !isConfident(store.cards[card.id])) ??
-    cards[0];
+  const studiedCards = cards.filter((card) => store.cards[card.id]);
+  const solvedLabs = labs.filter((lab) => isSolvedLab(store.labs[lab.id]));
+  const studiedPct = percent(studiedCards.length, cards.length);
 
-  const attemptedLabs = labs.filter((lab) => (store.labs[lab.id]?.attempts ?? 0) > 0);
-  const solvedLabs = labs.filter((lab) => {
-    const progress = store.labs[lab.id];
-    return !!progress && progress.attempts > 0 && progress.lastGrade >= 2;
-  });
+  const nextAction = useMemo(() => {
+    const dueEntries = cards
+      .map((card) => ({ card, progress: store.cards[card.id] }))
+      .filter(
+        (entry): entry is { card: (typeof cards)[number]; progress: NonNullable<typeof entry.progress> } =>
+          !!entry.progress && new Date(entry.progress.due).getTime() <= now.getTime(),
+      )
+      .sort((a, b) => new Date(a.progress.due).getTime() - new Date(b.progress.due).getTime());
 
-  const phaseStats = phases.map((phase) => {
-    const phaseCards = cards.filter((card) => card.phase === phase.id);
-    const solid = phaseCards.filter((card) => isConfident(store.cards[card.id])).length;
-    const touched = phaseCards.filter((card) => store.cards[card.id]).length;
+    if (dueEntries.length > 0) {
+      const count = dueEntries.length;
+      return {
+        card: dueEntries[0].card,
+        reason: `${count} question${count === 1 ? '' : 's'} due`,
+      };
+    }
+
+    const newCard = cards.find((card) => !store.cards[card.id]);
+    if (newCard) {
+      return {
+        card: newCard,
+        reason: (
+          <>
+            Next new question: <InlineMarkdown>{newCard.title}</InlineMarkdown>
+          </>
+        ),
+      };
+    }
+
+    const weakest = [...competence].sort((a, b) => a.level - b.level)[0];
+    const dimensionCards = cardsForDimension(weakest.id);
+    const card =
+      dimensionCards.find((item) => !isConfident(store.cards[item.id])) ?? dimensionCards[0] ?? cards[0];
     return {
-      phase,
-      total: phaseCards.length,
-      solid,
-      touched,
-      pct: percent(solid, phaseCards.length),
+      card,
+      reason: `All caught up — strengthen ${weakest.label}`,
     };
-  });
+  }, [store, now, competence]);
 
-  const competencyCoverage = COMPETENCY_ORDER.map((competency) => {
-    const related = cards.filter((card) => cardCompetency(card) === competency);
-    const touchedCards = related.filter((card) => store.cards[card.id]);
-    const confident = related.filter((card) => isConfident(store.cards[card.id])).length;
-    const score = touchedCards.length
-      ? qualityScore(touchedCards.map((card) => store.cards[card.id].lastGrade))
-      : 0;
-    return {
-      id: competency,
-      label: COMPETENCY_LABEL[competency],
-      score,
-      total: related.length,
-      touched: touchedCards.length,
-      confident,
-    };
-  }).filter((item) => item.total > 0);
-
-  const kindDone = LAB_KIND_ORDER.map((kind) => {
-    const items = labs.filter((lab) => lab.kind === kind);
-    return {
-      kind,
-      total: items.length,
-      attempted: items.filter((lab) => (store.labs[lab.id]?.attempts ?? 0) > 0).length,
-    };
-  });
-
-  const lastMock = store.sessions[store.sessions.length - 1];
-  const lastMockAvg = lastMock ? qualityScore(lastMock.results.map((result) => result.grade)) : null;
-  const maxActivity = Math.max(1, ...activity.map((day) => day.count));
-  const selectedRoleStats = roles
-    .filter((role) => store.settings.roles.includes(role.id))
-    .map((role) => ({
-      ...role,
-      matches:
-        role.id === 'broad'
-          ? cards.length + labs.length
-          : [...cards, ...labs].filter(
-              (item) =>
-                selectedRoleBoost(
-                  {
-                    tags: item.tags,
-                    title: item.title,
-                    type: 'type' in item ? item.type : item.kind,
-                    competency: cardCompetency(item),
-                    domain: item.domain,
-                  },
-                  role.id,
-                ) > 0,
-            ).length,
-    }));
-  const totalActivity = activity.reduce((sum, day) => sum + day.count, 0);
-  const metGates = gates.filter((gate) => gate.status === 'met').length;
+  const reason: ReactNode = nextAction.reason;
 
   return (
     <div className="dashboard">
       <section className="hero-panel">
         <div className="hero-copy">
           <p className="eyebrow">
-            <Sparkles size={14} aria-hidden="true" /> A concept-first LiDAR & ADAS engineering academy
+            <Sparkles size={14} aria-hidden="true" /> LiDARLab · senior LiDAR &amp; ADAS interview prep
           </p>
           <h1>
-            Follow the photon to the point cloud.
-            <span> Then defend the safety case.</span>
+            LiDARLab
+            <span>From understanding LiDAR to engineering production-ready ADAS systems</span>
           </h1>
           <p className="hero-description">
-            {cards.length} leveled concept cards across {families.length} concept families and {phases.length}{' '}
-            phases, {labs.length} calculation, diagnostic, code, design, and incident labs, an artifact atlas,
-            a {glossary.length}-term glossary, {visualLessons.length} visual walkthroughs, {flagshipProjects.length} flagship projects, and original figures. Every number is conditioned and sourced; everything
-            runs local-first in this browser.
+            Every question opens in a unified visual walkthrough with in-place self-grading. Study your next
+            concept, practice labs, and test your reasoning against real engineering decisions.
           </p>
           <div className="hero-actions">
-            <Link to="/journey" className="btn btn-primary">
+            <Link to={`/learn/${nextAction.card.id}`} className="btn btn-primary">
               <Play size={16} aria-hidden="true" />
-              Start guided visual path
+              Continue preparing
             </Link>
-            {queue.totalDue > 0 ? (
-              <Link to="/review" className="btn btn-secondary">
-                Review due · {queue.totalDue}
-              </Link>
-            ) : (
-              <Link to="/learn" className="btn btn-secondary">
-                Browse question bank
+            {studiedCards.length === 0 && (
+              <Link to="/walkthrough/photon-to-point" className="btn btn-secondary">
+                Start visual walkthrough
               </Link>
             )}
-            <Link to="/field-guide" className="btn btn-ghost">
-              How to use LiDARLab
-              <ArrowRight size={16} aria-hidden="true" />
-            </Link>
           </div>
           <div className="hero-notes">
             <span>
-              <CheckCircle2 size={14} aria-hidden="true" /> 100% local — progress never leaves this browser
+              <ArrowRight size={14} aria-hidden="true" /> {reason}
             </span>
             <span>
-              <Layers size={14} aria-hidden="true" /> Hardware → point cloud → perception → safety → systems
+              <CheckCircle2 size={14} aria-hidden="true" /> 100% local — progress never leaves this browser
             </span>
           </div>
         </div>
         <div className="hero-side">
           <div
             className="hero-ring"
-            style={{ '--pct': `${percent(confidentCards.length, cards.length) * 3.6}deg` } as React.CSSProperties}
+            style={{ '--pct': `${studiedPct * 3.6}deg` } as CSSProperties}
           >
             <div className="hero-ring-inner">
-              <strong>{percent(confidentCards.length, cards.length)}%</strong>
-              <span>concepts solid</span>
-            </div>
-          </div>
-          <div className="hero-side-meta">
-            <div>
-              <strong>{introducedCards.length}</strong>
-              <span>introduced</span>
-            </div>
-            <div>
-              <strong>{confidentCards.length}</strong>
-              <span>confident</span>
-            </div>
-            <div>
-              <strong>{solvedLabs.length}</strong>
-              <span>labs solved</span>
+              <strong>{studiedPct}%</strong>
+              <span>cards studied</span>
             </div>
           </div>
         </div>
       </section>
 
       <section className="stat-grid" aria-label="Progress summary">
-        <div className="stat-card">
-          <span className="stat-icon tone-accent">
-            <Brain size={18} aria-hidden="true" />
-          </span>
-          <div>
-            <p className="stat-label">Concepts introduced</p>
-            <p className="stat-value">
-              {introducedCards.length}
-              <span> / {cards.length}</span>
-            </p>
+        {[
+          { label: 'Questions studied', tone: 'tone-accent', Icon: BookOpen, value: <>{studiedCards.length}<span> / {cards.length}</span></> },
+          { label: 'Due today', tone: 'tone-amber', Icon: CalendarCheck, value: queue.dueReviews },
+          { label: 'New seen today', tone: 'tone-teal', Icon: Brain, value: <>{queue.newIntroducedToday}<span> / {store.settings.dailyNewLimit}</span></> },
+          { label: 'Labs solved', tone: 'tone-violet', Icon: FlaskConical, value: <>{solvedLabs.length}<span> / {labs.length}</span></> },
+          { label: 'Mock sessions', tone: 'tone-accent', Icon: Mic, value: store.sessions.length },
+          { label: 'Decisions revealed', tone: 'tone-teal', Icon: Compass, value: <>{revealedDecisions}<span> / {decisionChallenges.length}</span></> },
+        ].map(({ label, tone, Icon, value }) => (
+          <div className="stat-card" key={label}>
+            <span className={`stat-icon ${tone}`}>
+              <Icon size={18} aria-hidden="true" />
+            </span>
+            <div>
+              <p className="stat-label">{label}</p>
+              <p className="stat-value">{value}</p>
+            </div>
           </div>
-        </div>
-        <div className="stat-card">
-          <span className="stat-icon tone-teal">
-            <CheckCircle2 size={18} aria-hidden="true" />
-          </span>
-          <div>
-            <p className="stat-label">Confident (Good+)</p>
-            <p className="stat-value">
-              {confidentCards.length}
-              <span> / {cards.length}</span>
-            </p>
-          </div>
-        </div>
-        <div className="stat-card">
-          <span className="stat-icon tone-violet">
-            <FlaskConical size={18} aria-hidden="true" />
-          </span>
-          <div>
-            <p className="stat-label">Labs solved</p>
-            <p className="stat-value">
-              {solvedLabs.length}
-              <span> / {labs.length}</span>
-            </p>
-          </div>
-        </div>
-        <div className="stat-card">
-          <span className="stat-icon tone-amber">
-            <Flame size={18} aria-hidden="true" />
-          </span>
-          <div>
-            <p className="stat-label">Study streak</p>
-            <p className="stat-value">
-              {streak}
-              <span> {streak === 1 ? 'day' : 'days'}</span>
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="journey-mode-grid dashboard-modes" aria-label="Four primary experiences">
-        <Link to="/journey" className="journey-mode-card is-primary">
-          <BookOpen size={18} aria-hidden="true" />
-          <strong>Learn</strong>
-          <span>Guided visual walkthroughs and technical explanations.</span>
-        </Link>
-        <Link to="/labs" className="journey-mode-card">
-          <FlaskConical size={18} aria-hidden="true" />
-          <strong>Practice</strong>
-          <span>Calculation, diagnostic, C++ code, design, and incident labs.</span>
-        </Link>
-        <Link to="/decisions" className="journey-mode-card">
-          <Compass size={18} aria-hidden="true" />
-          <strong>Investigate</strong>
-          <span>Engineering decisions, artifacts, incidents, and diagnostics.</span>
-        </Link>
-        <Link to="/mock" className="journey-mode-card">
-          <Mic size={18} aria-hidden="true" />
-          <strong>Interview</strong>
-          <span>Mock loops, system design, and demonstrated competence.</span>
-        </Link>
+        ))}
       </section>
 
       <section className="panel competence-panel" aria-labelledby="dashboard-competence">
         <div className="panel-head">
           <div>
             <p className="eyebrow">Evidence-based readiness</p>
-            <h2 id="dashboard-competence">Five demonstrated-competence levels</h2>
+            <h2 id="dashboard-competence">Eight dimensions · five demonstrated-competence levels</h2>
           </div>
           <Target size={18} className="muted" aria-hidden="true" />
         </div>
         <p className="panel-note">
-          Cards read count only as Exposure. Understanding requires retained recall; Application requires a solved lab;
-          Engineering judgment requires design/incident evidence; Ownership requires defending L3+ work in a full-loop mock.
+          Reading a card counts only as Exposure. Understanding requires retained recall; Application requires a solved
+          lab; Engineering judgment requires design/incident evidence; Ownership requires defending L3+ work in a
+          full-loop mock.
         </p>
         <div className="competence-grid">
           {competence.map((item) => (
             <article className="competence-card" key={item.id}>
               <div className="competence-card-head">
                 <strong>{item.label}</strong>
-                <span className="competence-level-badge">L{item.level} · {item.levelLabel}</span>
+                <span className="competence-level-badge">
+                  L{item.level} · {item.levelLabel}
+                </span>
               </div>
-              <ProgressBar value={(item.level / 5) * 100} height={6} tone={item.level >= 4 ? 'green' : item.level >= 2 ? 'teal' : 'amber'} />
-              <p className="panel-note"><strong>Next:</strong> {item.nextStep}</p>
+              <p className="panel-note">{item.description}</p>
+              <ProgressBar
+                value={(item.level / 5) * 100}
+                height={6}
+                tone={item.level >= 4 ? 'green' : item.level >= 2 ? 'teal' : 'amber'}
+              />
+              <ul className="competence-evidence">
+                <li>{item.evidence.exposure}</li>
+                <li>{item.evidence.understanding}</li>
+                <li>{item.evidence.application}</li>
+                <li>{item.evidence.judgment}</li>
+                <li>{item.evidence.ownership}</li>
+              </ul>
+              <p className="panel-note">
+                <strong>Next:</strong> {item.nextStep}
+              </p>
             </article>
           ))}
         </div>
       </section>
 
-      <div className="dashboard-grid">
-        <div className="dashboard-main">
-          <section className="panel next-panel">
-            <div className="panel-head">
-              <div>
-                <p className="eyebrow">Up next</p>
-                <h2>{queue.totalDue > 0 ? 'Your next review is ready' : 'Continue the curriculum'}</h2>
-              </div>
-              <Link to="/review" className="text-link">
-                Review queue <ArrowRight size={14} aria-hidden="true" />
-              </Link>
-            </div>
-            <div className="next-card">
-              <div className="next-card-main">
-                <div className="card-meta-row">
-                  <DomainBadge domain={nextCard.domain} />
-                  <PhasePill phase={nextCard.phase} name={phases.find((p) => p.id === nextCard.phase)?.name} />
-                  <DifficultyDots difficulty={nextCard.difficulty} />
-                  <LevelBadge level={cardLevel(nextCard)} />
-                  <span className="muted small">{nextCard.minutes} min</span>
-                </div>
-                <h3>
-                  <InlineMarkdown>{nextCard.title}</InlineMarkdown>
-                </h3>
-                <p className="next-card-tags">
-                  {nextCard.tags.slice(0, 4).map((tag) => (
-                    <span key={tag} className="tag">
-                      #{tag}
-                    </span>
-                  ))}
-                </p>
-              </div>
-              <Link
-                to={queue.totalDue > 0 ? '/review' : `/learn/${nextCard.id}`}
-                className="btn btn-primary btn-small"
-              >
-                {queue.totalDue > 0 ? 'Start review' : 'Open concept'}
-                <ArrowRight size={15} aria-hidden="true" />
-              </Link>
-            </div>
-            <div className="queue-breakdown">
-              <span>
-                <i className="dot-new" /> {pluralize(queue.newRemaining, 'new card')} available
-              </span>
-              <span>
-                <RotateCcw size={13} aria-hidden="true" /> {pluralize(queue.dueReviews, 'review')} due
-              </span>
-              {dueLabs.length > 0 && (
-                <span>
-                  <FlaskConical size={13} aria-hidden="true" /> {pluralize(dueLabs.length, 'lab')} due for
-                  another pass
-                </span>
-              )}
-              <span className="muted">
-                {nextDue ? `Next scheduled review ${formatDue(nextDue, now)}` : 'No scheduled reviews yet'}
-              </span>
-            </div>
-          </section>
-
-          <section className="panel">
-            <div className="panel-head">
-              <div>
-                <p className="eyebrow">Curriculum</p>
-                <h2>Eleven phases, photon to fleet</h2>
-              </div>
-              <span className="muted small">
-                {confidentCards.length} of {cards.length} confident · {reviewsToday} reviews today
-              </span>
-            </div>
-            <div className="phase-list">
-              {phaseStats.map(({ phase, total, solid, touched, pct }) => (
-                <Link key={phase.id} to={`/learn?phase=${phase.id}`} className="phase-row">
-                  <span className={`phase-number phase-${phase.id}`}>{phase.id}</span>
-                  <div className="phase-row-main">
-                    <div className="phase-row-title">
-                      <strong>{phase.name}</strong>
-                      <span className="muted small">
-                        {touched ? `${solid} solid · ${total} cards` : `${total} cards`}
-                      </span>
-                    </div>
-                    <ProgressBar value={pct} height={6} tone={toneForPercent(pct)} />
-                    <p className="phase-focus">{phase.focus.join(' · ')}</p>
-                  </div>
-                  <span className="phase-weeks">{phase.weeks}</span>
-                </Link>
-              ))}
-            </div>
-          </section>
-
-          <section className="panel">
-            <div className="panel-head">
-              <div>
-                <p className="eyebrow">Practice</p>
-                <h2>Labs, references & interview reps</h2>
-              </div>
-              <span className="muted small">{totalActivity} activities in 14 days</span>
-            </div>
-            <div className="practice-grid">
-              <Link to="/labs" className="practice-card">
-                <span className="practice-icon tone-accent">
-                  <FlaskConical size={20} aria-hidden="true" />
-                </span>
-                <div>
-                  <strong>Labs</strong>
-                  <p>
-                    {attemptedLabs.length} of {labs.length} calculation, diagnostic, code, design, and incident
-                    labs attempted
-                  </p>
-                </div>
-                <ProgressBar value={percent(attemptedLabs.length, labs.length)} height={5} />
-              </Link>
-              <Link to="/atlas" className="practice-card">
-                <span className="practice-icon tone-amber">
-                  <Map size={20} aria-hidden="true" />
-                </span>
-                <div>
-                  <strong>Artifact Atlas</strong>
-                  <p>{atlas.length} field-observed artifacts: symptoms, mechanisms, detection cues, and mitigations</p>
-                </div>
-                <ProgressBar value={100} height={5} tone="amber" />
-              </Link>
-              <Link to="/glossary" className="practice-card">
-                <span className="practice-icon tone-teal">
-                  <Library size={20} aria-hidden="true" />
-                </span>
-                <div>
-                  <strong>Glossary</strong>
-                  <p>{glossary.length} terms with formulas, units, aliases, related terms, and card back-links</p>
-                </div>
-                <ProgressBar value={100} height={5} tone="teal" />
-              </Link>
-              <Link to="/mock" className="practice-card">
-                <span className="practice-icon tone-violet">
-                  <Mic size={20} aria-hidden="true" />
-                </span>
-                <div>
-                  <strong>Mock Interview</strong>
-                  <p>
-                    {lastMock
-                      ? `Last ${lastMock.mode === 'full-loop' ? 'full loop' : 'quick drill'} ${lastMockAvg}% · ${lastMock.results.length} prompts`
-                      : 'No mock session yet. Try a quick drill or an 8-prompt full loop.'}
-                  </p>
-                </div>
-                <ProgressBar value={lastMockAvg ?? 0} height={5} tone="violet" />
-              </Link>
-            </div>
-            <div className="lab-kind-summary">
-              {kindDone.map(({ kind, total, attempted }) => (
-                <div key={kind} className="lab-kind-stat">
-                  <strong>
-                    {attempted}/{total}
-                  </strong>
-                  <span>{LAB_KIND_LABEL[kind].replace(' lab', '')}</span>
-                </div>
-              ))}
-            </div>
-          </section>
+      <section className="panel" aria-labelledby="dashboard-journey">
+        <div className="panel-head">
+          <div>
+            <p className="eyebrow">Guided journey</p>
+            <h2 id="dashboard-journey">Six stages from photons to production systems</h2>
+          </div>
+          <Link to="/journey" className="text-link">
+            Open journey <ArrowRight size={14} aria-hidden="true" />
+          </Link>
         </div>
-
-        <aside className="dashboard-side">
-          <section className="panel">
-            <div className="panel-head">
-              <div>
-                <p className="eyebrow">Evidence gates</p>
-                <h2>Where you stand</h2>
-              </div>
-              <Target size={18} className="muted" aria-hidden="true" />
-            </div>
-            <div className="gate-list">
-              {gates.map((gate) => (
-                <div className={`gate-row gate-${gate.status}`} key={gate.id}>
-                  <div className="gate-top">
-                    <span>{gate.label}</span>
-                    <span className={`gate-status gate-status-${gate.status}`}>
-                      {gateStatusLabel(gate.status)}
-                    </span>
-                  </div>
-                  <ProgressBar
-                    value={gate.pct}
-                    height={6}
-                    tone={gate.status === 'met' ? 'green' : gate.status === 'missing' ? 'amber' : 'teal'}
-                  />
-                  <div className="gate-foot">
-                    <span className="gate-count">
-                      {gate.current} / {gate.target}
-                    </span>
-                    <span className="muted small">{gate.description}</span>
-                  </div>
+        <div className="journey-stage-grid">
+          {JOURNEY_STAGES.map((stage) => {
+            const stageCards = cards.filter((card) => stage.families.includes(card.familyId));
+            const studied = stageCards.filter((card) => store.cards[card.id]).length;
+            const pct = percent(studied, stageCards.length);
+            return (
+              <Link key={stage.number} to="/journey" className="panel journey-stage">
+                <span className="journey-stage-number">{stage.number}</span>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <h3>{stage.title}</h3>
+                  <ProgressBar value={pct} height={6} tone={toneForPercent(pct)} />
+                  <p className="panel-note">
+                    {studied} / {stageCards.length} cards studied
+                  </p>
                 </div>
-              ))}
-            </div>
-            <p className="panel-note">
-              {metGates} of {gates.length} evidence gates met. “Evidence missing” means you have not attempted
-              that kind of work yet, not that you failed it. This is a local study signal, not a hiring
-              prediction.
-            </p>
-          </section>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
 
-          <section className="panel">
-            <div className="panel-head">
-              <div>
-                <p className="eyebrow">Concept breadth</p>
-                <h2>Competency coverage</h2>
-              </div>
-              <Layers size={18} className="muted" aria-hidden="true" />
-            </div>
-            <div className="readiness-list">
-              {competencyCoverage.map((item) => (
-                <div className="readiness-row" key={item.id}>
-                  <div className="readiness-top">
-                    <span>{item.label}</span>
-                    <strong>{item.touched === 0 ? '—' : `${item.score}%`}</strong>
-                  </div>
-                  <ProgressBar
-                    value={item.touched === 0 ? 0 : item.score}
-                    height={6}
-                    tone={item.touched === 0 ? 'amber' : item.score >= 60 ? 'teal' : 'accent'}
-                  />
-                  <span className="muted small">
-                    {item.touched === 0
-                      ? `No evidence yet · ${item.total} cards available`
-                      : `${item.touched} of ${item.total} touched · ${item.confident} confident`}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <section className="panel">
-            <div className="panel-head">
-              <div>
-                <p className="eyebrow">Last 14 days</p>
-                <h2>Study rhythm</h2>
-              </div>
-              <span className="muted small">streak {streak}</span>
-            </div>
-            <div className="activity-chart" role="img" aria-label="Study activity over the last 14 days">
-              {activity.map((day, index) => (
-                <div className="activity-col" key={day.date} title={`${day.date}: ${day.count} activities`}>
-                  <div className="activity-bar-wrap">
-                    <div
-                      className={`activity-bar${day.count === 0 ? ' empty' : ''}`}
-                      style={{ height: `${day.count === 0 ? 4 : 12 + (day.count / maxActivity) * 88}%` }}
-                    />
-                  </div>
-                  <span>{index === activity.length - 1 ? 'Today' : index % 3 === 0 ? day.date.slice(8) : ''}</span>
-                </div>
-              ))}
-            </div>
-            <div className="practice-mini">
-              <div>
-                <span className="stat-mini-label">Concept bank</span>
-                <strong>{cards.length} Q&As</strong>
-              </div>
-              <div>
-                <span className="stat-mini-label">Labs</span>
-                <strong>{labs.length} scenarios</strong>
-              </div>
-              <div>
-                <span className="stat-mini-label">Mocks</span>
-                <strong>{store.sessions.length}</strong>
-              </div>
-            </div>
-          </section>
-
-          <section className="panel role-panel">
-            <div className="panel-head">
-              <div>
-                <p className="eyebrow">Interview focus</p>
-                <h2>Your overlays</h2>
-              </div>
-              <Link to="/settings" className="text-link">
-                Edit
-              </Link>
-            </div>
-            <div className="role-list">
-              {selectedRoleStats.length === 0 && <p className="muted small">No role overlays selected.</p>}
-              {selectedRoleStats.map((role) => (
-                <div key={role.id} className="role-chip-row">
-                  <strong>{role.name}</strong>
-                  <span>{role.id === 'broad' ? 'Universal core' : `${role.matches} weighted prompts`}</span>
-                  <span>{role.topics.slice(0, 3).join(' · ')}</span>
-                </div>
-              ))}
-            </div>
-            <div className="grade-legend">
-              <span>
-                <i className="legend-dot" /> 0–1 learning
-              </span>
-              <span>
-                <i className="legend-dot good" /> 2–3 confident
-              </span>
-            </div>
-          </section>
-
-          <section className="panel">
-            <div className="panel-head">
-              <div>
-                <p className="eyebrow">Reference</p>
-                <h2>Jump back in</h2>
-              </div>
-              <Compass size={18} className="muted" aria-hidden="true" />
-            </div>
-            <div className="quick-links">
-              <Link to="/learn" className="quick-link">
-                <BookOpen size={16} aria-hidden="true" />
-                <span>Concept bank</span>
-                <ArrowRight size={14} aria-hidden="true" />
-              </Link>
-              <Link to="/labs" className="quick-link">
-                <FlaskConical size={16} aria-hidden="true" />
-                <span>All {labs.length} labs</span>
-                <ArrowRight size={14} aria-hidden="true" />
-              </Link>
-              <Link to="/atlas" className="quick-link">
-                <ScanSearch size={16} aria-hidden="true" />
-                <span>Artifact Atlas</span>
-                <ArrowRight size={14} aria-hidden="true" />
-              </Link>
-              <Link to="/glossary" className="quick-link">
-                <Library size={16} aria-hidden="true" />
-                <span>Glossary</span>
-                <ArrowRight size={14} aria-hidden="true" />
-              </Link>
-              <Link to="/field-guide" className="quick-link">
-                <Compass size={16} aria-hidden="true" />
-                <span>Field Guide</span>
-                <ArrowRight size={14} aria-hidden="true" />
-              </Link>
-            </div>
-            <p className="panel-note">
-              <CalendarCheck size={13} aria-hidden="true" /> Daily new-card limit: {store.settings.dailyNewLimit} ·
-              adjust in Settings.
-            </p>
-          </section>
-        </aside>
-      </div>
+      <section className="panel" aria-labelledby="dashboard-links">
+        <div className="panel-head">
+          <div>
+            <p className="eyebrow">Reference</p>
+            <h2 id="dashboard-links">Jump back in</h2>
+          </div>
+          <Layers size={18} className="muted" aria-hidden="true" />
+        </div>
+        <div className="quick-links">
+          {[
+            { to: '/journey', label: 'Guided journey', Icon: Compass },
+            { to: '/learn', label: 'Question bank', Icon: BookOpen },
+            { to: '/mock', label: 'Mock interview', Icon: Mic },
+            { to: '/decisions', label: 'Decision challenges', Icon: Target },
+            { to: '/projects', label: 'Flagship projects', Icon: Layers },
+            { to: '/labs', label: 'Practice labs', Icon: FlaskConical },
+            { to: '/glossary', label: 'Glossary', Icon: Library },
+            { to: '/atlas', label: 'Artifact atlas', Icon: ScanSearch },
+          ].map(({ to, label, Icon }) => (
+            <Link key={to} to={to} className="quick-link">
+              <Icon size={16} aria-hidden="true" />
+              <span>{label}</span>
+              <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

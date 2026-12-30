@@ -818,4 +818,3 @@ export const visualLessons: VisualLesson[] = [
 
 export const visualLessonsById = new Map(visualLessons.map((lesson) => [lesson.id, lesson]));
 export const visualLessonsByFamily = new Map(visualLessons.map((lesson) => [lesson.familyId, lesson]));
-export const visualLessonsByAnchor = new Map(visualLessons.map((lesson) => [lesson.anchorCardId, lesson]));
