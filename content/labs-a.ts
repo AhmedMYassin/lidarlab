@@ -647,7 +647,7 @@ if __name__ == '__main__':
     ],
     terms: ['bev', 'voxelization', 'pillar', 'range-image', 'occupancy', 'sparse-convolution', 'transformer', 'density', 'free-space', 'sensor-fusion'],
     refs: ['bevfusion', 'centerpoint', 'voxelnext', 'pvrcnn', 'seg-experiments', 'detection-survey'],
-    figures: ['fig-representations', 'fig-bevfusion', 'fig-detection-tree'],
+    figures: ['fig-representations', 'fig-bevfusion', 'fig-detection-tree', 'fig-sparse-convolution', 'fig-lane-intensity'],
     promptFigure: 'fig-representations',
     tags: ['design', 'representation', 'architecture', 'l3'],
     rubric: [
@@ -701,7 +701,7 @@ Require: (1) stratified acceptance gates (e.g., no >2% absolute drop in pedestri
     ],
     terms: ['nds', 'map', 'density', 'temporal-aggregation', 'voxelization', 'weather-filtering', 'latency-budget', 'sensor-fusion', 'shadow-mode', 'sotif'],
     refs: ['nuscenes', 'waymo', 'argoverse2', 'voxelnext', 'dsvt', 'ghosts-2026', 'bevfusion'],
-    figures: ['fig-range-stratified-recall', 'fig-detection-tree', 'fig-weather-attenuation'],
+    figures: ['fig-range-stratified-recall', 'fig-detection-tree', 'fig-weather-attenuation', 'fig-benchmark-landscape'],
     promptFigure: 'fig-range-stratified-recall',
     tags: ['diagnostic', 'detection', 'regression', 'validation'],
     rubric: [
