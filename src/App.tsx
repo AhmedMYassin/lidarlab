@@ -6,6 +6,9 @@ import { Dashboard } from './pages/Dashboard';
 import { Learn } from './pages/Learn';
 import { CardDetail } from './pages/CardDetail';
 import { VisualLesson } from './pages/VisualLesson';
+import { GuidedJourney } from './pages/GuidedJourney';
+import { ProjectsPage } from './pages/Projects';
+import { DecisionsPage } from './pages/Decisions';
 import { Review } from './pages/Review';
 import { LabDetailPage, LabListPage } from './pages/Labs';
 import { MockInterview } from './pages/Mock';
@@ -38,6 +41,9 @@ export default function App() {
         <Routes>
           <Route element={<Layout />}>
             <Route index element={<Dashboard />} />
+            <Route path="journey" element={<GuidedJourney />} />
+            <Route path="projects" element={<ProjectsPage />} />
+            <Route path="decisions" element={<DecisionsPage />} />
             <Route path="learn" element={<Learn />} />
             <Route path="learn/:cardId/visual" element={<VisualLesson />} />
             <Route path="learn/:cardId" element={<CardDetail />} />

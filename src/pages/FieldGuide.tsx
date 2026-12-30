@@ -18,7 +18,7 @@ import {
   Target,
 } from 'lucide-react';
 import { PageHeader } from '../components/ui';
-import { cards, families, glossary, labs, phases, tracks } from '../../content';
+import { cards, decisionChallenges, families, flagshipProjects, glossary, labs, phases, tracks } from '../../content';
 
 const TRIAGE_PASS = [
   {
@@ -134,6 +134,18 @@ const PRACTICE_LINKS = [
     icon: Siren,
     title: 'Diagnostic labs',
     body: 'Triage point clouds, logs, and failure reports from symptom to mitigation.',
+  },
+  {
+    to: '/projects',
+    icon: Layers,
+    title: 'Flagship projects',
+    body: `${flagshipProjects.length} end-to-end projects with requirements, tests, metrics, and failure scenarios.`,
+  },
+  {
+    to: '/decisions',
+    icon: Compass,
+    title: 'Engineering decisions',
+    body: `${decisionChallenges.length} challenges: commit to a decision, explain reasoning, then compare senior reasoning.`,
   },
 ];
 

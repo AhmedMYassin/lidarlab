@@ -236,4 +236,5 @@ export const ROLE_IDS: RoleOverlay['id'][] = [
   'systems',
   'validation',
   'research',
+  'software',
 ];

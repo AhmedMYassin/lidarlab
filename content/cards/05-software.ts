@@ -512,6 +512,158 @@ Balance local optimisation against system targets—don’t mask a broken upstre
     },
     followUps: ['What do you say in the room when someone demands the engineer be disciplined?', 'Which monitoring signal would have caught this one day earlier?'],
   },
+  // ── additional real-time production C++ cards ─────────────────────────────
+  {
+    id: 'rt-frame-overrun',
+    family: 'software-runtime',
+    step: 6,
+    type: 'design',
+    level: 3,
+    title: 'Frames arrive every 100 ms and processing sometimes takes 130 ms—what happens next?',
+    problem: 'A senior interview scenario: the LiDAR pipeline receives a frame every 100 ms, but preprocessing plus detection occasionally takes 130 ms. The team suggests adding threads or dropping frames.',
+    question: 'Diagnose the system-level consequences and design an investigation and bounded-latency solution before choosing a fix.',
+    answer: `A 100 ms period is 10 Hz. If average processing is below 100 ms but occasional frames take 130 ms, the pipeline is trying to exceed real-time capacity transiently. Consequences depend on queueing:
+- **Unbounded queue:** every overrun adds latency that never recovers while overload recurs; downstream receives stale detections and latency grows. Safety output is based on an old scene.
+- **Bounded queue:** need an explicit policy: drop newest (skip incoming while busy), drop oldest (always process newest, discard stale queued frame), or back-pressure upstream (may stall driver/drop packets/overflow sensor buffers).
+- **Parallelism/GPU:** can help throughput, but only after profiling shows CPU compute is the bottleneck; synchronisation/copies can increase jitter.
+**Investigation:** measure stage p50/p99/max and WCET; trace CPU/memory bandwidth, cache misses, allocator, lock contention, thread preemption/priority inversion, frequency/thermal throttling, GPU/accelerator queue contention, and logging bursts. Replay recorded frames deterministically and inject load. Determine frame arrival pattern, acceptable maximum frame age, downstream tolerance, and whether missed deadlines need degraded mode/alarm.
+**Solution pattern:** define deadline/latency budget and freshness contract; bound queue and choose policy with counters; preallocate/pool, remove copies, avoid locks/allocations in hot path; prioritise/isolate threads and accelerators; optimise measured bottleneck; make worst-case path meet deadline under stress and thermal soak; ensure health monitoring reports deadline misses and downstream uses timestamps.`,
+    terms: ['wcet', 'real-time-scheduling', 'backpressure', 'latency-budget', 'lock-free-queue', 'zero-copy'],
+    refs: ['realtime-linux', 'cpp-core-guidelines', 'autoware'],
+    rubric: [['explains queue growth/stale data, throughput-vs-latency, bounded queue policies, and downstream freshness tolerance', 'plans measurement of stage/WCET/p99, system bottlenecks, and stress/thermal verification before adding threads/GPU or dropping frames'], ['immediately adds threads, drops frames, or moves to GPU without profiling requirements', 'ignores stale data, queue policy, WCET, or downstream safety impact']],
+    tags: ['software', 'real-time', 'wcet', 'latency', 'interview-scenario'],
+    followUps: ['When is dropping frames the right engineering decision?', 'How would you detect queue latency growth in production before a safety event?'],
+    answerLayers: {
+      thirtySeconds: 'An occasional 130 ms burst against a 100 ms period makes a queue grow or forces a frame-drop decision. First measure stage p50/p99/max and WCET, find the bottleneck, and define acceptable frame age. Bound the queue with an explicit drop/back-pressure policy, remove copies/locks, and verify worst-case timing under load—only parallelise or use GPU after evidence.',
+      threeMinutes: 'Walk through queue dynamics and the three policy families (drop newest, drop oldest, back-pressure) plus downstream freshness. Explain that average throughput can be below capacity while occasional overruns still destroy latency. Detail profiling dimensions—CPU, bandwidth, cache, allocators, contention, preemption, thermal—and replay/stress tests. Close with a candidate design: bounded queue + timestamp checks + health alarm + measured WCET, with a policy decision based on downstream tolerance.',
+    },
+    levelSignals: {
+      mid: 'Identifies that a backup/queue can form and suggests measuring processing time.',
+      senior: 'Diagnoses queue/staleness and policies, profiles end-to-end and WCET, and proposes a bounded design with verification.',
+      staff: 'Defines the freshness/latency contract with downstream teams and a system-level overload/degraded-mode policy with fleet evidence.',
+    },
+  },
+  {
+    id: 'rt-wcet-determinism',
+    family: 'software-runtime',
+    step: 7,
+    type: 'concept',
+    level: 3,
+    title: 'WCET and determinism: what must you prove beyond average latency?',
+    problem: 'A function averages 12 ms on the bench and the team claims a 20 ms deadline is safe; in the vehicle it occasionally takes 45 ms.',
+    question: 'Explain worst-case execution time (WCET), sources of variability, and how to design and measure deterministic real-time software.',
+    answer: `**WCET** is an upper bound on execution time for a task under stated conditions; **BCET** is the best case. Average latency hides tails caused by input-dependent loops, cache misses, memory/page faults, allocator behaviour, interrupts, scheduler preemption, DVFS/thermal throttling, shared bus/DRAM/accelerator contention, and error paths.
+- **Design:** bound loops/data sizes; avoid dynamic allocation and unbounded recursion; preallocate/pool; lock pages (mlock) and warm up caches/code; use fixed or bounded queues; set priorities/affinity/isolation and priority-inheritance or lock-free handoff; separate worst-case paths; bound logging/diagnostics; avoid hidden synchronisation in middleware/GPU copies.
+- **Analysis/measurement:** static timing analysis is hard on modern SoCs with caches/out-of-order/GPU; use measurement-based WCET with stress, worst-case inputs, fault injection, thermal soak, and co-running load, tracking max/p99.9 and deadline misses. Treat concurrency/accelerator timing as part of the task.
+- **Determinism:** same input/config should produce identical output ordering/values; remove reliance on unordered iteration, thread race timing, wall-clock, or nondeterministic reduction order. Test with TSan and replay.
+In safety systems, missed deadlines need defined behavior (watchdog, degraded mode, safe fallback), not silent lateness.`,
+    terms: ['wcet', 'real-time-scheduling', 'priority-inversion', 'cache-locality', 'backpressure'],
+    refs: ['realtime-linux', 'cpp-core-guidelines'],
+    rubric: [['defines WCET/BCET and explains variability sources (cache, allocation, scheduling, interrupts, contention, thermal)', 'proposes bounded implementation and measurement/stress/fault-injection to verify deadlines and deterministic behavior'], ['uses average latency as proof of meeting a deadline', 'ignores cache/allocation/scheduling/contention or nondeterministic output ordering']],
+    tags: ['software', 'real-time', 'wcet', 'determinism', 'cpp'],
+    followUps: ['Why is measured WCET on a development board not automatically trustworthy on the vehicle SoC?', 'How can logging increase worst-case latency without increasing average much?'],
+    answerLayers: {
+      thirtySeconds: 'WCET is an upper bound under stated conditions; averages hide tails from caches, allocation faults, preemption, interrupts, thermal throttling, and bus/accelerator contention. Bound data/loops, preallocate and lock memory, isolate priorities, avoid locks/allocations, and verify max latency with stress, fault injection, and thermal load—not a bench average. Define behavior for deadline misses.',
+      threeMinutes: 'Explain sources of variable execution time on modern SoCs and why static analysis is insufficient for caches/GPU. Walk through bounded code/data, memory preallocation/mlock, priority/affinity and lock discipline, bounded queues/logging, deterministic ordering, and measurement methodology (worst-case input, co-running load, fault injection, p99.9/max/deadline misses). End with watchdog/degraded behavior on deadline miss.',
+    },
+    levelSignals: {
+      mid: 'Knows WCET means worst case and average is insufficient.',
+      senior: 'Designs bounded deterministic code and verifies max latency/WCET under realistic stress and contention.',
+      staff: 'Sets WCET/deadline methodology and certification evidence across ECUs, accelerators, and suppliers, including deadline-miss semantics.',
+    },
+  },
+  {
+    id: 'rt-races-deadlocks',
+    family: 'software-runtime',
+    step: 8,
+    type: 'concept',
+    level: 3,
+    title: 'Thread safety in perception: how do races, deadlocks, and lock contention show up in the field?',
+    problem: 'A frame occasionally contains a half-updated pose, a node freezes under heavy logging, and CPU is busy while real-time threads miss deadlines. All tests pass in isolation.',
+    question: 'Explain data races, deadlocks, priority inversion, and lock contention, with detection and design patterns for a LiDAR pipeline.',
+    answer: `**Data race:** two threads access shared memory concurrently, at least one writes, without synchronisation. In C++ it is undefined behaviour—not just a wrong value—and can produce torn buffers, stale pointers, or impossible combinations. Use single-writer ownership, immutable snapshots, atomics with correct memory order, mutexes for compound invariants, or message passing with clear ownership. Do not rely on volatile or “it works on x86”.
+**Deadlock:** threads wait circularly on locks (often lock ordering inversion or callbacks under lock). Prevent with a global lock order, no external calls while holding locks, timeouts/designated lock-free paths, and lock-free queues for hot handoff.
+**Priority inversion:** high-priority real-time task waits on a lock held by a low-priority task preempted by medium-priority work. Bound it via priority inheritance/ceiling protocols or remove shared locks from the hot path.
+**Contention/livelock:** even without deadlock, lock waiting adds jitter and CPU burn; false sharing and cache-line ping-pong degrade throughput. Measure wait time, context switches, CPU, and tails.
+**Detection:** compile with ThreadSanitizer in tests, use deterministic stress with multiple producers/consumers, inspect lock graphs/stack traces (watchdog/abort on hang), replay recorded load, and use model checking/LB tests for lock-free rings. Keep critical sections tiny and allocation-free; prefer thread-confined data and bounded SPSC/MPSC queues.`,
+    terms: ['race-condition', 'deadlock', 'priority-inversion', 'lock-free-queue', 'cache-locality'],
+    refs: ['cpp-core-guidelines', 'realtime-linux'],
+    rubric: [['defines data race/UB, deadlock, priority inversion, and contention with concrete LiDAR pipeline examples', 'gives detection methods (TSan, stress, lock traces) and design patterns (ownership, lock order, inheritance/lock-free hot path)'], ['relies on volatile or sleeps/timing to fix races', 'ignores priority inversion or lock contention jitter']],
+    tags: ['software', 'concurrency', 'cpp', 'race-condition', 'deadlock'],
+    followUps: ['Why does a data race have undefined behaviour even if the program seems to work?', 'How would you prove a shared pose snapshot is never torn during update?'],
+    answerLayers: {
+      thirtySeconds: 'A data race is unsynchronised concurrent access with a write—undefined behaviour in C++—so use ownership, immutable snapshots, correct atomics, or queues. Deadlocks come from circular lock waits; priority inversion occurs when a high-priority task waits on a low-priority lock. Detect with TSan, stress, and traces; keep locks out of hot paths and use bounded lock-free handoff.',
+      threeMinutes: 'Define each hazard and show where it appears in perception: torn pose, callback freeze, real-time miss under logging. Discuss safe patterns—single-writer ownership, message passing, immutable snapshots, lock ordering, priority inheritance, tiny critical sections—plus detection with TSan, deterministic stress, watchdog stacks, and timing counters. Emphasise that volatile is not synchronisation and that timing-based fixes hide races.',
+    },
+    levelSignals: {
+      mid: 'Knows mutexes and basic race/deadlock ideas.',
+      senior: 'Designs ownership/memory-order-safe concurrency and detects hazards with sanitizers, stress, and timing diagnostics.',
+      staff: 'Sets concurrency review rules and real-time architecture standards, including incident evidence and priority/lock governance across teams.',
+    },
+  },
+  {
+    id: 'rt-api-interfaces',
+    family: 'software-runtime',
+    step: 9,
+    type: 'design',
+    level: 3,
+    title: 'How do you design the API between perception modules so failures stay contained?',
+    problem: 'A preprocessing refactor silently changes timestamp units and breaks calibration, health, and planning; each module exposes raw internal structs and assumes callers behave.',
+    question: 'Define module interfaces, ownership, error/health handling, and versioning/dependency inversion for a production LiDAR pipeline.',
+    answer: `Treat module boundaries as explicit contracts: **inputs, outputs, invariants, units, frames, timestamps, ownership/lifetime, errors/health, and timing expectations**.
+- **Data contracts:** typed units/frames (avoid raw doubles without unit/type safety), stable field semantics, versioned schemas; immutable point-cloud snapshots or explicit buffer ownership (who allocates/frees, thread safety, borrow/lifetime rules). Validate at boundaries (shape, ranges, finite values, timestamp ordering, frame id) rather than silently propagating bad data.
+- **Dependency inversion:** high-level perception depends on abstractions (sensor source, scheduler/transport, clock, config/calibration provider) so tests can inject deterministic fakes; keep vendor/hardware-specific code behind adapters. Avoid global singletons and cross-module hidden state.
+- **Failure contract:** each call/stream reports status/health/error codes or Result, with explicit degraded behavior and timeout/deadline semantics; no exceptions across real-time/C boundaries; distinguish recoverable vs fatal. A module must not crash the process on malformed input or silently return plausible zeros.
+- **Timing/ownership:** document whether a call is synchronous/asynchronous, blocking, allocation-free, and thread-safe; who owns shared memory; what happens on overload/drop.
+- **Testability/versioning:** interface tests, contract tests at boundaries, ABI/schema versioning, deterministic replay; change review includes downstream safety impact. Logging/tracing hooks should not force payload copies or change timing.
+A good interface makes invalid states hard to represent and makes failures observable and local.`,
+    terms: ['interface-contract', 'cpp-raii', 'zero-copy', 'fault', 'degraded-mode'],
+    refs: ['cpp-core-guidelines', 'autosar-adaptive', 'ros2-docs'],
+    rubric: [['specifies contracts for units/frames/timestamps, ownership/lifetime, errors/health, timing and thread-safety', 'uses dependency inversion, boundary validation, versioning/contract tests, and keeps failures observable and contained'], ['exposes raw shared mutable structs with implicit conventions and no error/health contract', 'uses cross-boundary exceptions/global state or treats valid inputs as an unstated caller responsibility']],
+    tags: ['software', 'architecture', 'api', 'interfaces', 'cpp'],
+    followUps: ['How would you make it impossible to pass metres where millimetres are expected?', 'Where should timestamp validation live, and why?'],
+    answerLayers: {
+      thirtySeconds: 'Make each module boundary an explicit contract: typed units/frames, timestamp semantics, buffer ownership/lifetime, thread/timing guarantees, and errors/health. Validate inputs, use dependency inversion and versioned schemas, and keep hardware/vendor details behind adapters. Failures should be observable and contained rather than silent corrupt data.',
+      threeMinutes: 'Walk through data, ownership, error, timing, and versioning clauses of a module interface. Explain immutable snapshots or ownership transfer, boundary validation (finite coordinates, timestamps), Result/health codes, no exceptions over C/real-time boundaries, and test seams via injected clock/sensor/transport. Discuss contract tests, ABI/schema versioning, and change review across calibration/planning consumers.',
+    },
+    levelSignals: {
+      mid: 'Defines inputs/outputs and basic error handling.',
+      senior: 'Specifies ownership, units/frames, timing/thread-safety, errors and dependency inversion with boundary/contract tests.',
+      staff: 'Governs interfaces and versioning across teams/suppliers, making safety/ownership/timing contracts enforceable and reviewable.',
+    },
+  },
+  {
+    id: 'rt-fault-containment',
+    family: 'software-runtime',
+    step: 10,
+    type: 'design',
+    level: 3,
+    title: 'Fault tolerance in a perception node: contain, degrade, recover, and prove it',
+    problem: 'A malformed packet or unexpected model input crashes the whole perception process, or a hung worker silently stops producing objects while the rest of the vehicle assumes perception is healthy.',
+    question: 'Design fault detection, containment, graceful degradation, recovery, and validation for a production LiDAR perception module.',
+    answer: `Fault tolerance is a layered system property, not just try/catch:
+- **Detect:** per-stage watchdogs/heartbeats (with deadlines and liveness), input/schema validation, resource monitors (memory/temperature/queue depth), output sanity/consistency, and sensor-health signals. Distinguish transient errors from persistent degradation/faults; record DTCs and diagnostic context.
+- **Contain:** partition processes/threads so a module crash or runaway cannot take down unrelated critical functions (process isolation, supervision/restart, bounded memory pools, no unbounded logging); validate untrusted input before indexing; fail safely on out-of-range pointers/shapes. Avoid silent catch-all that returns plausible but wrong data.
+- **Degrade:** define safe state/output per failure: mark affected data unavailable/invalid, lower confidence, switch to redundant/diverse sensor, request driver takeover or enter MRM/ODD restriction per safety concept. Never publish “normal empty scene” when a sensor is missing without health status.
+- **Recover:** bounded, supervised restart/reset with backoff; restore calibration/config/version checks; warm up and revalidate health before restoring full function; avoid restart loops; persist fault history/diagnostics.
+- **Validate:** fault injection (killed worker, corrupted packet, stalled GPU, clock jump, blocked sensor, memory pressure), stress/soak, SIL/HIL tests with measurable detection/recovery time, false-alarm rate, and degraded-mode behavior; demonstrate no single fault removes required functionality beyond the safety time budget.
+State assumptions and timing budgets; recovery must itself be tested for race conditions and safe state.`,
+    terms: ['fault', 'degraded-mode', 'fail-operational', 'fdiir', 'wcet', 'sil'],
+    refs: ['iso-26262', 'iso-21448', 'fdiir', 'dspace-hil'],
+    rubric: [['covers detection (watchdogs/validation/health), containment (isolation/bounds), degradation (invalid/health/redundancy/MRM) and bounded recovery', 'specifies fault injection and SIL/HIL evidence with detection/recovery latency and no silent “empty scene” on failure'], ['uses catch-all exceptions or restarts without health/validation', 'ignores downstream safe state, DTCs, or recovery-loop/race risks']],
+    tags: ['software', 'reliability', 'fault-tolerance', 'degraded-mode', 'safety'],
+    followUps: ['Why is returning an empty object list on a failed sensor dangerous?', 'What tests would prove a restart does not restore unhealthy state as healthy?'],
+    answerLayers: {
+      thirtySeconds: 'Fault tolerance needs detection (watchdogs, schema/range validation, resource/health monitors), containment (process isolation, bounded pools, no silent catch-alls), defined degradation (health/unavailable/redundancy/MRM) and bounded supervised recovery with revalidation. Prove it with fault injection, SIL/HIL, and measured detection/recovery times.',
+      threeMinutes: 'Walk through detect→contain→degrade→recover→validate. Explain that a crash or hang must not take down unrelated critical functions, malformed input must not corrupt memory, and a failed module must not publish a normal empty scene. Discuss restart backoff, version/calibration checks, DTC/diagnostic history, and test matrix (stalled GPU, clock jump, blocked sensor, corrupted packet) with accepted timing/latency and safety state.',
+    },
+    levelSignals: {
+      mid: 'Adds error handling and a restart to failed modules.',
+      senior: 'Designs layered detection/containment/degradation/recovery with bounded timing and fault-injection tests.',
+      staff: 'Defines system safety/degraded-mode architecture and evidence expectations across teams and suppliers, including residual-risk acceptance.',
+    },
+  },
+
 ];
 
 export const softwareCards = seeds.map((seed) => c(seed));

@@ -1755,3 +1755,291 @@ a.family-pager-link:hover {
     max-width: none;
   }
 }
+
+/* ---------- Guided journey, projects, decisions, competence ---------- */
+.journey-pipeline {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  line-height: 1.7;
+}
+
+.journey-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.journey-mode-card,
+.journey-highlight-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.journey-mode-card:hover,
+.journey-highlight-card:hover {
+  border-color: var(--accent);
+}
+
+.journey-mode-card.is-primary {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.journey-mode-card span,
+.journey-highlight-card span {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.journey-stage-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.journey-stage {
+  display: flex;
+  gap: 14px;
+}
+
+.journey-stage-number {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.journey-stage h3,
+.project-card h3,
+.decision-card h3 {
+  margin: 0 0 6px;
+}
+
+.journey-profile-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.journey-profile-card {
+  text-align: left;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.journey-profile-card span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.journey-profile-card.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.journey-profile-detail {
+  display: grid;
+  gap: 8px;
+}
+
+.journey-highlight-grid,
+.competence-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.competence-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 12px;
+}
+
+.competence-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.competence-card-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.competence-level-badge {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--accent-ink);
+}
+
+.competence-evidence {
+  margin: 0;
+  padding-left: 16px;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.project-stack,
+.decision-list {
+  display: grid;
+  gap: 16px;
+}
+
+.project-head,
+.decision-head {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.project-problem,
+.decision-scenario {
+  color: var(--muted);
+}
+
+.project-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 18px;
+}
+
+.project-main section,
+.project-side section {
+  margin-bottom: 14px;
+}
+
+.project-main ul,
+.project-side ul,
+.decision-card ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  line-height: 1.55;
+}
+
+.decision-work,
+.decision-reveal {
+  display: grid;
+  gap: 12px;
+}
+
+.decision-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.decision-option {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.decision-option.is-selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.decision-reason {
+  display: grid;
+  gap: 6px;
+}
+
+.decision-reason textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  padding: 10px 12px;
+  font: inherit;
+  resize: vertical;
+}
+
+.decision-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.decision-error {
+  color: var(--red);
+  font-size: 12.5px;
+}
+
+.decision-committed {
+  padding: 12px 14px;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-2);
+  border-radius: 8px;
+  white-space: pre-wrap;
+}
+
+.decision-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.decisions-intro {
+  margin-bottom: 14px;
+}
+
+@media (max-width: 980px) {
+  .journey-mode-grid,
+  .competence-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .journey-stage-grid,
+  .journey-profile-row,
+  .journey-highlight-grid,
+  .project-layout,
+  .decision-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 620px) {
+  .journey-mode-grid,
+  .competence-grid {
+    grid-template-columns: 1fr;
+  }
+}

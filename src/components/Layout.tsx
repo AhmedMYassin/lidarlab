@@ -13,6 +13,7 @@ import {
   RefreshCw,
   Settings as SettingsIcon,
   Sun,
+  Layers,
   Waypoints,
   X,
   type LucideIcon,
@@ -26,18 +27,21 @@ type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean };
 
 const STUDY_ITEMS: NavItem[] = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/learn', label: 'Learn', icon: BookOpen },
+  { to: '/journey', label: 'Learn', icon: BookOpen },
+  { to: '/labs', label: 'Practice', icon: FlaskConical },
+  { to: '/decisions', label: 'Investigate', icon: Compass },
+  { to: '/mock', label: 'Interview', icon: Mic },
+  { to: '/learn', label: 'Question bank', icon: Library },
   { to: '/review', label: 'Review', icon: RefreshCw },
-  { to: '/labs', label: 'Labs', icon: FlaskConical },
-  { to: '/field-guide', label: 'Field Guide', icon: Compass },
 ];
 
 const PRIMARY_TABS = STUDY_ITEMS;
 
 const REFERENCE_ITEMS: NavItem[] = [
+  { to: '/field-guide', label: 'Field Guide', icon: Compass },
   { to: '/glossary', label: 'Glossary', icon: Library },
   { to: '/atlas', label: 'Artifact Atlas', icon: MapIcon },
-  { to: '/mock', label: 'Mock Interview', icon: Mic },
+  { to: '/projects', label: 'Flagship Projects', icon: Layers },
 ];
 
 function Brand() {

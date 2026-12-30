@@ -16,6 +16,8 @@ export type LabKind = 'calculation' | 'diagnostic' | 'code' | 'design' | 'incide
 
 export type Level = 1 | 2 | 3 | 4;
 
+export type DepthLevel = 'must-know' | 'should-know' | 'advanced';
+
 export type Competency =
   | 'optics-radiometry'
   | 'ranging-architectures'
@@ -105,6 +107,8 @@ export interface ConceptFamily {
   summary: string;
   /** The competency this ladder primarily trains. */
   competency: Competency;
+  /** How central this family is to the role-specific target. */
+  depth: DepthLevel;
 }
 
 export interface Phase {
@@ -350,7 +354,10 @@ export type VisualSceneId =
   | 'deskew-transform'
   | 'pipeline-order'
   | 'motion-symptoms'
-  | 'motion-test';
+  | 'motion-test'
+  | 'voxel-scale'
+  | 'frame-budget'
+  | 'adas-output';
 
 export interface VisualModelItem {
   label: string;
@@ -370,6 +377,57 @@ export interface VisualStep {
   scene: VisualSceneId;
   cardIds: string[];
   refs: string[];
+}
+
+export interface CompetenceLevel {
+  id: 'exposure' | 'understanding' | 'application' | 'judgment' | 'ownership';
+  order: number;
+  label: string;
+  description: string;
+}
+
+export interface LearningProfile {
+  id: string;
+  name: string;
+  audience: string;
+  emphasis: string;
+  startHere: string[];
+  recommendedFamilies: string[];
+  recommendedLabs: string[];
+}
+
+export interface FlagshipProject {
+  id: string;
+  index: number;
+  title: string;
+  problem: string;
+  requirements: string[];
+  constraints: string[];
+  architectureFigureId: string;
+  implementation: string;
+  labs: string[];
+  cards: string[];
+  tests: string[];
+  performanceMetrics: string[];
+  failureScenarios: string[];
+  interviewQuestions: string[];
+  refs: string[];
+  references?: Resource[];
+}
+
+export interface DecisionChallenge {
+  id: string;
+  index: number;
+  title: string;
+  scenario: string;
+  prompt: string;
+  decisionOptions: string[];
+  expectedReasoning: string[];
+  tradeoffs: string[];
+  evidenceToChangeDecision: string[];
+  refs: string[];
+  references?: Resource[];
+  terms?: string[];
 }
 
 export interface VisualChapter {

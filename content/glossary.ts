@@ -326,5 +326,14 @@ const supplement4: Term[] = [
   t('point-density', 'Point-cloud density', 'pointcloud', 'Number of points per area/volume or per object, which falls with range and target size due to angular beam spacing and beam divergence. Density drives detection range, clustering parameter choice, downsampling risk, and network memory.', { related: ['beam-divergence', 'dbscan', 'detection-range'] }),
 ];
 
-export const glossary: Term[] = [...hardware, ...pointcloud, ...perception, ...supplement, ...supplement2, ...supplement3, ...supplement4];
+
+const supplement5: Term[] = [
+  t('wcet', 'Worst-case execution time (WCET)', 'systems', 'Upper bound on a task’s execution time under stated platform, input, and interference assumptions. Safety-critical deadlines must be checked against WCET/measured worst-case tails, not average latency; caches, interrupts, allocation, contention, and thermal throttling all widen the worst case.', { refs: ['realtime-linux'], related: ['real-time-scheduling', 'latency-budget', 'backpressure'] }),
+  t('backpressure', 'Back-pressure and overload policy', 'systems', 'A defined mechanism for what a pipeline does when a producer outpaces a consumer: block upstream, drop oldest, drop newest, coalesce, or degrade output. For perception, the policy must bound frame age and be visible in health/telemetry rather than silently growing queues.', { related: ['latency-budget', 'wcet', 'real-time-scheduling'] }),
+  t('race-condition', 'Data race', 'shared', 'Concurrent access to shared memory where at least one thread writes without synchronisation. In C++ it is undefined behaviour, producing torn data, stale pointers, or arbitrary corruption; use clear ownership, immutable snapshots, correct atomics, or message passing.', { refs: ['cpp-core-guidelines'], related: ['deadlock', 'lock-free-queue'] }),
+  t('deadlock', 'Deadlock', 'shared', 'A state where threads wait indefinitely on each other’s resources (often circular lock acquisition) and make no progress. Prevent with consistent lock ordering, avoiding external calls while holding locks, timeouts/watchdogs, or lock-free message passing on hot paths.', { refs: ['cpp-core-guidelines'], related: ['race-condition', 'priority-inversion'] }),
+  t('interface-contract', 'Module interface contract', 'systems', 'Explicit agreement between software modules covering inputs/outputs, units and coordinate frames, timestamp semantics, ownership and lifetime, error/health behavior, thread-safety, and timing guarantees. Good contracts make invalid states hard to represent and failures observable at boundaries.', { refs: ['cpp-core-guidelines', 'autosar-adaptive'], related: ['zero-copy', 'fault'] }),
+];
+
+export const glossary: Term[] = [...hardware, ...pointcloud, ...perception, ...supplement, ...supplement2, ...supplement3, ...supplement4, ...supplement5];
 

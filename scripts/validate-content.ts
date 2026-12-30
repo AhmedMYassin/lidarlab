@@ -36,15 +36,15 @@ import type {
 } from '../src/types';
 
 const EXPECTED = {
-  cards: 186,
-  labs: 39,
-  terms: 293,
+  cards: 191,
+  labs: 40,
+  terms: 298,
   figures: 42,
   atlas: 12,
   phases: 11,
   roles: 7,
   families: 22,
-  visualLessons: 3,
+  visualLessons: 4,
 };
 
 const VISUAL_SCENE_IDS = [
@@ -70,6 +70,9 @@ const VISUAL_SCENE_IDS = [
   'pipeline-order',
   'motion-symptoms',
   'motion-test',
+  'voxel-scale',
+  'frame-budget',
+  'adas-output',
 ];
 
 const FAMILY_COUNTS: Record<string, number> = {
@@ -92,14 +95,14 @@ const FAMILY_COUNTS: Record<string, number> = {
   'system-design': 7,
   interview: 6,
   'software-geometry': 5,
-  'software-runtime': 5,
+  'software-runtime': 10,
   'software-assurance': 4,
   'engineering-leadership': 4,
 };
 
 const LAB_KIND_COUNTS: Record<LabKind, number> = {
   calculation: 7,
-  diagnostic: 9,
+  diagnostic: 10,
   code: 10,
   design: 8,
   incident: 5,

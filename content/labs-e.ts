@@ -498,4 +498,53 @@ void insert(const Point& p) {
     },
     tags: ['leadership', 'incident', 'postmortem', 'real-time', 'concurrency'],
   }),
+  lab({
+    id: 'lab-frame-overrun-wcet',
+    family: 'software-runtime',
+    kind: 'diagnostic',
+    level: 3,
+    title: 'Engineering decision: 100 ms frames, occasional 130 ms processing',
+    scenario:
+      'A 10 Hz LiDAR pipeline has a 100 ms frame interval. Measured stage times: preprocessing 18 ms typical / 34 ms p99, detector 28 ms / 58 ms p99, postprocess 6 ms / 12 ms p99, tracking 4 ms / 9 ms p99. Stage p99 sums exceed 100 ms; the process has an unbounded queue, a logging thread copying payloads under a shared mutex, and a GPU detector that shares DRAM with other ECUs. Downstream planning consumes detections at 10 Hz and cannot tell whether a frame is stale.',
+    prompt:
+      'Commit to an overload policy and diagnosis plan: explain what happens to latency/freshness, what you measure first, which fixes you try in what order, how you define WCET verification, and what downstream contract you would require. Explain why you would not simply add threads or drop every other frame.',
+    hints: [
+      'Separate average utilisation from transient overload, queue growth, and frame age.',
+      'Look at p99 sums, not just typical sums: sum typical ~56 ms, p99 ~113 ms before copy/lock effects.',
+      'Consider bounded queue policies (drop-oldest/drop-newest/back-pressure), freshness budget, and logging/GPU contention; measure then optimise bottleneck and verify worst-case under stress/thermal.',
+    ],
+    modelAnswer: `**Frame budget arithmetic.** Typical sum before extra logging/GPU effects = 18 + 28 + 6 + 4 = **56 ms** (plus copies), leaving nominal margin during a 100 ms period. But p99 stages = 34 + 58 + 12 + 9 = **113 ms**, already over the 100 ms frame period even before queue wait and the mutex/logging contention. Once a frame overruns, an unbounded queue makes subsequent frames wait: latency accumulates and downstream receives detections describing progressively older scenes.
+**What happens without a policy.** If arrival = 10 Hz and processing occasionally >100 ms, queue depth is transiently >0 and frame age grows. If average service exceeds capacity or spikes cluster, growth is sustained. Downstream planning sees delayed measurements and cannot distinguish stale from current; safety and comfort degrade.
+**Diagnosis before fixes.** Instrument end-to-end arrival→publish latency, per-stage p50/p99/max, queue depth/age, drops, CPU/memory bandwidth, GPU/DRAM contention, lock wait/priority inversion, allocator/copy counts, thermal/frequency, and concurrency/overlap. Replay recorded frames with controlled load; inject logging bursts and co-running GPU/CPU load; run TSan/ASan where applicable. Determine whether p99 is caused by CPU compute, memory bandwidth, copy/logging lock, GPU scheduling, or queue wait.
+**Policy and downstream contract.** Require downstream to receive **frame timestamp, age, and sequence**, with a maximum acceptable age and defined behavior for missed deadlines (e.g., do not use stale >120 ms data; degraded mode/alarm). Evaluate:
+- **Drop newest:** if busy, skip incoming; output stays fresh but update rate drops during bursts. Simple, bounded, but may miss dynamics.
+- **Drop oldest:** process only latest queued frame; bounded latency/freshness but discards intermediate frames. Useful if latest scene state matters most.
+- **Back-pressure:** can block producer/driver causing packet loss/timeouts—only with end-to-end design.
+Never use an unbounded queue. Increment counters and expose health/degraded state on drops; test downstream behavior with dropped frames and stale timestamps.
+**Order of fixes.** (1) Remove copies/mutex from hot path with lock-free bounded handoff/logging; (2) instrument and fix largest p99 contributor (likely detector/preprocessing) via preallocation/SIMD/cache/roofline optimisations; (3) check GPU/DRAM contention/isolation; (4) reduce/parallelise only measured bottlenecks while preserving deterministic output ordering; (5) evaluate model/ROI or mixed precision if still over. Adding threads blindly can increase variance/contention and nondeterminism; dropping every other frame changes effective rate/safety without understanding acceptable age.
+**WCET verification.** Define deadline and worst-case conditions (max load, thermal soak, logging burst, co-running GPU/CPU, fault injection); measure max/p99.9 end-to-end and deadline misses over long runs; verify bounded queue/drop policy and recovery. Use HIL/bench with production drivers and load. Accept only if worst-case meets the safety/latency contract and stale/drop behavior is validated.
+**Senior signal.** Start from evidence and requirements, reason about throughput versus latency and freshness, state the trade-offs, and verify worst-case behavior rather than proposing a knee-jerk thread/GPU/drop fix.`,
+    checklist: [
+      'Computes typical (~56 ms) vs p99 (~113 ms) stage sums and explains queue growth/stale frame age',
+      'Compares bounded overload policies and defines timestamp/age/deadline contract with downstream',
+      'Orders fixes after profiling/copy/lock/contention evidence and verifies WCET under stress/thermal with health counters',
+    ],
+    terms: ['wcet', 'backpressure', 'real-time-scheduling', 'lock-free-queue', 'latency-budget'],
+    refs: ['realtime-linux', 'cpp-core-guidelines', 'autoware'],
+    answerLayers: {
+      thirtySeconds: 'Typical stage sum is ~56 ms, but p99 is ~113 ms—already over the 100 ms frame interval. An unbounded queue accumulates latency and sends stale frames. Profile end-to-end and bottlenecks first, remove copies/mutex and bound the queue with an explicit drop/back-pressure policy, define a maximum frame age with downstream, and verify WCET under stress/thermal. Do not blindly add threads or drop every other frame.',
+      threeMinutes: 'Show the arithmetic, then explain queue dynamics and frame age. Evaluate drop-newest, drop-oldest, and back-pressure against downstream freshness/safety requirements. Detail diagnosis: per-stage p50/p99/max, queue age, copies, lock wait, GPU/DRAM contention, thermal, replay with load. Prioritise measured fixes, preserve deterministic output, and validate worst-case deadlines with counters, health signals, and fault/load tests.',
+    },
+    levelSignals: {
+      mid: 'Spots that 113 ms exceeds 100 ms and suggests reducing processing time.',
+      senior: 'Quantifies queue/freshness, compares policies, profiles system bottlenecks, and verifies bounded WCET and downstream contract.',
+      staff: 'Negotiates the cross-team latency/freshness and degraded-mode contract, sets timing/verification standards, and uses fleet/HIL evidence for release gates.',
+    },
+    rubric: [
+      ['Quantifies typical/p99 sums and explains unbounded queue growth, stale frames, and throughput-vs-latency', 'Compares bounded policies and defines timestamp/age/deadline behavior with downstream; orders profiling/copy/lock/contention fixes and verifies WCET under stress/thermal'],
+      ['Immediately adds threads or drops frames without profiling or an age/safety contract', 'Ignores p99/queue/freshness, downstream staleness, or worst-case verification'],
+    ],
+    tags: ['software', 'diagnostic', 'decision', 'real-time', 'wcet', 'latency'],
+  }),
+
 ];

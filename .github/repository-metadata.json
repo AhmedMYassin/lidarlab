@@ -1,0 +1,32 @@
+{
+  "name": "LiDARLab",
+  "description": "Guided engineering education platform for automotive LiDAR and ADAS: visual walkthroughs, concept questions, labs, projects, and evidence-based readiness.",
+  "homepage": "",
+  "topics": [
+    "lidar",
+    "adas",
+    "autonomous-driving",
+    "perception",
+    "point-cloud",
+    "c-plus-plus",
+    "real-time-systems",
+    "sensor-fusion",
+    "automotive",
+    "education"
+  ],
+  "stats": {
+    "cards": 191,
+    "labs": 40,
+    "glossaryTerms": 298,
+    "families": 22,
+    "phases": 11,
+    "visualLessons": 4,
+    "visualSteps": 29,
+    "flagshipProjects": 5,
+    "decisionChallenges": 5,
+    "figures": 42,
+    "atlasEntries": 12,
+    "sources": 72,
+    "roleOverlays": 7
+  }
+}

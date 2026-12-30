@@ -19,7 +19,7 @@ import {
   Sparkles,
   Target,
 } from 'lucide-react';
-import { cards, families, glossary, labs, phases, roles } from '../../content';
+import { atlas, cards, families, flagshipProjects, glossary, labs, phases, roles, visualLessons } from '../../content';
 import { useProgress } from '../context/ProgressContext';
 import { InlineMarkdown } from '../components/Markdown';
 import {
@@ -45,6 +45,7 @@ import {
   qualityScore,
 } from '../lib/ui';
 import { computeReadinessGates, gateStatusLabel } from '../lib/readiness';
+import { computeCompetenceMatrix } from '../lib/competence';
 import { selectedRoleBoost } from '../lib/roles';
 import {
   DifficultyDots,
@@ -70,6 +71,7 @@ export function Dashboard() {
   const queue = useMemo(() => buildReviewQueue(cards, store, now), [store, now]);
   const dueLabs = useMemo(() => buildLabReviewQueue(labs, store, now), [store, now]);
   const gates = useMemo(() => computeReadinessGates(cards, labs, store), [store]);
+  const competence = useMemo(() => computeCompetenceMatrix(cards, labs, store), [store]);
   const activity = useMemo(() => activityByDay(store, 14, now), [store, now]);
   const streak = useMemo(() => computeStreak(store, now), [store, now]);
 
@@ -170,25 +172,23 @@ export function Dashboard() {
           <p className="hero-description">
             {cards.length} leveled concept cards across {families.length} concept families and {phases.length}{' '}
             phases, {labs.length} calculation, diagnostic, code, design, and incident labs, an artifact atlas,
-            a {glossary.length}-term glossary, and original figures. Every number is conditioned and sourced; everything
+            a {glossary.length}-term glossary, {visualLessons.length} visual walkthroughs, {flagshipProjects.length} flagship projects, and original figures. Every number is conditioned and sourced; everything
             runs local-first in this browser.
           </p>
           <div className="hero-actions">
+            <Link to="/journey" className="btn btn-primary">
+              <Play size={16} aria-hidden="true" />
+              Start guided visual path
+            </Link>
             {queue.totalDue > 0 ? (
-              <Link to="/review" className="btn btn-primary">
-                <Play size={16} aria-hidden="true" />
-                Start today’s review · {queue.totalDue}
+              <Link to="/review" className="btn btn-secondary">
+                Review due · {queue.totalDue}
               </Link>
             ) : (
-              <Link to={`/learn/${nextCard.id}`} className="btn btn-primary">
-                <Play size={16} aria-hidden="true" />
-                Continue with next concept
+              <Link to="/learn" className="btn btn-secondary">
+                Browse question bank
               </Link>
             )}
-            <Link to="/learn" className="btn btn-ghost">
-              Browse the concept bank
-              <ArrowRight size={16} aria-hidden="true" />
-            </Link>
             <Link to="/field-guide" className="btn btn-ghost">
               How to use LiDARLab
               <ArrowRight size={16} aria-hidden="true" />
@@ -278,6 +278,55 @@ export function Dashboard() {
               <span> {streak === 1 ? 'day' : 'days'}</span>
             </p>
           </div>
+        </div>
+      </section>
+
+      <section className="journey-mode-grid dashboard-modes" aria-label="Four primary experiences">
+        <Link to="/journey" className="journey-mode-card is-primary">
+          <BookOpen size={18} aria-hidden="true" />
+          <strong>Learn</strong>
+          <span>Guided visual walkthroughs and technical explanations.</span>
+        </Link>
+        <Link to="/labs" className="journey-mode-card">
+          <FlaskConical size={18} aria-hidden="true" />
+          <strong>Practice</strong>
+          <span>Calculation, diagnostic, C++ code, design, and incident labs.</span>
+        </Link>
+        <Link to="/decisions" className="journey-mode-card">
+          <Compass size={18} aria-hidden="true" />
+          <strong>Investigate</strong>
+          <span>Engineering decisions, artifacts, incidents, and diagnostics.</span>
+        </Link>
+        <Link to="/mock" className="journey-mode-card">
+          <Mic size={18} aria-hidden="true" />
+          <strong>Interview</strong>
+          <span>Mock loops, system design, and demonstrated competence.</span>
+        </Link>
+      </section>
+
+      <section className="panel competence-panel" aria-labelledby="dashboard-competence">
+        <div className="panel-head">
+          <div>
+            <p className="eyebrow">Evidence-based readiness</p>
+            <h2 id="dashboard-competence">Five demonstrated-competence levels</h2>
+          </div>
+          <Target size={18} className="muted" aria-hidden="true" />
+        </div>
+        <p className="panel-note">
+          Cards read count only as Exposure. Understanding requires retained recall; Application requires a solved lab;
+          Engineering judgment requires design/incident evidence; Ownership requires defending L3+ work in a full-loop mock.
+        </p>
+        <div className="competence-grid">
+          {competence.map((item) => (
+            <article className="competence-card" key={item.id}>
+              <div className="competence-card-head">
+                <strong>{item.label}</strong>
+                <span className="competence-level-badge">L{item.level} · {item.levelLabel}</span>
+              </div>
+              <ProgressBar value={(item.level / 5) * 100} height={6} tone={item.level >= 4 ? 'green' : item.level >= 2 ? 'teal' : 'amber'} />
+              <p className="panel-note"><strong>Next:</strong> {item.nextStep}</p>
+            </article>
+          ))}
         </div>
       </section>
 
@@ -398,7 +447,7 @@ export function Dashboard() {
                 </span>
                 <div>
                   <strong>Artifact Atlas</strong>
-                  <p>12 field-observed artifacts: symptoms, mechanisms, detection cues, and mitigations</p>
+                  <p>{atlas.length} field-observed artifacts: symptoms, mechanisms, detection cues, and mitigations</p>
                 </div>
                 <ProgressBar value={100} height={5} tone="amber" />
               </Link>
@@ -408,7 +457,7 @@ export function Dashboard() {
                 </span>
                 <div>
                   <strong>Glossary</strong>
-                  <p>260+ terms with formulas, units, aliases, related terms, and card back-links</p>
+                  <p>{glossary.length} terms with formulas, units, aliases, related terms, and card back-links</p>
                 </div>
                 <ProgressBar value={100} height={5} tone="teal" />
               </Link>

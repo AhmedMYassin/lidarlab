@@ -3,11 +3,13 @@ import type { VisualSceneId } from '../../types';
 import { photonScenes } from './scenes-photon';
 import { artifactScenes } from './scenes-artifacts';
 import { motionScenes } from './scenes-motion';
+import { pipelineScenes } from './scenes-pipeline';
 
 const SCENES: Record<string, ComponentType> = {
   ...photonScenes,
   ...artifactScenes,
   ...motionScenes,
+  ...pipelineScenes,
 };
 
 export function VisualScene({ scene }: { scene: VisualSceneId }) {

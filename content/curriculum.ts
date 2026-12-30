@@ -1,4 +1,4 @@
-import type { LearningTrack, Phase, RoleOverlay } from '../src/types';
+import type { CompetenceLevel, LearningProfile, LearningTrack, Phase, RoleOverlay } from '../src/types';
 
 export const phases: Phase[] = [
   {
@@ -182,20 +182,20 @@ export const softwareEngineerTrack: LearningTrack = {
     },
     {
       week: 5,
-      title: 'Concurrency, zero-copy and real-time scheduling',
-      focus: 'SPSC/MPSC queues, atomics and memory ordering, avoiding copies with shared buffers/loan APIs, priority inversion, PREEMPT_RT, cache/bus contention, and jitter vs mean latency.',
+      title: 'Concurrency, zero-copy, WCET and real-time scheduling',
+      focus: 'SPSC/MPSC queues, atomics/memory ordering, race conditions/deadlocks/priority inversion, avoiding copies with shared buffers, CPU utilisation and memory bandwidth, end-to-end latency, WCET/determinism, PREEMPT_RT, and overload policies.',
       families: ['software-runtime'],
-      labs: ['lab-software-spsc-ring-cpp', 'lab-latency-pipeline-budget'],
-      outcome: 'Design a bounded-latency sensor-to-perception pipeline with explicit ownership, back-pressure, and worst-case timing evidence.',
+      labs: ['lab-software-spsc-ring-cpp', 'lab-latency-pipeline-budget', 'lab-frame-overrun-wcet'],
+      outcome: 'Design a bounded-latency, deterministic sensor-to-perception pipeline with explicit ownership, overload/deadline policy, and worst-case timing evidence.',
       hardwareOptional: 'Optional: latency-budget card relates 100 ms to vehicle travel.',
     },
     {
       week: 6,
-      title: 'Packet drivers, ROS 2/DDS, and AUTOSAR Adaptive',
-      focus: 'Socket/UDP/TSN receive loops, batching and kernel bypass, PTP timestamps, DDS QoS (reliability, durability, deadline, ownership), ROS 2 executors, and Adaptive AUTOSAR services.',
-      families: ['software-runtime'],
-      labs: ['lab-software-ros2-dds-diagnostic'],
-      outcome: 'Debug drops, stale samples, and latency spikes at the middleware/driver boundary and justify a middleware architecture.',
+      title: 'Packet drivers, module APIs, middleware and fault containment',
+      focus: 'Socket/UDP/TSN receive loops, batching/kernel bypass, PTP timestamps, DDS QoS/ROS 2 executors, AUTOSAR Adaptive services, API/interface design between perception modules, dependency inversion, and fault tolerance/graceful degradation/recovery.',
+      families: ['software-runtime', 'software-assurance'],
+      labs: ['lab-software-ros2-dds-diagnostic', 'lab-software-assurance-sil-hil'],
+      outcome: 'Debug drops/stale samples/latency spikes, define safe module contracts, and design containment/degraded/recovery behaviour with evidence.',
       hardwareOptional: 'Optional: system architecture data-rate card grounds bandwidth sizing.',
     },
     {
@@ -237,5 +237,46 @@ export const softwareEngineerTrack: LearningTrack = {
 };
 
 export const tracks: LearningTrack[] = [softwareEngineerTrack];
+
+/** Five demonstrated-competence levels used by the evidence-based readiness matrix. */
+export const competenceLevels: CompetenceLevel[] = [
+  { id: 'exposure', order: 1, label: 'Exposure', description: 'I have studied this topic.' },
+  { id: 'understanding', order: 2, label: 'Understanding', description: 'I can explain it without assistance and retain it over review.' },
+  { id: 'application', order: 3, label: 'Application', description: 'I can solve a related lab, calculation, diagnostic, or code problem.' },
+  { id: 'judgment', order: 4, label: 'Engineering judgment', description: 'I can evaluate trade-offs in design/incident work and defend a decision.' },
+  { id: 'ownership', order: 5, label: 'Ownership', description: 'I can defend a production design, its failure handling, and follow-through.' },
+];
+
+/** Preparation profiles adjust the learning sequence, not just mock weighting. */
+export const learningProfiles: LearningProfile[] = [
+  {
+    id: 'software-entering',
+    name: 'Software engineer entering LiDAR',
+    audience: 'Strong C++/software background, new to LiDAR sensors and automotive perception.',
+    emphasis: 'Sensor fundamentals, geometry, point-cloud processing, and perception before deep real-time/system specialisation.',
+    startHere: ['/learn/chain-photon-to-point/visual', '/labs/code/lab-software-kdtree-radius-cpp'],
+    recommendedFamilies: ['photon-to-point', 'point-cloud-anatomy', 'preprocessing', 'software-geometry', 'detection', 'segmentation-tracking'],
+    recommendedLabs: ['lab-software-kdtree-radius-cpp', 'lab-software-dbscan-cpp', 'lab-software-icp-ndt-cpp', 'lab-latency-pipeline-budget'],
+  },
+  {
+    id: 'lidar-experienced',
+    name: 'Experienced LiDAR engineer',
+    audience: 'Knows sensors and point clouds; needs production software, architecture, and performance depth.',
+    emphasis: 'Real-time C++, concurrency and memory, data transport, production debugging, testing, and interface architecture.',
+    startHere: ['/learn/sys-architecture-data-rate/visual', '/labs/code/lab-software-spsc-ring-cpp'],
+    recommendedFamilies: ['software-geometry', 'software-runtime', 'software-assurance', 'system-design', 'sensor-health'],
+    recommendedLabs: ['lab-software-spsc-ring-cpp', 'lab-software-voxel-hash-cpp', 'lab-latency-pipeline-budget', 'lab-gpu-int8-profiling', 'lab-software-assurance-sil-hil'],
+  },
+  {
+    id: 'senior-staff',
+    name: 'Senior / staff LiDAR engineer',
+    audience: 'Experienced engineer targeting staff-level system design, safety, and technical leadership.',
+    emphasis: 'System design, safety and standards, architecture trade-offs, incident leadership, mentoring, and ownership.',
+    startHere: ['/projects', '/decisions'],
+    recommendedFamilies: ['adas-safety', 'system-design', 'software-assurance', 'engineering-leadership', 'interview'],
+    recommendedLabs: ['lab-software-assurance-sil-hil', 'lab-latency-pipeline-budget', 'lab-incident-software-leadership', 'lab-incident-tunnel-sun-brake'],
+  },
+];
+
 
 export const phasesById = new Map(phases.map((phase) => [phase.id, phase]));

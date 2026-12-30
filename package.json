@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "validate": "tsx scripts/validate-content.ts",
     "test": "tsx scripts/test-content.ts",
-    "recompute": "tsx scripts/test-content.ts"
+    "recompute": "tsx scripts/test-content.ts",
+    "stats": "tsx scripts/generate-stats.ts",
+    "verify:stats": "tsx scripts/generate-stats.ts --check"
   },
   "dependencies": {
     "@fontsource-variable/ibm-plex-sans": "^6.0.1",

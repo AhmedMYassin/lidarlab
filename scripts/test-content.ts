@@ -2,7 +2,7 @@
  * Dependency-free numeric recomputation and geometry self-tests.
  * Runs in CI before build so corrected calculations cannot silently drift.
  */
-import { cards, labs, glossary, roles, tracks } from '../content';
+import { cards, decisionChallenges, families, flagshipProjects, glossary, labs, learningProfiles, roles, tracks, visualLessons } from '../content';
 
 type Point = [number, number];
 type Box = [number, number, number, number, number]; // cx, cy, L, W, yaw
@@ -145,5 +145,23 @@ const softwareLabs = labs.filter((lab) => ['software-geometry', 'software-runtim
 assert(softwareLabs.filter((lab) => lab.code?.language === 'cpp').length >= 5, 'expected C++ code labs');
 assert(softwareLabs.every((lab) => lab.answerLayers && lab.levelSignals), 'software labs need layered answers and level signals');
 assert(glossary.some((term) => term.id === 'voxel-hashing') && glossary.some((term) => term.id === 'autosar-adaptive'), 'new glossary terms missing');
+
+
+for (const lesson of visualLessons) {
+  for (const step of lesson.steps) {
+    for (const cardId of step.cardIds) assert(cards.some((card) => card.id === cardId), `visual lesson ${lesson.id} references unknown card ${cardId}`);
+  }
+}
+for (const project of flagshipProjects) {
+  for (const labId of project.labs) assert(labs.some((lab) => lab.id === labId), `project ${project.id} references unknown lab ${labId}`);
+  for (const cardId of project.cards) assert(cards.some((card) => card.id === cardId), `project ${project.id} references unknown card ${cardId}`);
+  assert(project.references?.length === project.refs.length, `project ${project.id} refs not resolved`);
+}
+for (const challenge of decisionChallenges) {
+  assert(challenge.expectedReasoning.length > 0 && challenge.references?.length === challenge.refs.length, `decision ${challenge.id} incomplete refs/reasoning`);
+}
+for (const family of families) assert(['must-know', 'should-know', 'advanced'].includes(family.depth), `family ${family.id} missing depth`);
+assert(learningProfiles.length >= 3 && learningProfiles.every((profile) => profile.startHere.every((path) => path.startsWith('/'))), 'learning profiles startHere must be routes');
+assert(visualLessons.length >= 4 && visualLessons.some((lesson) => lesson.id === 'pipeline-to-adas'), 'flagship end-to-end visual lesson missing');
 
 console.log(`All content tests passed (${cards.length} cards, ${labs.length} labs, ${glossary.length} terms).`);

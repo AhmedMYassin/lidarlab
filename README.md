@@ -10,16 +10,24 @@ LiDARLab is a fork of [BridgeLab](https://github.com/AhmedMYassin/bridgelab) by 
 
 ## What is inside
 
+<!-- GENERATED:STATS:START -->
 | Content | Count | Notes |
 | --- | ---: | --- |
-| Concept cards | 186 | 22 build-up families across 11 phases; one focused question per card |
-| Labs | 39 | 7 calculation · 9 diagnostic · 10 code · 8 design · 5 incident |
-| Glossary terms | 293 | Canonical IDs, aliases, formulas, units, related terms, card back-links |
+| Concept cards | 191 | 22 build-up families across 11 phases; layered answers, rubric signals, follow-ups |
+| Labs | 40 | 7 calculation · 10 diagnostic · 10 code · 8 design · 5 incident; 5 C++ code labs |
+| Glossary terms | 298 | Canonical IDs, aliases, formulas, units, related terms, card back-links |
 | Original figures | 42 | Hand-authored SVG diagrams, reproducible plots, synthetic point-cloud renders |
 | Artifact Atlas entries | 12 | Symptom → mechanism → detection cues → sensor/software mitigations |
+| Visual walkthroughs | 4 | 29 interactive steps; visual-first guided journey with session-only progress |
+| Flagship projects | 5 | End-to-end engineering projects with requirements, tests, metrics, failure scenarios |
+| Engineering Decision Challenges | 5 | Commit, explain reasoning, then reveal expected senior reasoning and evidence |
+| Interview tracks | 1 | 10-week outcome-driven software-engineer track with optional hardware reading |
 | Bibliography sources | 72 | Papers, standards, docs, datasets |
-| Role overlays | 7 | Broad, hardware, perception, systems, validation, research, software |
+| Role overlays | 7 | Broad coverage, LiDAR hardware, Perception / ML, ADAS systems & integration, Validation, safety & diagnostics, Research & SOTA, Software engineering |
+| Concept depth mix | 22 families | 11 must-know · 10 should-know · 1 advanced |
+| Code labs in Python/C++ | 10 | 5 C++ / 5 Python |
 | Mock modes | 2 | Quick drill (5/8/12 prompts) and 8-prompt full-loop simulation |
+<!-- GENERATED:STATS:END -->
 
 ### Curriculum phases
 
@@ -48,8 +56,11 @@ surfaced on the Field Guide page; hardware reading is optional within it.
 | Route | Purpose |
 | --- | --- |
 | `#/` | Dashboard: progress, review queue, phase and competency coverage, readiness gates |
-| `#/learn` | Concept bank with filters and search; `#/learn/:cardId` is the study card |
-| `#/labs` | All labs by kind, level, and phase; `#/labs/:kind/:labId` is a lab |
+| `#/journey` | Guided visual-first learning journey, preparation profiles, and 10-week software track |
+| `#/learn` | Question bank (secondary revision): filters/search; `#/learn/:cardId` is the study card; `#/learn/:cardId/visual` is a visual lesson |
+| `#/labs` | Practice labs by kind, level, and phase; `#/labs/:kind/:labId` is a lab |
+| `#/decisions` | Engineering Decision Challenges with commit-then-reveal reasoning |
+| `#/projects` | Five flagship end-to-end engineering projects |
 | `#/review` | Spaced review queue with self-grading |
 | `#/mock` | Timed quick drills and full-loop mock interviews |
 | `#/glossary` | Searchable glossary; `#/glossary/:termId` is a term |
@@ -90,6 +101,8 @@ The app uses `HashRouter` and Vite's relative `base: './'`, so the production bu
 | `npm run build` | `tsc --noEmit` followed by `vite build` |
 | `npm run preview` | Preview the built `dist/` |
 | `npm run validate` | Runs `scripts/validate-content.ts` with `tsx` |
+| `npm run stats` | Regenerates README stats table and `.github/repository-metadata.json` from the content registry |
+| `npm run verify:stats` | CI check that README/metadata statistics match the content registry |
 | `npm test` | Runs `scripts/test-content.ts`: recomputes numeric answers and tests rotated IoU, software role, layers, labs, and the 10-week track |
 | `npm run recompute` | Alias for `npm test` |
 
@@ -112,10 +125,13 @@ content/            Curriculum, cards, labs, glossary, atlas, figures registry, 
   cards/            Card content by phase/domain
   cards/05-software.ts  C++ geometry, runtime, assurance, and leadership cards
   labs-e.ts         Software C++/runtime/assurance/leadership labs
+  projects.ts       Five flagship end-to-end projects
+  decisions.ts      Engineering Decision Challenges
+  curriculum.ts     Profiles, competence levels, and interview track
   labs-*.ts         Lab content by part (aggregated in labs.ts)
   curriculum.ts     Phases, role overlays, and the 10-week software-engineer interview track
-  families.ts       22 concept families
-  glossary.ts       293 glossary terms
+  families.ts       22 concept families (generated depth mix in stats block)
+  glossary.ts       generated glossary terms
   atlas.ts          12 artifact atlas entries
   figures.ts        42 figure registry entries
   sources.ts        Bibliography and resolveRefs

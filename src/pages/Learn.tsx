@@ -172,13 +172,13 @@ export function Learn() {
   return (
     <div className="learn-page">
       <PageHeader
-        eyebrow="Concept bank"
-        title="Learn the physics, data, and perception"
-        description="Each question starts with the problem it solves, asks one focused question, and builds within a concept family. Recall the answer in your mind before you reveal the model, rubric, terms, and figures."
+        eyebrow="Question bank · secondary revision tool"
+        title="Search, filter, and revisit the concept questions"
+        description="Use the visual guided journey for first-time learning. Keep this question bank for quick knowledge checks, spaced review, weak-concept search, and interview-answer practice. Each card starts with the problem it solves and asks one focused question."
         actions={
-          <Link to="/review" className="btn btn-secondary">
+          <Link to="/journey" className="btn btn-primary">
             <BookOpen size={16} aria-hidden="true" />
-            Review due cards
+            Guided visual journey
           </Link>
         }
       />
@@ -186,12 +186,11 @@ export function Learn() {
       <section className="visual-walkthroughs" aria-labelledby="visual-walkthroughs-heading">
         <div className="visual-walkthroughs-head">
           <div>
-            <div className="section-label">Interactive</div>
+            <div className="section-label">Primary learning path</div>
             <h2 id="visual-walkthroughs-heading">Visual walkthroughs</h2>
           </div>
           <p>
-            Step through the physics and geometry on interactive boards. Walkthrough progress stays
-            in this session and never changes card reviews.
+            Start with the guided visual journey for first-time learning; these walkthrough links are kept here for quick revision. Walkthrough progress stays in this session and never changes card reviews.
           </p>
         </div>
         <div className="visual-walkthrough-grid">

@@ -2,8 +2,8 @@ import type { VisualLesson } from '../src/types';
 
 /**
  * Interactive visual walkthroughs. These are optional explanations layered on
- * top of existing concept families; they are not part of the 168-card bank
- * and never feed the spaced-review scheduler.
+ * top of existing concept families; they are not part of the card bank and
+ * never feed the spaced-review scheduler.
  */
 export const visualLessons: VisualLesson[] = [
   {
@@ -637,6 +637,180 @@ export const visualLessons: VisualLesson[] = [
         scene: 'motion-test',
         cardIds: ['preprocess-order-bug', 'preprocess-design-small-objects'],
         refs: ['autoware', 'lidar-review'],
+      },
+    ],
+  },
+  {
+    id: 'pipeline-to-adas',
+    anchorCardId: 'sys-architecture-data-rate',
+    familyId: 'system-design',
+    phase: 9,
+    domain: 'systems',
+    title: 'One frame, one ADAS decision',
+    eyebrow: 'End-to-end · Flagship visual walkthrough',
+    blurb:
+      'Follow a single LiDAR frame from raw measurements through geometry, filtering, detection, tracking, real-time delivery, and vehicle-level safety. This is the continuous system every other lesson contributes to.',
+    chapters: [
+      { id: 'measure-to-cloud', title: 'Measurement to point cloud', tag: 'time · frames', steps: [0, 1, 2] },
+      { id: 'cloud-to-objects', title: 'Point cloud to objects', tag: 'voxels · detection', steps: [3, 4] },
+      { id: 'objects-to-vehicle', title: 'Objects to vehicle action', tag: 'real-time · safety', steps: [5, 6] },
+    ],
+    steps: [
+      {
+        id: 'pipeline-story',
+        kicker: 'End-to-end · 01',
+        title: 'The engineering problem: turn photons into a trustworthy ADAS output',
+        summary:
+          'A vehicle emits pulses, receives returns, builds a point cloud, filters and represents it, detects and tracks objects, and delivers bounded-latency, health-annotated information to ADAS. Every stage can lose or corrupt information.',
+        concept: 'One continuous system, not disconnected topics',
+        points: [
+          'The chain is: **raw measurements → timestamped point cloud → preprocessing → detection/segmentation → tracking/fusion → ADAS output**.',
+          'Each stage must state its contract: units, frame, timestamp, error/uncertainty, ownership, and failure signal.',
+          'A late, stale, silently degraded, or falsely confident output can be worse than no output.',
+        ],
+        models: [
+          {
+            label: 'Continuous scenario',
+            value: '**Photon → point → processed cloud → object track → ADAS decision**',
+          },
+          {
+            label: 'Design question',
+            value: 'At each boundary ask: what is guaranteed, what can fail, and what evidence proves the contract holds?',
+          },
+        ],
+        takeaway: 'Learn each topic as a stage in one production system, then defend the interfaces between stages.',
+        scene: 'chain-overview',
+        cardIds: ['chain-photon-to-point', 'sys-architecture-data-rate'],
+        refs: ['lidar-review', 'autoware'],
+      },
+      {
+        id: 'raw-frame-timing',
+        kicker: 'End-to-end · 02',
+        title: 'A scan is a time span, not an instant',
+        summary:
+          'A spinning LiDAR collects azimuths over ~100 ms while the vehicle moves. Each point has its own measurement time, and downstream fusion needs the same timestamp semantics from every sensor.',
+        concept: 'Timing is part of the measurement',
+        points: [
+          'At 90 km/h a vehicle travels 2.5 m during a 100 ms scan; early and late rays see different ego poses.',
+          'Distinguish acquisition/pulse time, frame completion time, packet arrival time, and processing time.',
+          'A sensor-specific clock or timestamp convention creates speed-dependent errors that look like calibration bugs.',
+        ],
+        models: [
+          { label: 'Travel during scan', value: String.raw`$d = v\,\Delta t = 25\,\text{m/s}\times 0.1\,\text{s}=2.5\,\text{m}$` },
+          { label: 'Contract', value: 'Every point carries acquisition time; every frame has a clear reference time and frame ID.' },
+        ],
+        takeaway: 'If points do not share a time reference, geometry and fusion will disagree at speed.',
+        scene: 'scan-timeline',
+        cardIds: ['chain-frames', 'preprocess-deskew', 'sys-architecture-data-rate'],
+        refs: ['autoware', 'lidar-review'],
+      },
+      {
+        id: 'motion-compensation',
+        kicker: 'End-to-end · 03',
+        title: 'Deskew before geometry-dependent processing',
+        summary:
+          'Motion compensation transforms each point using the ego pose at that point’s timestamp into one reference frame. If left until after cropping, ground fitting, or voxelisation, those stages make decisions on skewed geometry.',
+        concept: 'Correct time before fitting geometry',
+        points: [
+          'Interpolate the ego pose at each point timestamp, not once per scan.',
+          'A clock offset between LiDAR and pose looks like a turn-dependent shear or misalignment.',
+          'Prove the fix with A/B replay: same log, only ordering or timestamp changes.',
+        ],
+        models: [
+          {
+            label: 'Per-point deskew',
+            value: String.raw`$p_{\text{ref}} = T_{\text{ref}\leftarrow w}(t_{\text{ref}})\,T_{w\leftarrow v}(t_i)\,T_{v\leftarrow s}\,p_s(t_i)$`,
+          },
+          { label: 'Order', value: '**decode → deskew → ROI/ego mask → outlier/weather → ground → downsample → annotate**' },
+        ],
+        takeaway: 'Motion compensation is a timestamp problem before it is a transform problem.',
+        scene: 'deskew-transform',
+        cardIds: ['preprocess-deskew', 'preprocess-pipeline', 'sys-architecture-data-rate'],
+        refs: ['autoware', 'lidar-review'],
+      },
+      {
+        id: 'voxel-tradeoff',
+        kicker: 'End-to-end · 04',
+        title: 'Voxel size trades compute against small-object survival',
+        summary:
+          'Downsampling makes processing tractable, but a distant pedestrian may occupy only a handful of points. Change voxel size and watch retained detail, cost, and small-object cells bend against each other.',
+        concept: 'Compression is a safety-relevant decision',
+        points: [
+          'Finer voxels preserve sparse far objects but explode cell count, memory, and compute.',
+          'Coarser voxels reduce cost but merge nearby surfaces and can collapse a far VRU to one or two cells.',
+          'Choose resolution by target size and range, or use range-adaptive/ROI representations instead of one global grid.',
+        ],
+        models: [
+          { label: 'Cell scaling', value: 'Halving voxel edge length multiplies 3D cell count by **8** for the same volume.' },
+          { label: 'Test', value: 'Measure points-on-target and recall per range band, not just average mAP.' },
+        ],
+        takeaway: 'Do not tune voxel size on visual neatness; tune it on small-object recall and worst-case compute.',
+        scene: 'voxel-scale',
+        cardIds: ['sys-architecture-data-rate', 'preprocess-pipeline', 'preprocess-design-small-objects'],
+        refs: ['centerpoint', 'pointpillars', 'autoware'],
+      },
+      {
+        id: 'objects-and-uncertainty',
+        kicker: 'End-to-end · 05',
+        title: 'Detection, tracking, and uncertainty feed the ADAS decision',
+        summary:
+          'Boxes are not the final product. The vehicle needs tracks with velocity, age, class, calibrated confidence, and availability. Heavy rain adds clutter and reduces range; a blocked LiDAR must change what the system trusts.',
+        concept: 'Publish health and uncertainty with every object',
+        points: [
+          'Detection answers “what is here in this scan?”; tracking adds temporal identity, velocity, and persistence across frames.',
+          'False positives can trigger phantom braking; false negatives remove a real hazard. Both matter, stratified by range and weather.',
+          'Fusion should know each sensor’s health and timing; it should not silently trust a degraded or uncalibrated source.',
+        ],
+        models: [
+          { label: 'Output contract', value: '**boxes + class + confidence + track ID/velocity + age + source health + timestamp**' },
+          { label: 'Failure lens', value: 'Ask: how would this output look under rain, blockage, occlusion, or timestamp offset?' },
+        ],
+        takeaway: 'Perception quality is a claim about failure modes and uncertainty, not just a bounding-box picture.',
+        scene: 'adas-output',
+        cardIds: ['sys-benchmarks-limits', 'int-spec-lidar-highway-l3', 'sys-data-loop'],
+        refs: ['nuscenes', 'ghosts-2026', 'iso-21448'],
+      },
+      {
+        id: 'realtime-delivery',
+        kicker: 'End-to-end · 06',
+        title: 'Meet the frame deadline with bounded worst-case latency',
+        summary:
+          'A pipeline that averages 70 ms but spikes to 130 ms on a 100 ms frame interval will grow queues or deliver stale detections. Explore the overload policies and what must be measured and fixed.',
+        concept: 'Latency, freshness, and WCET are system contracts',
+        points: [
+          'Average throughput does not protect the deadline. Measure p99/max/WCET and monitor queue depth and frame age.',
+          'Unbounded queues convert overload into stale safety-critical data. Define an explicit drop/back-pressure policy.',
+          'Profile CPU, memory bandwidth, synchronisation, and shared SoC contention before adding threads or GPUs.',
+        ],
+        models: [
+          { label: 'Utilisation', value: String.raw`$U = C/T = 130/100 = 1.30$ (sustained overload; a queue grows without bound)` },
+          { label: 'Senior answer', value: 'Profile → define acceptable frame age → bound queues/policy → optimise bottleneck → verify WCET under worst-case load.' },
+        ],
+        takeaway: 'A late frame is a different measurement; bound queues and measure worst-case deadlines.',
+        scene: 'frame-budget',
+        cardIds: ['sys-architecture-data-rate', 'int-spec-lidar-highway-l3'],
+        refs: ['realtime-linux', 'autoware'],
+      },
+      {
+        id: 'vehicle-level',
+        kicker: 'End-to-end · 07',
+        title: 'Connect a perception failure to vehicle-level safety and degraded operation',
+        summary:
+          'When one sensor degrades, the vehicle-level answer is not “the detector should be better.” Health monitoring, fusion corroboration, degraded-mode logic, driver/HMI, diagnostics, and validation evidence must contain the failure.',
+        concept: 'Perception is only safe inside a system-level response',
+        points: [
+          'Detect degradation at sector/range level, distinguish it from scene occlusion, and report availability/confidence.',
+          'Define degraded modes tied to ODD and safety requirements: reduced speed/ODD, corroboration, driver request, or MRM.',
+          'Validate with fault injection, HIL, real fatigue/weather scenarios, and field monitoring; update the data loop and safety case.',
+        ],
+        models: [
+          { label: 'Safety questions', value: '**ISO 26262** malfunction safety · **ISO 21448** performance/SOTIF limits · **SAE J3016 / UN rules** automation scope.' },
+          { label: 'Closure', value: 'Field incident → evidence → containment → root fix → regression/SIL/HIL → shadow/canary → monitoring.' },
+        ],
+        takeaway: 'A production LiDAR engineer defends the interface from perception failure to safe vehicle behaviour.',
+        scene: 'adas-output',
+        cardIds: ['int-spec-lidar-highway-l3', 'sys-data-loop', 'sys-benchmarks-limits'],
+        refs: ['iso-26262', 'iso-21448', 'un-r157', 'un-r171'],
       },
     ],
   },
