@@ -17,8 +17,8 @@ import {
   familiesById,
   phases,
   resolveRefs,
+  visualLessonsByFamily,
 } from '../../content';
-import { visualLessonsByFamily } from '../../content/visual-lessons';
 import { cardVisuals } from '../../content/card-visuals';
 import { CardVisual } from '../components/visual/scenes-cards';
 import { useProgress } from '../context/ProgressContext';
@@ -118,7 +118,10 @@ export function CardLesson() {
 
   const references = useMemo(() => (card ? resolveRefs(card.refs) : []), [card]);
 
-  const matchingStep = visualLesson?.steps.find((step) => step.cardIds.includes(cardId ?? ''));
+  const matchingStep =
+    visualLesson && !visualLesson.generated
+      ? visualLesson.steps.find((step) => step.cardIds.includes(cardId ?? ''))
+      : undefined;
   const cardVisual = card ? cardVisuals[card.id] : undefined;
   const answer = useMemo(() => (card ? answerParts(card.answer) : undefined), [card]);
 

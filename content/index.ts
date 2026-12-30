@@ -15,6 +15,7 @@ import { phases, roles, tracks, learningProfiles, competenceLevels } from './cur
 import { families, familiesById } from './families';
 import { sources, resolveRefs } from './sources';
 import { visualLessons } from './visual-lessons';
+import { buildFamilyWalkthroughs } from './family-walkthroughs';
 import { flagshipProjects } from './projects';
 import { decisionChallenges } from './decisions';
 
@@ -43,6 +44,11 @@ export const glossary: Term[] = rawGlossary.map((term) => ({
 export const glossaryById = new Map(glossary.map((term) => [term.id, term]));
 export const cardsById = new Map(cards.map((card) => [card.id, card]));
 export const labsById = new Map(labs.map((lab) => [lab.id, lab]));
+
+export const familyWalkthroughs = buildFamilyWalkthroughs(cards, families, visualLessons);
+export const allVisualLessons = [...visualLessons, ...familyWalkthroughs];
+export const visualLessonsById = new Map(allVisualLessons.map((lesson) => [lesson.id, lesson]));
+export const visualLessonsByFamily = new Map(allVisualLessons.map((lesson) => [lesson.familyId, lesson]));
 
 export { figures, figuresById, atlas, atlasById, phases, roles, tracks, learningProfiles, competenceLevels, families, familiesById, sources, visualLessons, flagshipProjects, decisionChallenges };
 export { resolveRefs };

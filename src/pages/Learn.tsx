@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react';
-import { cards, families, familiesById, phases } from '../../content';
+import { ArrowRight, ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react';
+import { cards, families, familiesById, phases, visualLessonsByFamily } from '../../content';
 import { useProgress } from '../context/ProgressContext';
 import {
   CARD_TYPE_LABEL,
@@ -357,8 +357,24 @@ export function Learn() {
               {isOpen && (
               <div className="family-groups" id={`phase-body-${item.id}`}>
                 {familyGroups.map(({ id, items: familyItems }) => {
+                  const family = familiesById.get(id);
+                  const walkthrough = visualLessonsByFamily.get(id);
                   return (
                     <section className="family-group" key={id}>
+                      <header className="family-group-head">
+                        <div>
+                          <h3>{family?.title ?? id}</h3>
+                          {family?.summary && <p>{family.summary}</p>}
+                        </div>
+                        {walkthrough && (
+                          <Link to={`/walkthrough/${walkthrough.id}`} className="text-link">
+                            Family walkthrough <ArrowRight size={14} aria-hidden="true" />
+                          </Link>
+                        )}
+                        <span className="family-group-count">
+                          {familyItems.length} {familyItems.length === 1 ? 'question' : 'questions'}
+                        </span>
+                      </header>
 
                       <ul className="learn-question-list">
                         {familyItems.map((card) => {

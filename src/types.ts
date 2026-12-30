@@ -378,6 +378,8 @@ export interface VisualStep {
   scene: VisualSceneId;
   cardIds: string[];
   refs: string[];
+  /** Render the card's interactive CardVisual instead of the scene. */
+  cardVisual?: boolean;
 }
 
 export interface CompetenceLevel {
@@ -450,4 +452,6 @@ export interface VisualLesson {
   blurb: string;
   chapters: VisualChapter[];
   steps: VisualStep[];
+  /** True for walkthroughs generated from the card bank. */
+  generated?: boolean;
 }
