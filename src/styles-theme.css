@@ -1,8 +1,8 @@
 /* --------------------------------------------------------------------------
    LiDARLab theme layer
    Warm charcoal surfaces, vermilion accent, warm ink, 1px borders.
-   Loaded after the base component styles, mirroring BridgeLab's official
-   visual system while retaining LiDARLab's own shell and page classes.
+   Loaded after the base component styles while retaining LiDARLab's own
+   visual system, shell, and page classes.
    -------------------------------------------------------------------------- */
 
 :root {
