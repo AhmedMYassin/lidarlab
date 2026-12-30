@@ -27,7 +27,7 @@ import {
   cardLevel,
 } from '../lib/ui';
 import { formatRelative } from '../lib/progress';
-import { conciseAnswer } from '../lib/answer';
+import { answerParts } from '../lib/answer';
 import { CardAnswer, TermChips } from '../components/CardContent';
 import { CodeBlock } from '../components/CodeBlock';
 import { InlineMarkdown, Markdown } from '../components/Markdown';
@@ -120,6 +120,7 @@ export function CardLesson() {
 
   const matchingStep = visualLesson?.steps.find((step) => step.cardIds.includes(cardId ?? ''));
   const cardVisual = card ? cardVisuals[card.id] : undefined;
+  const answer = useMemo(() => (card ? answerParts(card.answer) : undefined), [card]);
 
   useEffect(() => {
     if (!family || siblingIndex < 0) return;
@@ -361,8 +362,8 @@ export function CardLesson() {
                     showFollowUps={false}
                     showReferences={false}
                     showFigures={false}
-                    answerText={conciseAnswer(card.answer)}
-                    fullAnswer={card.answer}
+                    answerText={answer?.short}
+                    fullAnswer={answer?.detail}
                   />
                   {cardVisual ? (
                     <section className="cl-answer-visual" aria-label="Interactive visual explanation">
