@@ -87,30 +87,37 @@ export function CardAnswer({
   showTerms = true,
   showFollowUps = true,
   showReferences = true,
+  showFigures = true,
+  answerText,
+  fullAnswer,
 }: {
   card: Card;
   showRubric?: boolean;
   showTerms?: boolean;
   showFollowUps?: boolean;
   showReferences?: boolean;
+  showFigures?: boolean;
+  answerText?: string;
+  fullAnswer?: string;
 }) {
   const figureIds = [...card.figures];
+  const primaryAnswer = answerText ?? card.answer;
+  const hasMoreDetail =
+    !!fullAnswer && fullAnswer.trim() !== primaryAnswer.trim();
   return (
     <div className="answer-block">
       <section className="answer-section">
         <div className="section-label">
           <BookOpen size={15} aria-hidden="true" />
-          {card.answerLayers ? 'Depth answer (full model answer)' : 'Model answer'}
+          Answer
         </div>
-        {card.answerLayers && (
-          <div className="answer-layers">
-            <section className="answer-layer answer-layer-medium">
-              <div className="section-label">Good enough answer</div>
-              <Markdown>{card.answerLayers.threeMinutes}</Markdown>
-            </section>
-          </div>
+        <Markdown>{primaryAnswer}</Markdown>
+        {hasMoreDetail && (
+          <details className="answer-more-detail">
+            <summary>More detail</summary>
+            <Markdown>{fullAnswer}</Markdown>
+          </details>
         )}
-        <Markdown>{card.answer}</Markdown>
       </section>
 
       {card.formula && (
@@ -125,7 +132,7 @@ export function CardAnswer({
         </section>
       )}
 
-      {figureIds.length > 0 && (
+      {showFigures && figureIds.length > 0 && (
         <section className="answer-figures" aria-label="Figures for this concept">
           <div className="section-label">Figures</div>
           <FigureGallery figureIds={figureIds} />

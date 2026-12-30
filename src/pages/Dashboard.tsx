@@ -152,7 +152,7 @@ export function Dashboard() {
             concept, practice labs, and test your reasoning against real engineering decisions.
           </p>
           <div className="hero-actions">
-            <Link to={`/learn/${nextAction.card.id}`} className="btn btn-primary">
+            <Link to={`/roadmap/${nextAction.card.id}`} className="btn btn-primary">
               <Play size={16} aria-hidden="true" />
               Continue preparing
             </Link>
@@ -206,8 +206,8 @@ export function Dashboard() {
             <p className="eyebrow">Guided journey</p>
             <h2 id="dashboard-journey">Six stages from photons to production systems</h2>
           </div>
-          <Link to="/journey" className="text-link">
-            Open journey <ArrowRight size={14} aria-hidden="true" />
+          <Link to="/roadmap" className="text-link">
+            Open roadmap <ArrowRight size={14} aria-hidden="true" />
           </Link>
         </div>
         <div className="journey-stage-grid">
@@ -216,7 +216,7 @@ export function Dashboard() {
             const studied = stageCards.filter((card) => store.cards[card.id]).length;
             const pct = percent(studied, stageCards.length);
             return (
-              <Link key={stage.number} to="/journey" className="panel journey-stage">
+              <Link key={stage.number} to="/roadmap" className="panel journey-stage">
                 <span className="journey-stage-number">{stage.number}</span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <h3>{stage.title}</h3>
@@ -241,8 +241,7 @@ export function Dashboard() {
         </div>
         <div className="quick-links">
           {[
-            { to: '/journey', label: 'Guided journey', Icon: Compass },
-            { to: '/learn', label: 'Questions', Icon: BookOpen },
+            { to: '/roadmap', label: 'Roadmap', Icon: BookOpen },
             { to: '/mock', label: 'Mock interview', Icon: Mic },
             { to: '/decisions', label: 'Decision challenges', Icon: Target },
             { to: '/projects', label: 'Flagship projects', Icon: Layers },

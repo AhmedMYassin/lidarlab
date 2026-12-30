@@ -1,6 +1,6 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Search, SlidersHorizontal, X } from 'lucide-react';
+import { ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react';
 import { cards, families, familiesById, phases } from '../../content';
 import { useProgress } from '../context/ProgressContext';
 import {
@@ -47,7 +47,17 @@ function statusOf(
 export function Learn() {
   const { store } = useProgress();
   const [params, setParams] = useSearchParams();
+  const [expandedPhases, setExpandedPhases] = useState<Set<number>>(() => new Set([0]));
   const now = useMemo(() => new Date(), []);
+
+  const togglePhase = (phaseId: number) => {
+    setExpandedPhases((previous) => {
+      const next = new Set(previous);
+      if (next.has(phaseId)) next.delete(phaseId);
+      else next.add(phaseId);
+      return next;
+    });
+  };
 
   const domain = (params.get('domain') as Domain | null) ?? 'all';
   const phaseParam = params.get('phase');
@@ -59,29 +69,6 @@ export function Learn() {
   const status = (params.get('status') as StatusFilter | null) ?? 'all';
   const familyId = params.get('family') ?? 'all';
   const query = params.get('q') ?? '';
-
-  const dueCount = useMemo(
-    () =>
-      cards.filter((card) => {
-        const progress = store.cards[card.id];
-        return progress && new Date(progress.due).getTime() <= now.getTime();
-      }).length,
-    [store, now],
-  );
-
-  const startDueReview = () => {
-    const next = new URLSearchParams();
-    next.set('status', 'due');
-    setParams(next, { replace: true });
-  };
-
-  const familySize = useMemo(() => {
-    const sizes = new Map<string, number>();
-    for (const card of cards) {
-      sizes.set(card.familyId, (sizes.get(card.familyId) ?? 0) + 1);
-    }
-    return sizes;
-  }, []);
 
   const updateParam = (key: string, value: string) => {
     const next = new URLSearchParams(params);
@@ -173,25 +160,10 @@ export function Learn() {
   return (
     <div className="learn-page">
       <PageHeader
-        eyebrow="Questions"
+        eyebrow="Roadmap"
         title="Every interview question, one visual walkthrough away"
         description="Filter by phase, family, type, level, or study status. Every question opens in the visual walkthrough view."
       />
-
-      <div className="panel learn-due-strip">
-        {dueCount > 0 ? (
-          <>
-            <span>
-              <strong>{dueCount}</strong> {dueCount === 1 ? 'question' : 'questions'} due for review
-            </span>
-            <button type="button" className="btn btn-primary btn-small" onClick={startDueReview}>
-              Start review
-            </button>
-          </>
-        ) : (
-          <span className="muted small">No questions due — nice.</span>
-        )}
-      </div>
 
       <section className="filter-panel" aria-label="Filter concepts">
         <div className="search-field">
@@ -357,34 +329,37 @@ export function Learn() {
         </div>
       ) : (
         <div className="phase-groups">
-          {groups.map(({ phase: item, items, familyGroups }) => (
-            <section className="phase-group" key={item.id} aria-labelledby={`phase-heading-${item.id}`}>
-              <div className="phase-group-head">
+          {groups.map(({ phase: item, items, familyGroups }) => {
+            const isOpen = activeFilters > 0 || expandedPhases.has(item.id);
+            return (
+            <section
+              className={`phase-group${isOpen ? ' is-open' : ''}`}
+              key={item.id}
+              aria-labelledby={`phase-heading-${item.id}`}
+            >
+              <button
+                type="button"
+                className="phase-group-head"
+                onClick={() => togglePhase(item.id)}
+                aria-expanded={isOpen}
+                aria-controls={`phase-body-${item.id}`}
+              >
                 <span className={`phase-number phase-${item.id}`}>{item.id}</span>
-                <div>
+                <span className="phase-group-head-text">
                   <h2 id={`phase-heading-${item.id}`}>{item.name}</h2>
                   <p>{item.description}</p>
-                </div>
+                </span>
                 <span className="phase-group-count">
                   {items.length} {items.length === 1 ? 'question' : 'questions'}
                 </span>
-              </div>
-              <div className="family-groups">
-                {familyGroups.map(({ id, family, items: familyItems }) => {
-                  const totalInFamily = familySize.get(id) ?? familyItems.length;
+                <ChevronDown size={18} className="phase-group-chevron" aria-hidden="true" />
+              </button>
+              {isOpen && (
+              <div className="family-groups" id={`phase-body-${item.id}`}>
+                {familyGroups.map(({ id, items: familyItems }) => {
                   return (
-                    <section className="family-group" key={id} aria-labelledby={`family-${item.id}-${id}`}>
-                      <div className="family-group-head">
-                        <div>
-                          <h3 id={`family-${item.id}-${id}`}>{family?.title ?? 'Standalone concepts'}</h3>
-                          {family && <p>{family.problem}</p>}
-                        </div>
-                        <span className="family-group-count">
-                          {totalInFamily > familyItems.length
-                            ? `${familyItems.length} of ${totalInFamily} steps shown`
-                            : `${familyItems.length} ${familyItems.length === 1 ? 'question' : 'questions'}`}
-                        </span>
-                      </div>
+                    <section className="family-group" key={id}>
+
                       <ul className="learn-question-list">
                         {familyItems.map((card) => {
                           const progress = store.cards[card.id];
@@ -393,7 +368,7 @@ export function Learn() {
                             !!progress && new Date(progress.due).getTime() <= now.getTime();
                           return (
                             <li key={card.id}>
-                              <Link to={`/learn/${card.id}`} className="learn-question-row">
+                              <Link to={`/roadmap/${card.id}`} className="learn-question-row">
                                 <span className="learn-question-title">
                                   <InlineMarkdown>{card.title}</InlineMarkdown>
                                 </span>
@@ -417,8 +392,10 @@ export function Learn() {
                   );
                 })}
               </div>
+              )}
             </section>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

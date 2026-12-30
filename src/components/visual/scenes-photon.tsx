@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { C, MONO, SceneShell, Segmented, Slider, Tag, sci } from './kit';
+import { C, MONO, SANS, SceneShell, Segmented, Slider, Tag, sci } from './kit';
 
 /* --------------------------------------------------------------------------
    1 · Chain overview
@@ -666,102 +666,286 @@ function Frames() {
    -------------------------------------------------------------------------- */
 function RangeBias() {
   const [amplitude, setAmplitude] = useState(100);
+  const [mode, setMode] = useState<'fixed' | 'cfd' | 'geometry'>('fixed');
+  const a = amplitude / 100;
   const trueRange = 30;
-  const bias = 1.5 * (amplitude / 100);
+  const bias = mode === 'fixed' ? 1.5 * a : mode === 'cfd' ? 0.05 : 1.5;
   const measured = trueRange - bias;
-  const xLidar = 80;
-  const pxPerM = 17;
+
+  const pxPerM = 16;
+  const xLidar = 60;
   const xTrue = xLidar + trueRange * pxPerM;
   const xMeasured = xLidar + measured * pxPerM;
+
+  // Pulse schematic
+  const baseY = 338;
+  const peakH = 16 + 66 * a;
+  const peakY = baseY - peakH;
+  const riseStart = 116;
+  const riseEnd = 206;
+  const fallEnd = 296;
+  const fixedLevel = 16;
+  const fixedY = baseY - fixedLevel;
+  const cfdLevel = 0.5 * peakH;
+  const cfdY = baseY - cfdLevel;
+  const activeLevel = mode === 'cfd' ? cfdLevel : fixedLevel;
+  const xCross = riseStart + (riseEnd - riseStart) * (activeLevel / peakH);
+  const xRef = riseStart + (riseEnd - riseStart) * (fixedLevel / (16 + 66 * 0.1));
+  const earlyPx = Math.max(0, xRef - xCross);
+
+  // Bias vs amplitude diagnostic plot
+  const px0 = 428;
+  const px1 = 668;
+  const py0 = 360;
+  const py1 = 270;
+  const ampX = (amp: number) => px0 + ((amp - 10) / 90) * (px1 - px0);
+  const biasY = (b: number) => py0 - (b / 1.5) * (py0 - py1);
+  const markerX = ampX(amplitude);
+  const markerY = biasY(bias);
+
+  const verdict =
+    mode === 'fixed'
+      ? { label: 'WALK ERROR', color: C.amber }
+      : mode === 'cfd'
+        ? { label: 'CFD FIX', color: C.green }
+        : { label: 'GEOMETRIC', color: C.red };
+
+  const pulseLine1 =
+    mode === 'cfd'
+      ? 'Constant-fraction trigger crosses at 50% of peak.'
+      : mode === 'geometry'
+        ? 'A geometric offset ignores return brightness.'
+        : 'Stronger return crosses the fixed threshold earlier.';
+  const pulseLine2 =
+    mode === 'geometry'
+      ? 'Bias stays 1.5 m at every amplitude — not walk error.'
+      : mode === 'cfd'
+        ? 'Crossing time is amplitude-independent ⇒ bias ≈ 0.'
+        : 'Early timestamp ⇒ range reads too close (walk error).';
+
   return (
     <SceneShell
-      label="A bright sign reading closer than its true range because of amplitude-dependent timing bias"
+      label="Range walk error on a bright sign, with attenuation and constant-fraction comparison"
       controls={
-        <Slider
-          label="Return amplitude (attenuator)"
-          value={amplitude}
-          min={10}
-          max={100}
-          step={5}
-          display={`${amplitude}%`}
-          onChange={setAmplitude}
-        />
+        <>
+          <Slider
+            label="Return amplitude (ND attenuation / reflectivity)"
+            value={amplitude}
+            min={10}
+            max={100}
+            step={5}
+            display={`${amplitude}%`}
+            onChange={setAmplitude}
+          />
+          <Segmented
+            label="Detection hypothesis"
+            value={mode}
+            options={[
+              { value: 'fixed', label: 'Fixed threshold' },
+              { value: 'cfd', label: 'Constant fraction' },
+              { value: 'geometry', label: 'Geometric offset' },
+            ]}
+            onChange={setMode}
+          />
+        </>
       }
     >
-      <rect x={24} y={24} width={672} height={96} rx={12} fill={C.surface2} stroke={C.border} />
-      <Tag x={44} y={48} fill={C.faint} size={9}>
-        TRUE RANGE
-      </Tag>
-      <text x={44} y={76} fill={C.text} fontSize={20} fontFamily={MONO} fontWeight={600}>
-        {`${trueRange.toFixed(1)} m`}
-      </text>
-      <Tag x={250} y={48} fill={C.faint} size={9}>
-        MEASURED
-      </Tag>
-      <text x={250} y={76} fill={C.amber} fontSize={20} fontFamily={MONO} fontWeight={600}>
-        {`${measured.toFixed(1)} m`}
-      </text>
-      <Tag x={450} y={48} fill={C.faint} size={9}>
-        BIAS (TOO CLOSE)
-      </Tag>
-      <text x={450} y={76} fill={C.accentInk} fontSize={20} fontFamily={MONO} fontWeight={600}>
-        {`${bias.toFixed(2)} m`}
-      </text>
-      <Tag x={44} y={104} fill={C.faint} size={8.5} mono={false}>
-        Illustrative linear walk-error model: brighter return crosses the threshold earlier.
-      </Tag>
+      {/* Metric cards */}
+      {[
+        { label: 'TRUE RANGE', value: `${trueRange.toFixed(1)} m`, color: C.green },
+        { label: 'MEASURED', value: `${measured.toFixed(1)} m`, color: C.amber },
+        { label: 'RANGE BIAS', value: `${bias.toFixed(2)} m`, color: C.accentInk },
+        { label: 'VERDICT', value: verdict.label, color: verdict.color },
+      ].map((item, index) => (
+        <g key={item.label}>
+          <rect x={24 + index * 168} y={16} width={160} height={68} rx={10} fill={C.surface2} stroke={C.border} />
+          <Tag x={40 + index * 168} y={40} fill={C.faint} size={9}>
+            {item.label}
+          </Tag>
+          <text
+            x={40 + index * 168}
+            y={66}
+            fill={item.color}
+            fontSize={index === 3 ? 15 : 20}
+            fontFamily={MONO}
+            fontWeight={600}
+          >
+            {item.value}
+          </text>
+        </g>
+      ))}
 
-      <line x1={56} y1={278} x2={690} y2={278} stroke={C.border} />
+      {/* Range ruler */}
+      <rect x={24} y={94} width={672} height={104} rx={12} fill={C.surface2} stroke={C.border} />
+      <line x1={40} y1={166} x2={680} y2={166} stroke={C.border} />
       {[0, 10, 20, 30].map((m) => {
         const x = xLidar + m * pxPerM;
         return (
           <g key={m}>
-            <line x1={x} y1={270} x2={x} y2={286} stroke={C.borderStrong} />
-            <Tag x={x} y={302} anchor="middle" size={9} fill={C.faint}>
-              {m} m
+            <line x1={x} y1={158} x2={x} y2={174} stroke={C.borderStrong} />
+            <Tag x={x} y={188} anchor="middle" size={9} fill={C.faint}>
+              {`${m} m`}
             </Tag>
           </g>
         );
       })}
-      <rect x={xLidar - 24} y={214} width={46} height={38} rx={7} fill={C.surface3} stroke={C.borderStrong} />
-      <Tag x={xLidar - 1} y={237} anchor="middle" size={9} fill={C.text}>
+      <rect x={xLidar - 24} y={130} width={46} height={34} rx={7} fill={C.surface3} stroke={C.borderStrong} />
+      <Tag x={xLidar - 1} y={151} anchor="middle" size={9} fill={C.text}>
         LiDAR
       </Tag>
 
-      {/* true target */}
-      <line x1={xTrue} y1={188} x2={xTrue} y2={278} stroke={C.green} strokeWidth={2} />
-      <rect x={xTrue - 8} y={196} width={16} height={48} rx={3} fill={C.green} opacity={0.85} />
-      <Tag x={xTrue} y={180} anchor="middle" fill={C.green} size={9.5}>
+      {/* True target */}
+      <line x1={xTrue} y1={120} x2={xTrue} y2={166} stroke={C.green} strokeWidth={2} />
+      <rect x={xTrue - 6} y={140} width={12} height={26} rx={3} fill={C.green} opacity={0.85} />
+      <Tag x={xTrue + 10} y={132} fill={C.green} size={9}>
         true sign
       </Tag>
 
-      {/* measured return */}
-      <circle cx={xMeasured} cy={244} r={6} fill={C.amber} />
-      <circle cx={xMeasured} cy={244} r={12} fill="none" stroke={C.amber} opacity={0.4} />
-      <Tag x={xMeasured} y={134} anchor="middle" fill={C.amber} size={9.5}>
-        measured return
+      {/* Measured return */}
+      <circle cx={xMeasured} cy={166} r={6} fill={C.amber} />
+      <circle cx={xMeasured} cy={166} r={11} fill="none" stroke={C.amber} opacity={0.4} />
+      <line x1={xMeasured} y1={108} x2={xMeasured} y2={154} stroke={C.amber} strokeDasharray="3 4" />
+      <Tag x={xMeasured} y={102} anchor="middle" fill={C.amber} size={9}>
+        measured
       </Tag>
-      <line x1={xMeasured} y1={138} x2={xMeasured} y2={234} stroke={C.amber} strokeDasharray="3 4" />
+      {bias > 0.1 && (
+        <g>
+          <line x1={xMeasured} y1={148} x2={xTrue} y2={148} stroke={C.accentInk} strokeWidth={1.4} />
+          <Tag x={xMeasured - 8} y={144} anchor="end" fill={C.accentInk} size={8.5}>
+            {`bias ${bias.toFixed(2)} m`}
+          </Tag>
+        </g>
+      )}
 
-      {/* amplitude pulse schematic */}
-      <rect x={24} y={326} width={672} height={72} rx={12} fill={C.surface2} stroke={C.border} />
-      <Tag x={42} y={350} fill={C.faint} size={9}>
-        RECEIVE PULSE vs FIXED THRESHOLD (SCHEMATIC)
+      {/* Pulse schematic */}
+      <rect x={24} y={212} width={360} height={190} rx={12} fill={C.surface2} stroke={C.border} />
+      <Tag x={42} y={234} fill={C.faint} size={9}>
+        RECEIVE PULSE vs THRESHOLD (SCHEMATIC)
       </Tag>
-      <line x1={330} y1={384} x2={650} y2={384} stroke={C.borderStrong} />
-      <path d="M 330 380 C 360 380 380 356 420 356 C 460 356 480 378 520 378" fill="none" stroke={C.amber} strokeWidth={1.8} />
-      <line x1={330} y1={370} x2={650} y2={370} stroke={C.red} strokeDasharray="4 4" strokeWidth={1.2} />
-      <circle cx={396} cy={370} r={3.5} fill={C.red} />
-      <Tag x={396} y={356} anchor="middle" fill={C.red} size={8.5}>
-        early crossing
+      <line x1={92} y1={baseY} x2={366} y2={baseY} stroke={C.borderStrong} />
+      <path
+        d={`M ${riseStart} ${baseY} C ${riseStart + 30} ${baseY} ${riseEnd - 35} ${peakY} ${riseEnd} ${peakY} C ${riseEnd + 30} ${peakY} ${fallEnd - 30} ${baseY} ${fallEnd} ${baseY}`}
+        fill="none"
+        stroke={C.amber}
+        strokeWidth={2}
+      />
+      {/* Fixed threshold */}
+      <line
+        x1={92}
+        y1={fixedY}
+        x2={366}
+        y2={fixedY}
+        stroke={mode === 'cfd' ? C.borderStrong : C.red}
+        strokeDasharray="4 4"
+        strokeWidth={1.2}
+        opacity={mode === 'cfd' ? 0.7 : 1}
+      />
+      <Tag x={360} y={fixedY - 5} anchor="end" fill={mode === 'cfd' ? C.faint : C.red} size={8}>
+        fixed thr
       </Tag>
-      <Tag x={42} y={372} fill={C.text} size={10.5} mono={false}>
-        {amplitude >= 70
-          ? 'Strong return → early threshold crossing → reads too close.'
-          : 'Attenuated return → crosses later → bias shrinks.'}
+      {/* CFD threshold */}
+      <line
+        x1={92}
+        y1={cfdY}
+        x2={366}
+        y2={cfdY}
+        stroke={mode === 'cfd' ? C.green : C.borderStrong}
+        strokeDasharray="2 4"
+        strokeWidth={1.2}
+        opacity={mode === 'cfd' ? 1 : 0.55}
+      />
+      <Tag x={360} y={cfdY - 5} anchor="end" fill={mode === 'cfd' ? C.green : C.faint} size={8}>
+        50% peak
       </Tag>
-      <Tag x={42} y={390} fill={C.faint} size={8.8} mono={false}>
-        A geometric fault would not care about return brightness.
+      {/* Crossing marker */}
+      <line x1={xCross} y1={baseY} x2={xCross} y2={peakY - 6} stroke={C.accentInk} strokeDasharray="3 3" />
+      <circle cx={xCross} cy={baseY - activeLevel} r={3.5} fill={C.accentInk} />
+      <Tag x={xCross} y={peakY - 12} anchor="middle" fill={C.accentInk} size={8}>
+        crossing
+      </Tag>
+      {mode === 'fixed' && earlyPx > 3 && (
+        <Tag x={xRef + 4} y={baseY + 14} fill={C.faint} size={8}>
+          early Δt
+        </Tag>
+      )}
+      <text x={42} y={364} fill={C.text} fontSize={10.5} fontFamily={SANS}>
+        {pulseLine1}
+      </text>
+      <text x={42} y={380} fill={C.faint} fontSize={9.5} fontFamily={SANS}>
+        {pulseLine2}
+      </text>
+      <text x={42} y={394} fill={C.faint} fontSize={8.2} fontFamily={SANS}>
+        Also check TDC/ADC threshold, saturation, pile-up, per-channel calibration.
+      </text>
+
+      {/* Diagnostic plot */}
+      <rect x={396} y={212} width={300} height={190} rx={12} fill={C.surface2} stroke={C.border} />
+      <Tag x={414} y={234} fill={C.faint} size={9}>
+        ATTENUATION TEST · bias vs amplitude
+      </Tag>
+      <line x1={px0} y1={py0} x2={px1 + 4} y2={py0} stroke={C.borderStrong} />
+      <line x1={px0} y1={py0} x2={px0} y2={py1 - 4} stroke={C.borderStrong} />
+      <Tag x={px0 - 6} y={py0 + 3} anchor="end" fill={C.faint} size={8}>
+        0
+      </Tag>
+      <Tag x={px0 - 6} y={py1 + 3} anchor="end" fill={C.faint} size={8}>
+        1.5m
+      </Tag>
+      {/* Fixed-threshold walk curve */}
+      <line
+        x1={ampX(10)}
+        y1={biasY(1.5 * 0.1)}
+        x2={ampX(100)}
+        y2={biasY(1.5)}
+        stroke={C.amber}
+        strokeWidth={mode === 'fixed' ? 2.2 : 1.4}
+        opacity={mode === 'fixed' ? 1 : 0.55}
+      />
+      {/* CFD curve */}
+      <line
+        x1={ampX(10)}
+        y1={biasY(0.05)}
+        x2={ampX(100)}
+        y2={biasY(0.05)}
+        stroke={C.green}
+        strokeWidth={mode === 'cfd' ? 2.2 : 1.4}
+        opacity={mode === 'cfd' ? 1 : 0.55}
+      />
+      {/* Geometry curve */}
+      <line
+        x1={ampX(10)}
+        y1={biasY(1.5)}
+        x2={ampX(100)}
+        y2={biasY(1.5)}
+        stroke={C.red}
+        strokeWidth={mode === 'geometry' ? 2.2 : 1.4}
+        strokeDasharray="5 4"
+        opacity={mode === 'geometry' ? 1 : 0.5}
+      />
+      {/* Current operating point */}
+      <line x1={markerX} y1={markerY} x2={markerX} y2={py0} stroke={C.accentInk} strokeDasharray="2 3" opacity={0.7} />
+      <circle cx={markerX} cy={markerY} r={5} fill={C.accentInk} stroke={C.surface2} strokeWidth={1.5} />
+      <Tag x={px0} y={374} fill={C.faint} size={8}>
+        10%
+      </Tag>
+      <Tag x={px1} y={374} anchor="end" fill={C.faint} size={8}>
+        100% amp
+      </Tag>
+      {/* Legend */}
+      <line x1={414} y1={389} x2={426} y2={389} stroke={C.amber} strokeWidth={2} />
+      <Tag x={430} y={392} fill={C.muted} size={8} mono={false}>
+        fixed
+      </Tag>
+      <line x1={476} y1={389} x2={488} y2={389} stroke={C.green} strokeWidth={2} />
+      <Tag x={492} y={392} fill={C.muted} size={8} mono={false}>
+        CFD
+      </Tag>
+      <line x1={532} y1={389} x2={544} y2={389} stroke={C.red} strokeWidth={2} strokeDasharray="4 3" />
+      <Tag x={548} y={392} fill={C.muted} size={8} mono={false}>
+        geometry
+      </Tag>
+      <Tag x={680} y={392} anchor="end" fill={C.faint} size={8} mono={false}>
+        slope ⇒ walk
       </Tag>
     </SceneShell>
   );

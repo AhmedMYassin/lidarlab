@@ -119,7 +119,7 @@ export function VisualLesson() {
         icon={<Compass size={28} />}
         title="That visual walkthrough does not exist"
         action={
-          <Link to="/learn" className="btn btn-primary">
+          <Link to="/roadmap" className="btn btn-primary">
             Back to concept bank
           </Link>
         }
@@ -139,12 +139,12 @@ export function VisualLesson() {
   return (
     <div className="vl-page">
       <div className="vl-crumb">
-        <Link to="/learn" className="back-link">
+        <Link to="/roadmap" className="back-link">
           <ArrowLeft size={16} aria-hidden="true" />
-          Questions
+          Roadmap
         </Link>
         <span className="vl-crumb-sep">/</span>
-        <Link to={`/learn?family=${lesson.familyId}`} className="vl-crumb-family">
+        <Link to={`/roadmap?family=${lesson.familyId}`} className="vl-crumb-family">
           {familiesById.get(lesson.familyId)?.title ?? lesson.title}
         </Link>
       </div>
@@ -308,7 +308,7 @@ export function VisualLesson() {
                     const linked = cardsById.get(id);
                     if (!linked) return null;
                     return (
-                      <Link key={id} to={`/learn/${id}`} className="vl-card-link">
+                      <Link key={id} to={`/roadmap/${id}`} className="vl-card-link">
                         <span>
                           <InlineMarkdown>{linked.title}</InlineMarkdown>
                         </span>

@@ -295,7 +295,7 @@ export function TermDetailPage() {
             </div>
             <div className="term-card-list">
               {linkedCards.map((card) => (
-                <Link key={card.id} to={`/learn/${card.id}`} className="term-card-link">
+                <Link key={card.id} to={`/roadmap/${card.id}`} className="term-card-link">
                   <span>
                     <strong>
                       <InlineMarkdown>{card.title}</InlineMarkdown>
@@ -334,7 +334,7 @@ export function TermDetailPage() {
             <Link to="/atlas" className="btn btn-secondary">
               Artifact Atlas
             </Link>
-            <Link to="/learn" className="btn btn-primary">
+            <Link to="/roadmap" className="btn btn-primary">
               Browse concepts
               <ArrowRight size={16} aria-hidden="true" />
             </Link>

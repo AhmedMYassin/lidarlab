@@ -539,50 +539,50 @@ h1, h2, h3 {
 }
 
 .code-block {
-  border-color: #2b2b28;
+  border-color: var(--border);
   border-radius: 14px;
-  background: #0f0f0e;
+  background: #0a1118;
 }
 
 .code-head {
-  border-bottom-color: #262624;
-  background: #171715;
-  color: #8a8881;
+  border-bottom-color: var(--border);
+  background: #0f1a24;
+  color: var(--faint);
 }
 
 .code-lang {
-  color: #d9d7d2;
+  color: var(--text);
   font-family: var(--mono);
   font-weight: 600;
   letter-spacing: 0.08em;
 }
 
 .code-caption {
-  color: #8a8881;
+  color: var(--faint);
 }
 
 .copy-btn {
-  border-color: #2f2f2b;
+  border-color: var(--border-strong);
   border-radius: 7px;
-  color: #a3a19a;
+  color: var(--muted);
 }
 
 .copy-btn:hover {
-  border-color: #4a4a44;
+  border-color: var(--accent);
   background: rgba(255, 255, 255, 0.06);
-  color: #f4f3f0;
+  color: var(--text);
 }
 
 .code-block pre {
-  color: #e6e3dc;
+  color: var(--text);
   font-size: 12px;
   line-height: 1.65;
 }
 
 .markdown pre {
-  border-color: #2b2b28;
-  background: #0f0f0e;
-  color: #e6e3dc;
+  border-color: var(--border);
+  background: #0a1118;
+  color: var(--text);
 }
 
 .markdown pre code {
@@ -1693,6 +1693,46 @@ h1, h2, h3 {
   margin: 0 0 6px;
 }
 
+.journey-lesson-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.journey-lesson-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.journey-lesson-item:hover {
+  border-color: var(--accent);
+}
+
+.journey-lesson-blurb {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.journey-lesson-item .visual-walkthrough-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  color: var(--accent-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
 .journey-highlight-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1977,3 +2017,81 @@ h1, h2, h3 {
   background: var(--amber, #d97706);
 }
 
+
+.answer-more-detail {
+  margin-top: 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+
+.answer-more-detail summary {
+  cursor: pointer;
+  color: var(--accent-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.answer-more-detail[open] summary {
+  margin-bottom: 10px;
+}
+
+.cl-answer-visual {
+  margin: 16px 0;
+  display: grid;
+  gap: 10px;
+}
+
+.interactive-figure {
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.interactive-figure-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.interactive-figure-controls {
+  display: flex;
+  gap: 4px;
+}
+
+.interactive-figure-canvas {
+  height: clamp(300px, 48vh, 540px);
+  cursor: grab;
+  touch-action: none;
+  background: var(--bg);
+}
+
+.interactive-figure-canvas:active {
+  cursor: grabbing;
+}
+
+.interactive-figure-canvas svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.interactive-figure-canvas .interactive-figure-label {
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.interactive-figure-canvas .interactive-figure-label:hover {
+  opacity: 1;
+  filter: drop-shadow(0 0 4px var(--accent));
+}
+
+.interactive-figure figcaption {
+  padding: 10px 12px;
+  border-top: 1px solid var(--border);
+}

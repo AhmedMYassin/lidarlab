@@ -13,7 +13,6 @@ import {
   Settings as SettingsIcon,
   Sun,
   Layers,
-  Waypoints,
   X,
   type LucideIcon,
 } from 'lucide-react';
@@ -25,11 +24,10 @@ type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean };
 
 const STUDY_ITEMS: NavItem[] = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/journey', label: 'Learn', icon: BookOpen },
+  { to: '/roadmap', label: 'Roadmap', icon: Library },
   { to: '/labs', label: 'Practice', icon: FlaskConical },
   { to: '/decisions', label: 'Investigate', icon: Compass },
   { to: '/mock', label: 'Interview', icon: Mic },
-  { to: '/learn', label: 'Questions', icon: Library },
 ];
 
 const PRIMARY_TABS = STUDY_ITEMS;
@@ -40,11 +38,33 @@ const REFERENCE_ITEMS: NavItem[] = [
   { to: '/projects', label: 'Flagship Projects', icon: Layers },
 ];
 
+function LidarMark() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="22"
+      height="22"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="10" r="2" fill="currentColor" stroke="none" />
+      <path d="M12 10 5.5 5.5M12 10l6.5-4.5" opacity="0.7" />
+      <path d="M5.5 13.5a8 8 0 0 0 13 0" />
+      <path d="M3 17.5a11.5 11.5 0 0 0 18 0" opacity="0.65" />
+      <circle cx="18.5" cy="6" r="1.1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 function Brand() {
   return (
     <Link to="/" className="brand" aria-label="LiDARLab dashboard">
       <span className="brand-mark" aria-hidden="true">
-        <Waypoints size={22} strokeWidth={2.2} />
+        <LidarMark />
       </span>
       <span className="brand-text">
         <strong>LiDARLab</strong>
@@ -210,7 +230,7 @@ export function Layout() {
           <div className="sidebar-progress">
             <div className="sidebar-progress-row">
               <span>
-                <BookOpen size={13} aria-hidden="true" /> Questions
+                <BookOpen size={13} aria-hidden="true" /> Roadmap
               </span>
               <span>
                 {introduced}/{cards.length}

@@ -382,7 +382,7 @@ export function LabDetailPage() {
           {family && (
             <div className="family-context">
               <span className="family-eyebrow">Concept family</span>
-              <Link to={`/learn?family=${family.id}`} className="family-name">
+              <Link to={`/roadmap?family=${family.id}`} className="family-name">
                 {family.title}
               </Link>
             </div>

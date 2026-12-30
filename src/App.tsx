@@ -6,7 +6,6 @@ import { Dashboard } from './pages/Dashboard';
 import { Learn } from './pages/Learn';
 import { CardLesson } from './pages/CardLesson';
 import { VisualLesson } from './pages/VisualLesson';
-import { GuidedJourney } from './pages/GuidedJourney';
 import { ProjectsPage } from './pages/Projects';
 import { DecisionsPage } from './pages/Decisions';
 import { LabDetailPage, LabListPage } from './pages/Labs';
@@ -18,7 +17,17 @@ import { EmptyState } from './components/ui';
 
 function LegacyVisualRedirect() {
   const { cardId } = useParams<{ cardId: string }>();
-  return <Navigate to={`/learn/${cardId ?? ''}`} replace />;
+  return <Navigate to={`/roadmap/${cardId ?? ''}`} replace />;
+}
+
+function LegacyLearnRedirect() {
+  const { cardId } = useParams<{ cardId: string }>();
+  return <Navigate to={`/roadmap/${cardId ?? ''}`} replace />;
+}
+
+function LegacyLearnVisualRedirect() {
+  const { cardId } = useParams<{ cardId: string }>();
+  return <Navigate to={`/roadmap/${cardId ?? ''}`} replace />;
 }
 
 function NotFound() {
@@ -44,12 +53,15 @@ export default function App() {
         <Routes>
           <Route element={<Layout />}>
             <Route index element={<Dashboard />} />
-            <Route path="journey" element={<GuidedJourney />} />
+            <Route path="journey" element={<Navigate to="/roadmap" replace />} />
             <Route path="projects" element={<ProjectsPage />} />
             <Route path="decisions" element={<DecisionsPage />} />
-            <Route path="learn" element={<Learn />} />
-            <Route path="learn/:cardId/visual" element={<LegacyVisualRedirect />} />
-            <Route path="learn/:cardId" element={<CardLesson />} />
+            <Route path="roadmap" element={<Learn />} />
+            <Route path="roadmap/:cardId/visual" element={<LegacyVisualRedirect />} />
+            <Route path="roadmap/:cardId" element={<CardLesson />} />
+            <Route path="learn" element={<Navigate to="/roadmap" replace />} />
+            <Route path="learn/:cardId/visual" element={<LegacyLearnVisualRedirect />} />
+            <Route path="learn/:cardId" element={<LegacyLearnRedirect />} />
             <Route path="walkthrough/:lessonId" element={<VisualLesson />} />
             <Route path="labs" element={<LabListPage />} />
             <Route path="labs/:kind" element={<LabListPage />} />

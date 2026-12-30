@@ -5,10 +5,8 @@ import {
   ArrowRight,
   BookOpen,
   Check,
-  CheckCircle2,
   Clock3,
   Compass,
-  Eye,
   RotateCcw,
   Sparkles,
 } from 'lucide-react';
@@ -21,22 +19,19 @@ import {
   resolveRefs,
 } from '../../content';
 import { visualLessonsByFamily } from '../../content/visual-lessons';
+import { cardVisuals } from '../../content/card-visuals';
+import { CardVisual } from '../components/visual/scenes-cards';
 import { useProgress } from '../context/ProgressContext';
 import {
-  DIFFICULTY_LABEL,
-  LEVEL_LABEL,
   cardCompetency,
   cardLevel,
 } from '../lib/ui';
-import { formatDue, formatRelative, scheduleCard } from '../lib/progress';
-import type { Grade } from '../types';
+import { formatRelative } from '../lib/progress';
+import { conciseAnswer } from '../lib/answer';
 import { CardAnswer, TermChips } from '../components/CardContent';
-import { RubricChecklist } from '../components/AnswerCapture';
 import { CodeBlock } from '../components/CodeBlock';
-import { FigureGallery, FigureView } from '../components/Figure';
 import { InlineMarkdown, Markdown } from '../components/Markdown';
 import { VisualScene } from '../components/visual/VisualScene';
-import { FamilyBuildupProvider } from '../components/visual/scenes-generic';
 import {
   CompetencyBadge,
   DifficultyDots,
@@ -44,7 +39,6 @@ import {
   EmptyState,
   LevelBadge,
   ScopeBadge,
-  SelfGrade,
   TypeBadge,
 } from '../components/ui';
 
@@ -80,16 +74,9 @@ function saveVisited(visited: VisitedMap): void {
   }
 }
 
-interface GradeResult {
-  grade: Grade;
-  due: string;
-}
-
 export function CardLesson() {
   const { cardId } = useParams<{ cardId: string }>();
-  const { store, grade } = useProgress();
-  const [revealed, setRevealed] = useState(false);
-  const [result, setResult] = useState<GradeResult | null>(null);
+  const { store } = useProgress();
   const [visited, setVisited] = useState<VisitedMap>(() => loadVisited());
 
   const card = cardId ? cardsById.get(cardId) : undefined;
@@ -132,12 +119,7 @@ export function CardLesson() {
   const references = useMemo(() => (card ? resolveRefs(card.refs) : []), [card]);
 
   const matchingStep = visualLesson?.steps.find((step) => step.cardIds.includes(cardId ?? ''));
-
-  useEffect(() => {
-    setRevealed(false);
-    setResult(null);
-    // Reset the reveal state when the card changes.
-  }, [cardId]);
+  const cardVisual = card ? cardVisuals[card.id] : undefined;
 
   useEffect(() => {
     if (!family || siblingIndex < 0) return;
@@ -153,47 +135,13 @@ export function CardLesson() {
     });
   }, [family, siblingIndex]);
 
-  const reveal = () => {
-    setRevealed(true);
-  };
-
-  const handleGrade = (value: Grade) => {
-    if (!card) return;
-    const preview = scheduleCard(progress, card.id, value);
-    grade(card.id, value);
-    setResult({ grade: value, due: preview.due });
-  };
-
-  useEffect(() => {
-    if (!card) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
-      const target = event.target as HTMLElement | null;
-      if (
-        target &&
-        (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable)
-      ) {
-        return;
-      }
-      if (!revealed && (event.key === ' ' || event.key === 'Enter')) {
-        event.preventDefault();
-        reveal();
-      } else if (revealed && ['0', '1', '2', '3'].includes(event.key)) {
-        event.preventDefault();
-        handleGrade(Number(event.key) as Grade);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  });
-
   if (!card) {
     return (
       <EmptyState
         icon={<Sparkles size={28} />}
         title="That concept does not exist"
         action={
-          <Link to="/learn" className="btn btn-primary">
+          <Link to="/roadmap" className="btn btn-primary">
             Back to concept bank
           </Link>
         }
@@ -210,13 +158,13 @@ export function CardLesson() {
   return (
     <div className="vl-page">
       <div className="vl-crumb">
-        <Link to="/learn" className="back-link">
+        <Link to="/roadmap" className="back-link">
           <ArrowLeft size={16} aria-hidden="true" />
-          Questions
+          Roadmap
         </Link>
         <span className="vl-crumb-sep">/</span>
         {family ? (
-          <Link to={`/learn?family=${family.id}`} className="vl-crumb-family">
+          <Link to={`/roadmap?family=${family.id}`} className="vl-crumb-family">
             {family.title}
           </Link>
         ) : (
@@ -304,7 +252,7 @@ export function CardLesson() {
                   return (
                     <li key={item.id}>
                       <Link
-                        to={`/learn/${item.id}`}
+                        to={`/roadmap/${item.id}`}
                         className={`vl-outline-step${active ? ' is-active' : ''}${isVisited ? ' is-visited' : ''}`}
                         aria-current={active ? 'step' : undefined}
                       >
@@ -346,7 +294,7 @@ export function CardLesson() {
             <div className="vl-stepper-actions">
               {previousSibling ? (
                 <Link
-                  to={`/learn/${previousSibling.id}`}
+                  to={`/roadmap/${previousSibling.id}`}
                   className="icon-btn"
                   aria-label="Previous question"
                 >
@@ -359,7 +307,7 @@ export function CardLesson() {
               )}
               {nextSibling ? (
                 <Link
-                  to={`/learn/${nextSibling.id}`}
+                  to={`/roadmap/${nextSibling.id}`}
                   className="icon-btn"
                   aria-label="Next question"
                 >
@@ -367,7 +315,7 @@ export function CardLesson() {
                 </Link>
               ) : nextFamilyInfo ? (
                 <Link
-                  to={`/learn/${nextFamilyInfo.card.id}`}
+                  to={`/roadmap/${nextFamilyInfo.card.id}`}
                   className="icon-btn"
                   aria-label="Next family"
                 >
@@ -386,11 +334,6 @@ export function CardLesson() {
               <span className="vl-panel-label">Concept</span>
               <div className="cl-concept-body">
                 <Markdown className="question-markdown">{card.question}</Markdown>
-                {card.promptFigure && (
-                  <div className="prompt-figure">
-                    <FigureView figureId={card.promptFigure} />
-                  </div>
-                )}
                 {card.datasheet && (
                   <section className="datasheet-block" aria-label="Datasheet context">
                     <div className="section-label">Datasheet context</div>
@@ -401,114 +344,57 @@ export function CardLesson() {
               </div>
             </section>
 
-            <section className="cl-section" aria-label="Interactive board">
+            <section className="cl-section" aria-label="Answer">
               <div className="vl-board-head">
-                <span className="vl-panel-label">Interactive board</span>
+                <span className="vl-panel-label">Answer</span>
                 <span className="vl-board-hint">
-                  {matchingStep
-                    ? 'Use the controls under the drawing to explore'
-                    : card.figures.length > 0
-                      ? 'Figures for this concept — click any figure to enlarge'
-                      : 'Overview of this question inside its family build-up'}
+                  {matchingStep || cardVisual
+                    ? 'Short answer with an interactive visual explanation'
+                    : 'Short answer, with full detail available below it'}
                 </span>
               </div>
-              {matchingStep ? (
-                <VisualScene key={`${card.id}-${matchingStep.id}`} scene={matchingStep.scene} />
-              ) : card.figures.length > 0 ? (
-                <FigureGallery figureIds={card.figures} />
-              ) : (
-                <FamilyBuildupProvider
-                  key={card.id}
-                  data={{
-                    familyTitle,
-                    steps: siblings.map((item) => ({
-                      id: item.id,
-                      title: item.title,
-                      step: item.step,
-                    })),
-                    currentIndex: Math.max(0, siblingIndex),
-                    difficulty: card.difficulty,
-                    difficultyLabel: DIFFICULTY_LABEL[card.difficulty],
-                    levelLabel: LEVEL_LABEL[cardLevel(card)],
-                  }}
-                >
-                  <VisualScene scene="family-buildup" />
-                </FamilyBuildupProvider>
-              )}
-            </section>
-
-            <section className="cl-section" aria-label="Model answer">
-              <span className="vl-panel-label">Model answer</span>
-              {!revealed ? (
-                <div className="cl-reveal">
-                  <button
-                    type="button"
-                    className="btn btn-primary btn-large card-reveal"
-                    onClick={reveal}
-                  >
-                    <Eye size={17} aria-hidden="true" />
-                    Reveal model answer
-                    <kbd>Space</kbd>
-                  </button>
-                </div>
-              ) : (
-                <div className="cl-answer-body">
+              <div className="cl-answer-body">
                   <CardAnswer
                     card={card}
                     showRubric={false}
                     showTerms={false}
                     showFollowUps={false}
                     showReferences={false}
+                    showFigures={false}
+                    answerText={conciseAnswer(card.answer)}
+                    fullAnswer={card.answer}
                   />
-                  <RubricChecklist
-                    rubric={card.rubric}
-                    staffSignal={card.staffSignal}
-                    levelSignals={card.levelSignals}
-                    standard={card.standard}
-                  />
-                  <SelfGrade onGrade={handleGrade} selected={result?.grade} />
-
-                  {result && (
-                    <div className="result-banner" role="status">
-                      <span className="result-icon">
-                        <CheckCircle2 size={18} aria-hidden="true" />
-                      </span>
-                      <div>
-                        <strong>
-                          Saved as {['Again', 'Hard', 'Good', 'Easy'][result.grade]}.
-                        </strong>
-                        <p>
-                          Next review {formatDue(result.due)}.{' '}
-                          {result.grade < 2
-                            ? 'You will see this again soon—re-read the checklist before moving on.'
-                            : 'The interval grows as your recall stays strong.'}
-                        </p>
-                      </div>
-                    </div>
+                  {cardVisual ? (
+                    <section className="cl-answer-visual" aria-label="Interactive visual explanation">
+                      <div className="section-label">Interactive visual</div>
+                      <CardVisual key={card.id} config={cardVisual} />
+                    </section>
+                  ) : (
+                    matchingStep && (
+                      <section className="cl-answer-visual" aria-label="Interactive visual explanation">
+                        <div className="section-label">Interactive visual</div>
+                        <VisualScene
+                          key={`${card.id}-${matchingStep.id}`}
+                          scene={matchingStep.scene}
+                        />
+                      </section>
+                    )
                   )}
-
-                  <p className="keyboard-hint">
-                    Shortcuts after reveal: <kbd>0</kbd>
-                    <kbd>1</kbd>
-                    <kbd>2</kbd>
-                    <kbd>3</kbd> to grade.
-                  </p>
-                </div>
-              )}
+              </div>
             </section>
 
             <section className="cl-section cl-followups" aria-label="Follow-ups and references">
-              <span className="vl-panel-label">Follow-ups</span>
-              {card.followUps && card.followUps.length > 0 ? (
-                <ul className="followup-list">
-                  {card.followUps.map((item) => (
-                    <li key={item}>
-                      <InlineMarkdown>{item}</InlineMarkdown>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="muted small">No follow-up questions for this card.</p>
+              {card.followUps && card.followUps.length > 0 && (
+                <>
+                  <span className="vl-panel-label">Follow-ups</span>
+                  <ul className="followup-list">
+                    {card.followUps.map((item) => (
+                      <li key={item}>
+                        <InlineMarkdown>{item}</InlineMarkdown>
+                      </li>
+                    ))}
+                  </ul>
+                </>
               )}
               <TermChips termIds={card.terms} />
               {references.length > 0 && (
@@ -542,7 +428,7 @@ export function CardLesson() {
           <nav className="vl-pager" aria-label={`${familyTitle} question navigation`}>
             {previousSibling ? (
               <Link
-                to={`/learn/${previousSibling.id}`}
+                to={`/roadmap/${previousSibling.id}`}
                 className="btn btn-secondary vl-pager-btn"
                 rel="prev"
               >
@@ -568,7 +454,7 @@ export function CardLesson() {
 
             {nextSibling ? (
               <Link
-                to={`/learn/${nextSibling.id}`}
+                to={`/roadmap/${nextSibling.id}`}
                 className="btn btn-primary vl-pager-btn"
                 rel="next"
               >
@@ -577,7 +463,7 @@ export function CardLesson() {
               </Link>
             ) : nextFamilyInfo ? (
               <Link
-                to={`/learn/${nextFamilyInfo.card.id}`}
+                to={`/roadmap/${nextFamilyInfo.card.id}`}
                 className="btn btn-primary vl-pager-btn"
                 rel="next"
                 title={nextFamilyInfo.family.title}
@@ -594,13 +480,13 @@ export function CardLesson() {
           </nav>
 
           <div className="cl-footer">
-            <Link to="/learn" className="btn btn-ghost">
+            <Link to="/roadmap" className="btn btn-ghost">
               <Compass size={15} aria-hidden="true" />
               Back to question bank
             </Link>
-            <Link to="/learn" className="btn btn-ghost">
+            <Link to="/roadmap" className="btn btn-ghost">
               <RotateCcw size={15} aria-hidden="true" />
-              Questions
+              Roadmap
             </Link>
           </div>
         </div>

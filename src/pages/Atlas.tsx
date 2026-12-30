@@ -217,7 +217,7 @@ export function AtlasDetailPage() {
                   </div>
                   <div className="term-card-list">
                     {cards.map((card) => (
-                      <Link key={card.id} to={`/learn/${card.id}`} className="term-card-link">
+                      <Link key={card.id} to={`/roadmap/${card.id}`} className="term-card-link">
                         <span>
                           <strong>
                             <InlineMarkdown>{card.title}</InlineMarkdown>

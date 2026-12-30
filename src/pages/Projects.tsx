@@ -14,9 +14,9 @@ export function ProjectsPage() {
         title="Build and defend the full LiDAR system"
         description="Five end-to-end projects turn the visuals, cards, and labs into practical engineering work. Synthetic datasets and recorded/replayed point clouds are sufficient—no physical LiDAR hardware is required."
         actions={
-          <Link to="/journey" className="btn btn-secondary">
+          <Link to="/roadmap" className="btn btn-secondary">
             <Layers size={16} aria-hidden="true" />
-            Guided journey
+            Roadmap
           </Link>
         }
       />
@@ -104,7 +104,7 @@ export function ProjectsPage() {
                   <h3>Related cards</h3>
                   <div className="tag-row">
                     {project.cards.map((cardId) => (
-                      <Link key={cardId} to={`/learn/${cardId}`} className="tag">
+                      <Link key={cardId} to={`/roadmap/${cardId}`} className="tag">
                         <ArrowRight size={12} aria-hidden="true" /> {cardId}
                       </Link>
                     ))}

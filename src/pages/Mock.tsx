@@ -654,7 +654,7 @@ export function MockInterview() {
           <button type="button" className="btn btn-secondary" onClick={() => setStage('setup')}>
             Change setup
           </button>
-          <Link to="/learn" className="btn btn-ghost">
+          <Link to="/roadmap" className="btn btn-ghost">
             Review weak cards
             <ArrowRight size={16} aria-hidden="true" />
           </Link>

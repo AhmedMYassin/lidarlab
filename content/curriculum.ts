@@ -3,10 +3,10 @@ import type { CompetenceLevel, LearningProfile, LearningTrack, Phase, RoleOverla
 export const phases: Phase[] = [
   {
     id: 0,
-    name: 'Orientation',
+    name: 'From photon to point',
     weeks: 'Week 1',
     description:
-      'Build the end-to-end mental model: how an emitted photon becomes a timestamped 3D point, and how that point becomes a perception output.',
+      'A LiDAR output is a list of points, which hides the chain of physical and numerical transformations that produced each one. Without that chain, every later artifact and failure looks like a software bug.',
     focus: ['Photon-to-point chain', 'Units & notation', 'Accuracy vs precision', 'Full stack map'],
   },
   {
