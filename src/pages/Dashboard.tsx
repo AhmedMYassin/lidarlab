@@ -23,16 +23,6 @@ import { buildReviewQueue, isConfident } from '../lib/progress';
 import { isSolvedLab } from '../lib/readiness';
 import { computeCompetenceMatrix } from '../lib/competence';
 import { percent } from '../lib/ui';
-import { ProgressBar } from '../components/ui';
-
-const JOURNEY_STAGES = [
-  { number: '01', title: 'How LiDAR sees the world', families: ['photon-to-point', 'optics-link-budget', 'ranging-principles'] },
-  { number: '02', title: 'How measurements become a point cloud', families: ['point-cloud-anatomy', 'artifacts', 'calibration'] },
-  { number: '03', title: 'How software processes the point cloud', families: ['preprocessing', 'representations-features', 'software-geometry'] },
-  { number: '04', title: 'How perception understands objects', families: ['detection', 'segmentation-tracking', 'weather-interference'] },
-  { number: '05', title: 'How the vehicle uses perception', families: ['adas-safety', 'system-design', 'sensor-health', 'software-runtime'] },
-  { number: '06', title: 'How a senior engineer builds the system', families: ['software-runtime', 'software-assurance', 'engineering-leadership', 'interview'] },
-];
 
 const DIMENSION_SPECS: Record<string, { families: string[]; hardware?: boolean; ids?: string[] }> = {
   fundamentals: {
@@ -75,13 +65,6 @@ function countRevealedDecisions(): number {
   } catch {
     return 0;
   }
-}
-
-function toneForPercent(value: number): 'accent' | 'teal' | 'amber' | 'green' {
-  if (value >= 70) return 'green';
-  if (value >= 40) return 'teal';
-  if (value > 0) return 'accent';
-  return 'amber';
 }
 
 export function Dashboard() {
@@ -198,37 +181,6 @@ export function Dashboard() {
             </div>
           </div>
         ))}
-      </section>
-
-      <section className="panel" aria-labelledby="dashboard-journey">
-        <div className="panel-head">
-          <div>
-            <p className="eyebrow">Guided journey</p>
-            <h2 id="dashboard-journey">Six stages from photons to production systems</h2>
-          </div>
-          <Link to="/roadmap" className="text-link">
-            Open roadmap <ArrowRight size={14} aria-hidden="true" />
-          </Link>
-        </div>
-        <div className="journey-stage-grid">
-          {JOURNEY_STAGES.map((stage) => {
-            const stageCards = cards.filter((card) => stage.families.includes(card.familyId));
-            const studied = stageCards.filter((card) => store.cards[card.id]).length;
-            const pct = percent(studied, stageCards.length);
-            return (
-              <Link key={stage.number} to="/roadmap" className="panel journey-stage">
-                <span className="journey-stage-number">{stage.number}</span>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <h3>{stage.title}</h3>
-                  <ProgressBar value={pct} height={6} tone={toneForPercent(pct)} />
-                  <p className="panel-note">
-                    {studied} / {stageCards.length} cards studied
-                  </p>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
       </section>
 
       <section className="panel" aria-labelledby="dashboard-links">
