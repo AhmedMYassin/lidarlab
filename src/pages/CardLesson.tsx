@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
@@ -76,6 +76,10 @@ function saveVisited(visited: VisitedMap): void {
 
 export function CardLesson() {
   const { cardId } = useParams<{ cardId: string }>();
+  const [params] = useSearchParams();
+  const mode = params.get('mode');
+  const revealAnswer = mode === 'practice' || mode === 'interview';
+  const modeQuery = revealAnswer ? `?mode=${mode}` : '';
   const { store } = useProgress();
   const [visited, setVisited] = useState<VisitedMap>(() => loadVisited());
 
@@ -124,6 +128,11 @@ export function CardLesson() {
       : undefined;
   const cardVisual = card ? cardVisuals[card.id] : undefined;
   const answer = useMemo(() => (card ? answerParts(card.answer) : undefined), [card]);
+  const answerVisual = cardVisual ? (
+    <CardVisual key={card?.id} config={cardVisual} />
+  ) : matchingStep && card ? (
+    <VisualScene key={`${card.id}-${matchingStep.id}`} scene={matchingStep.scene} />
+  ) : undefined;
 
   useEffect(() => {
     if (!family || siblingIndex < 0) return;
@@ -256,7 +265,7 @@ export function CardLesson() {
                   return (
                     <li key={item.id}>
                       <Link
-                        to={`/roadmap/${item.id}`}
+                        to={`/roadmap/${item.id}${modeQuery}`}
                         className={`vl-outline-step${active ? ' is-active' : ''}${isVisited ? ' is-visited' : ''}`}
                         aria-current={active ? 'step' : undefined}
                       >
@@ -298,7 +307,7 @@ export function CardLesson() {
             <div className="vl-stepper-actions">
               {previousSibling ? (
                 <Link
-                  to={`/roadmap/${previousSibling.id}`}
+                  to={`/roadmap/${previousSibling.id}${modeQuery}`}
                   className="icon-btn"
                   aria-label="Previous question"
                 >
@@ -311,7 +320,7 @@ export function CardLesson() {
               )}
               {nextSibling ? (
                 <Link
-                  to={`/roadmap/${nextSibling.id}`}
+                  to={`/roadmap/${nextSibling.id}${modeQuery}`}
                   className="icon-btn"
                   aria-label="Next question"
                 >
@@ -319,7 +328,7 @@ export function CardLesson() {
                 </Link>
               ) : nextFamilyInfo ? (
                 <Link
-                  to={`/roadmap/${nextFamilyInfo.card.id}`}
+                  to={`/roadmap/${nextFamilyInfo.card.id}${modeQuery}`}
                   className="icon-btn"
                   aria-label="Next family"
                 >
@@ -352,9 +361,11 @@ export function CardLesson() {
               <div className="vl-board-head">
                 <span className="vl-panel-label">Answer</span>
                 <span className="vl-board-hint">
-                  {matchingStep || cardVisual
-                    ? 'Short answer with an interactive visual explanation'
-                    : 'Short answer, with full detail available below it'}
+                  {revealAnswer
+                    ? 'Answer hidden — reveal it when you are ready'
+                    : matchingStep || cardVisual
+                      ? 'Short answer with an interactive visual explanation'
+                      : 'Short answer, with full detail available below it'}
                 </span>
               </div>
               <div className="cl-answer-body">
@@ -367,21 +378,9 @@ export function CardLesson() {
                     showFigures={false}
                     answerText={answer?.short}
                     fullAnswer={answer?.detail}
+                    visual={answerVisual}
+                    reveal={revealAnswer}
                   />
-                  {cardVisual ? (
-                    <section className="cl-answer-visual" aria-label="Visual explanation">
-                      <CardVisual key={card.id} config={cardVisual} />
-                    </section>
-                  ) : (
-                    matchingStep && (
-                      <section className="cl-answer-visual" aria-label="Visual explanation">
-                        <VisualScene
-                          key={`${card.id}-${matchingStep.id}`}
-                          scene={matchingStep.scene}
-                        />
-                      </section>
-                    )
-                  )}
               </div>
             </section>
 
@@ -430,7 +429,7 @@ export function CardLesson() {
           <nav className="vl-pager" aria-label={`${familyTitle} question navigation`}>
             {previousSibling ? (
               <Link
-                to={`/roadmap/${previousSibling.id}`}
+                to={`/roadmap/${previousSibling.id}${modeQuery}`}
                 className="btn btn-secondary vl-pager-btn"
                 rel="prev"
               >
@@ -456,7 +455,7 @@ export function CardLesson() {
 
             {nextSibling ? (
               <Link
-                to={`/roadmap/${nextSibling.id}`}
+                to={`/roadmap/${nextSibling.id}${modeQuery}`}
                 className="btn btn-primary vl-pager-btn"
                 rel="next"
               >
@@ -465,7 +464,7 @@ export function CardLesson() {
               </Link>
             ) : nextFamilyInfo ? (
               <Link
-                to={`/roadmap/${nextFamilyInfo.card.id}`}
+                to={`/roadmap/${nextFamilyInfo.card.id}${modeQuery}`}
                 className="btn btn-primary vl-pager-btn"
                 rel="next"
                 title={nextFamilyInfo.family.title}
@@ -482,7 +481,10 @@ export function CardLesson() {
           </nav>
 
           <div className="cl-footer">
-            <Link to="/roadmap?view=questions" className="btn btn-ghost">
+            <Link
+              to={`/roadmap?view=questions${revealAnswer ? `&mode=${mode}` : ''}`}
+              className="btn btn-ghost"
+            >
               <Compass size={15} aria-hidden="true" />
               Back to question bank
             </Link>

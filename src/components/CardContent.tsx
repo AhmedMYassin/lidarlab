@@ -1,3 +1,4 @@
+import { useEffect, useState, type ReactNode } from 'react';
 import { ArrowRight, BookOpen, ExternalLink, GitBranch, ListChecks, Sigma } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { Card } from '../types';
@@ -90,6 +91,9 @@ export function CardAnswer({
   showFigures = true,
   answerText,
   fullAnswer,
+  visual,
+  reveal = false,
+  revealLabel = 'Reveal answer',
 }: {
   card: Card;
   showRubric?: boolean;
@@ -99,26 +103,55 @@ export function CardAnswer({
   showFigures?: boolean;
   answerText?: string;
   fullAnswer?: string;
+  visual?: ReactNode;
+  reveal?: boolean;
+  revealLabel?: string;
 }) {
   const figureIds = [...card.figures];
   const primaryAnswer = answerText ?? card.answer;
   const hasMoreDetail =
     !!fullAnswer && fullAnswer.trim() !== primaryAnswer.trim();
-  return (
-    <div className="answer-block">
+  const [revealed, setRevealed] = useState(!reveal);
+
+  useEffect(() => {
+    setRevealed(!reveal);
+  }, [card.id, reveal]);
+
+  const answerSection =
+    reveal && !revealed ? (
+      <section className="answer-section answer-reveal">
+        <div className="section-label">
+          <BookOpen size={15} aria-hidden="true" />
+          Answer
+        </div>
+        <button type="button" className="btn btn-primary" onClick={() => setRevealed(true)}>
+          {revealLabel}
+        </button>
+      </section>
+    ) : (
       <section className="answer-section">
         <div className="section-label">
           <BookOpen size={15} aria-hidden="true" />
           Answer
         </div>
         <Markdown>{primaryAnswer}</Markdown>
-        {hasMoreDetail && (
-          <details className="answer-more-detail">
-            <summary>More detail</summary>
-            <Markdown>{fullAnswer}</Markdown>
-          </details>
+        {(hasMoreDetail || visual) && (
+          <div className="answer-detail">
+            {hasMoreDetail && (
+              <>
+                <div className="section-label answer-detail-label">Detailed answer</div>
+                <Markdown>{fullAnswer}</Markdown>
+              </>
+            )}
+            {visual && <div className="answer-detail-visual">{visual}</div>}
+          </div>
         )}
       </section>
+    );
+
+  return (
+    <div className="answer-block">
+      {answerSection}
 
       {card.formula && (
         <section className="formula-block">

@@ -13,6 +13,7 @@ import {
 import { cardsById, familiesById, resolveRefs, visualLessonsById } from '../../content';
 import { cardVisuals } from '../../content/card-visuals';
 import { InlineMarkdown, Markdown } from '../components/Markdown';
+import { answerParts } from '../lib/answer';
 import { CardVisual } from '../components/visual/scenes-cards';
 import { VisualScene } from '../components/visual/VisualScene';
 import { EmptyState } from '../components/ui';
@@ -116,6 +117,18 @@ export function VisualLesson() {
   const cardVisual = step?.cardVisual ? cardVisuals[step.cardIds[0]] : undefined;
   const showScene = !!lesson && !lesson.generated && !!step && step.scene !== 'family-buildup';
   const hasVisual = !!cardVisual || showScene;
+  const generatedCard = lesson?.generated && step ? cardsById.get(step.cardIds[0]) : undefined;
+  const generatedAnswer = useMemo(
+    () => (generatedCard ? answerParts(generatedCard.answer) : undefined),
+    [generatedCard],
+  );
+  const visualNode = hasVisual ? (
+    cardVisual ? (
+      <CardVisual key={step?.cardIds[0]} config={cardVisual} />
+    ) : step ? (
+      <VisualScene scene={step.scene} />
+    ) : null
+  ) : undefined;
 
   if (!lesson || !step) {
     return (
@@ -292,24 +305,25 @@ export function VisualLesson() {
                     <Markdown>{model.value}</Markdown>
                   </div>
                 ))}
-              </div>
-              {hasVisual && (
-                <div className="vl-concept-visual">
-                  {cardVisual ? (
-                    <CardVisual key={step.cardIds[0]} config={cardVisual} />
-                  ) : (
-                    <VisualScene scene={step.scene} />
-                  )}
+                <div className="vl-model vl-model-takeaway">
+                  <span className="vl-model-label">Takeaway</span>
+                  <p>
+                    <InlineMarkdown>{step.takeaway}</InlineMarkdown>
+                  </p>
                 </div>
+              </div>
+              {hasVisual && !generatedAnswer && (
+                <div className="vl-concept-visual">{visualNode}</div>
               )}
             </section>
 
-            <section className="vl-takeaway" aria-label="Takeaway">
-              <span className="vl-panel-label">Takeaway</span>
-              <p>
-                <InlineMarkdown>{step.takeaway}</InlineMarkdown>
-              </p>
-            </section>
+            {generatedAnswer && (
+              <section className="vl-detailed" aria-label="Detailed answer">
+                <span className="vl-panel-label">Detailed answer</span>
+                <Markdown>{generatedAnswer.detail}</Markdown>
+                {hasVisual && <div className="vl-concept-visual">{visualNode}</div>}
+              </section>
+            )}
 
             <footer className="vl-step-foot">
               <div className="vl-card-links">

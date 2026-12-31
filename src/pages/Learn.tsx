@@ -70,6 +70,8 @@ export function Learn() {
   const familyId = params.get('family') ?? 'all';
   const query = params.get('q') ?? '';
   const showQuestions = params.get('view') === 'questions';
+  const modeParam = params.get('mode');
+  const questionMode = modeParam === 'practice' || modeParam === 'interview' ? modeParam : '';
 
   const updateParam = (key: string, value: string) => {
     const next = new URLSearchParams(params);
@@ -81,6 +83,7 @@ export function Learn() {
   const reset = () => {
     const next = new URLSearchParams();
     if (showQuestions) next.set('view', 'questions');
+    if (questionMode) next.set('mode', questionMode);
     setParams(next, { replace: true });
   };
 
@@ -408,7 +411,7 @@ export function Learn() {
                             : -1;
                           const target =
                             showQuestions || !lesson
-                              ? `/roadmap/${card.id}`
+                              ? `/roadmap/${card.id}${questionMode ? `?mode=${questionMode}` : ''}`
                               : stepIndex >= 0
                                 ? `/walkthrough/${lesson.id}?step=${stepIndex + 1}`
                                 : `/walkthrough/${lesson.id}`;

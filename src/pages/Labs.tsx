@@ -149,7 +149,7 @@ export function LabListPage() {
             : meta?.description
         }
         actions={
-          <Link to="/roadmap?view=questions" className="btn btn-secondary">
+          <Link to="/roadmap?view=questions&mode=practice" className="btn btn-secondary">
             <BookOpen size={16} aria-hidden="true" />
             Questions &amp; answers
           </Link>

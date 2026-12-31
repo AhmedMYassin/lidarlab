@@ -1231,8 +1231,8 @@ h1, h2, h3 {
 
 .vl-concept {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  gap: 22px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
   padding: 20px 24px;
   border-bottom: 1px solid var(--border);
 }
@@ -1301,6 +1301,32 @@ h1, h2, h3 {
 
 .vl-concept-visual {
   grid-column: 1 / -1;
+}
+
+.vl-model-takeaway {
+  margin-top: 2px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.vl-model-takeaway p {
+  margin: 0;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.vl-detailed {
+  display: grid;
+  gap: 10px;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.vl-detailed .markdown {
+  color: var(--text);
+  font-size: 13.5px;
+  line-height: 1.65;
 }
 
 .vl-board {
@@ -2021,6 +2047,28 @@ h1, h2, h3 {
   background: var(--amber, #d97706);
 }
 
+
+.answer-detail {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.answer-detail-label {
+  margin-bottom: 0;
+}
+
+.answer-detail-visual {
+  margin-top: 2px;
+}
+
+.answer-reveal {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
 
 .answer-more-detail {
   margin-top: 12px;
