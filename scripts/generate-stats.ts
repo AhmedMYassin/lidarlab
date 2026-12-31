@@ -68,7 +68,7 @@ const metadataPath = path.join(root, '.github', 'repository-metadata.json');
 const metadata = {
   name: 'LiDARLab',
   description:
-    'Guided engineering education platform for automotive LiDAR and ADAS: merged visual question cards, concept questions, labs, projects, and evidence-based readiness.',
+    'Local-first LiDAR & ADAS interview prep: 191 merged visual question cards, 42 labs, 298-term glossary, 42 original figures, artifact atlas, flagship projects, and a 10-week software-engineer study plan — from photon to point to L2–L4 safety.',
   homepage: '',
   topics: [
     'lidar',
