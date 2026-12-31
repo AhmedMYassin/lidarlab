@@ -76,7 +76,7 @@ export function GlossaryPage() {
       <PageHeader
         eyebrow="Reference"
         title="Glossary"
-        description={`${glossaryList.length} canonical terms across hardware, point clouds, perception, systems, and cross-cutting topics. Each term ties back to the cards and atlas entries that use it.`}
+        description={`${glossaryList.length} canonical terms across hardware, point clouds, perception, systems, and cross-cutting topics. Each term ties back to the questions and atlas entries that use it.`}
       />
 
       <section className="filter-panel" aria-label="Filter glossary">
@@ -171,7 +171,7 @@ export function GlossaryPage() {
                       )}
                       {term.cardIds && term.cardIds.length > 0 && (
                         <span className="muted small">
-                          {term.cardIds.length} {term.cardIds.length === 1 ? 'card' : 'cards'}
+                          {term.cardIds.length} {term.cardIds.length === 1 ? 'question' : 'questions'}
                         </span>
                       )}
                       <ArrowRight size={14} className="concept-card-arrow" aria-hidden="true" />

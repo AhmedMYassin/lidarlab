@@ -12,7 +12,7 @@ export function ProjectsPage() {
       <PageHeader
         eyebrow="Flagship projects"
         title="Build and defend the full LiDAR system"
-        description="Five end-to-end projects turn the visuals, cards, and labs into practical engineering work. Synthetic datasets and recorded/replayed point clouds are sufficient—no physical LiDAR hardware is required."
+        description="Five end-to-end projects turn the visuals, questions, and labs into practical engineering work. Synthetic datasets and recorded/replayed point clouds are sufficient—no physical LiDAR hardware is required."
         actions={
           <Link to="/roadmap" className="btn btn-secondary">
             <Layers size={16} aria-hidden="true" />
@@ -101,7 +101,7 @@ export function ProjectsPage() {
                   </ul>
                 </section>
                 <section>
-                  <h3>Related cards</h3>
+                  <h3>Related questions</h3>
                   <div className="tag-row">
                     {project.cards.map((cardId) => (
                       <Link key={cardId} to={`/roadmap/${cardId}`} className="tag">

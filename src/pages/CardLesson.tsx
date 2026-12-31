@@ -400,7 +400,7 @@ export function CardLesson() {
               <TermChips termIds={card.terms} />
               {references.length > 0 && (
                 <div className="vl-refs">
-                  <span className="section-label">Sources for this card</span>
+                  <span className="section-label">Sources for this question</span>
                   <ul>
                     {references.map((reference) => (
                       <li key={reference.url}>
@@ -443,16 +443,6 @@ export function CardLesson() {
               </span>
             )}
 
-            {visualLesson && (
-              <Link
-                to={`/walkthrough/${visualLesson.id}`}
-                className="btn btn-ghost"
-              >
-                <Sparkles size={15} aria-hidden="true" />
-                Open family walkthrough
-              </Link>
-            )}
-
             {nextSibling ? (
               <Link
                 to={`/roadmap/${nextSibling.id}${modeQuery}`}
@@ -482,11 +472,11 @@ export function CardLesson() {
 
           <div className="cl-footer">
             <Link
-              to={`/roadmap?view=questions${revealAnswer ? `&mode=${mode}` : ''}`}
+              to={`/roadmap${revealAnswer ? `?mode=${mode}` : ''}`}
               className="btn btn-ghost"
             >
               <Compass size={15} aria-hidden="true" />
-              Back to question bank
+              Back to questions
             </Link>
             <Link to="/roadmap" className="btn btn-ghost">
               <RotateCcw size={15} aria-hidden="true" />

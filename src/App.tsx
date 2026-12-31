@@ -1,11 +1,11 @@
 import { HashRouter, Link, Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { Compass } from 'lucide-react';
+import { cards, families, visualLessonsById } from '../content';
 import { ProgressProvider } from './context/ProgressContext';
 import { Layout } from './components/Layout';
 import { Dashboard } from './pages/Dashboard';
 import { Learn } from './pages/Learn';
 import { CardLesson } from './pages/CardLesson';
-import { VisualLesson } from './pages/VisualLesson';
 import { ProjectsPage } from './pages/Projects';
 import { DecisionsPage } from './pages/Decisions';
 import { LabDetailPage, LabListPage } from './pages/Labs';
@@ -28,6 +28,17 @@ function LegacyLearnRedirect() {
 function LegacyLearnVisualRedirect() {
   const { cardId } = useParams<{ cardId: string }>();
   return <Navigate to={`/roadmap/${cardId ?? ''}`} replace />;
+}
+
+function LegacyWalkthroughRedirect() {
+  const { lessonId } = useParams<{ lessonId: string }>();
+  const lesson = lessonId ? visualLessonsById.get(lessonId) : undefined;
+  const familyId = lesson?.familyId ?? lessonId;
+  const firstCard = cards
+    .filter((card) => card.familyId === familyId)
+    .sort((a, b) => a.step - b.step)[0];
+  const target = lesson?.anchorCardId ?? firstCard?.id;
+  return <Navigate to={target ? `/roadmap/${target}` : '/roadmap'} replace />;
 }
 
 function NotFound() {
@@ -62,7 +73,7 @@ export default function App() {
             <Route path="learn" element={<Navigate to="/roadmap" replace />} />
             <Route path="learn/:cardId/visual" element={<LegacyLearnVisualRedirect />} />
             <Route path="learn/:cardId" element={<LegacyLearnRedirect />} />
-            <Route path="walkthrough/:lessonId" element={<VisualLesson />} />
+            <Route path="walkthrough/:lessonId" element={<LegacyWalkthroughRedirect />} />
             <Route path="labs" element={<LabListPage />} />
             <Route path="labs/:kind" element={<LabListPage />} />
             <Route path="labs/:kind/:labId" element={<LabDetailPage />} />

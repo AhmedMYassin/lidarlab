@@ -51,7 +51,7 @@ export function AtlasPage() {
                 <div className="atlas-card-top">
                   <span className="atlas-index">{String(index + 1).padStart(2, '0')}</span>
                   <span className="muted small">
-                    {entry.cardIds.length} cards · {entry.labIds.length} {entry.labIds.length === 1 ? 'lab' : 'labs'}
+                    {entry.cardIds.length} questions · {entry.labIds.length} {entry.labIds.length === 1 ? 'lab' : 'labs'}
                   </span>
                 </div>
                 <h2>{entry.name}</h2>

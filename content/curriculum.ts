@@ -151,7 +151,7 @@ export const softwareEngineerTrack: LearningTrack = {
       families: ['software-geometry', 'point-cloud-anatomy'],
       labs: ['lab-software-kdtree-radius-cpp'],
       outcome: 'Explain where a point cloud spends memory and CPU, and estimate the cost of a scan-processing stage before coding it.',
-      hardwareOptional: 'Read chain-photon-budget and optics/SNR cards only to know which sensor conditions change data rates and noise.',
+      hardwareOptional: 'Read chain-photon-budget and optics/SNR questions only to know which sensor conditions change data rates and noise.',
     },
     {
       week: 2,
@@ -160,7 +160,7 @@ export const softwareEngineerTrack: LearningTrack = {
       families: ['software-geometry'],
       labs: ['lab-software-kdtree-radius-cpp', 'lab-software-voxel-hash-cpp'],
       outcome: 'Choose a spatial index for nearest-neighbour, ground/ROI queries, or map storage and defend its worst-case latency and memory.',
-      hardwareOptional: 'Optional: read beam divergence and footprint cards to connect angular sampling to spatial search density.',
+      hardwareOptional: 'Optional: read beam divergence and footprint questions to connect angular sampling to spatial search density.',
     },
     {
       week: 3,
@@ -169,7 +169,7 @@ export const softwareEngineerTrack: LearningTrack = {
       families: ['software-geometry', 'segmentation-tracking'],
       labs: ['lab-software-dbscan-cpp'],
       outcome: 'Implement and debug a DBSCAN/euclidean clustering variant and explain failure cases (bridging, sparse far objects, tuning eps/minPts).',
-      hardwareOptional: 'Optional: scan pattern and point density cards explain why eps fails at long range.',
+      hardwareOptional: 'Optional: scan pattern and point density questions explain why eps fails at long range.',
     },
     {
       week: 4,
@@ -178,7 +178,7 @@ export const softwareEngineerTrack: LearningTrack = {
       families: ['software-geometry', 'calibration'],
       labs: ['lab-software-icp-ndt-cpp'],
       outcome: 'Diagnose non-convergence/local minima and choose ICP vs NDT for a scan-matching or calibration task with stated runtime bounds.',
-      hardwareOptional: 'Optional: calibration and time-sync cards motivate initial guesses and motion compensation.',
+      hardwareOptional: 'Optional: calibration and time-sync questions motivate initial guesses and motion compensation.',
     },
     {
       week: 5,
@@ -205,7 +205,7 @@ export const softwareEngineerTrack: LearningTrack = {
       families: ['software-runtime'],
       labs: ['lab-gpu-int8-profiling'],
       outcome: 'Produce a profiling plan and a defensible INT8 deployment gate that checks per-range recall, not just average mAP.',
-      hardwareOptional: 'Optional: point-rate and data-rate cards bound the I/O side of the profile.',
+      hardwareOptional: 'Optional: point-rate and data-rate questions bound the I/O side of the profile.',
     },
     {
       week: 8,
@@ -214,7 +214,7 @@ export const softwareEngineerTrack: LearningTrack = {
       families: ['software-assurance'],
       labs: ['lab-software-assurance-sil-hil'],
       outcome: 'Map a code change to requirements, tests, safety evidence, and a release gate an assessor would accept.',
-      hardwareOptional: 'Optional: ISO 26262/SOTIF cards explain the system safety context.',
+      hardwareOptional: 'Optional: ISO 26262/SOTIF questions explain the system safety context.',
     },
     {
       week: 9,
@@ -254,7 +254,7 @@ export const learningProfiles: LearningProfile[] = [
     name: 'Software engineer entering LiDAR',
     audience: 'Strong C++/software background, new to LiDAR sensors and automotive perception.',
     emphasis: 'Sensor fundamentals, geometry, point-cloud processing, and perception before deep real-time/system specialisation.',
-    startHere: ['/walkthrough/photon-to-point', '/labs/code/lab-software-kdtree-radius-cpp'],
+    startHere: ['/roadmap/chain-photon-to-point', '/labs/code/lab-software-kdtree-radius-cpp'],
     recommendedFamilies: ['photon-to-point', 'point-cloud-anatomy', 'preprocessing', 'software-geometry', 'detection', 'segmentation-tracking'],
     recommendedLabs: ['lab-software-kdtree-radius-cpp', 'lab-software-dbscan-cpp', 'lab-software-icp-ndt-cpp', 'lab-latency-pipeline-budget'],
   },
@@ -263,7 +263,7 @@ export const learningProfiles: LearningProfile[] = [
     name: 'Experienced LiDAR engineer',
     audience: 'Knows sensors and point clouds; needs production software, architecture, and performance depth.',
     emphasis: 'Real-time C++, concurrency and memory, data transport, production debugging, testing, and interface architecture.',
-    startHere: ['/walkthrough/pipeline-to-adas', '/labs/code/lab-software-spsc-ring-cpp'],
+    startHere: ['/roadmap/sys-architecture-data-rate', '/labs/code/lab-software-spsc-ring-cpp'],
     recommendedFamilies: ['software-geometry', 'software-runtime', 'software-assurance', 'system-design', 'sensor-health'],
     recommendedLabs: ['lab-software-spsc-ring-cpp', 'lab-software-voxel-hash-cpp', 'lab-latency-pipeline-budget', 'lab-gpu-int8-profiling', 'lab-software-assurance-sil-hil'],
   },

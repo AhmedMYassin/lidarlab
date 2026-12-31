@@ -83,7 +83,7 @@ export function SettingsPage() {
   const handleReset = () => {
     if (
       !window.confirm(
-        'Reset all LiDARLab progress in this browser? Cards, labs, mock sessions, and settings will be cleared.',
+        'Reset all LiDARLab progress in this browser? Questions, labs, mock sessions, and settings will be cleared.',
       )
     ) {
       return;
@@ -138,11 +138,11 @@ export function SettingsPage() {
             <div className="panel-head">
               <div>
                 <p className="eyebrow">Daily pacing</p>
-                <h2>New cards per day</h2>
+                <h2>New questions per day</h2>
               </div>
               <RefreshCw size={18} className="muted" aria-hidden="true" />
             </div>
-            <div className="segmented" role="group" aria-label="New cards per day">
+            <div className="segmented" role="group" aria-label="New questions per day">
               {NEW_LIMIT_OPTIONS.map((limit) => (
                 <button
                   key={limit}
@@ -156,9 +156,9 @@ export function SettingsPage() {
               ))}
             </div>
             <p className="panel-note">
-              Limits how many never-seen concepts enter the due/new queue each day. You can always open new cards
+              Limits how many never-seen concepts enter the due/new queue each day. You can always open new questions
               directly from Learn; the limit only paces scheduled intake. Current setting:{' '}
-              <strong>{store.settings.dailyNewLimit} new cards/day</strong>.
+              <strong>{store.settings.dailyNewLimit} new questions/day</strong>.
             </p>
           </section>
 

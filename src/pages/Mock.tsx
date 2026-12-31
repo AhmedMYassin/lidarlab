@@ -577,11 +577,11 @@ export function MockInterview() {
                     ? 'Quick drill complete. Keep the recall warm.'
                     : score >= 60
                       ? 'Useful quick drill — a few concepts need another pass.'
-                      : 'Useful diagnostic. Turn the misses into review cards.'}
+                      : 'Useful diagnostic. Turn the misses into review questions.'}
               </h2>
               <p>
                 {good} of {total} answers were Good or Easy. The score is a self-assessment signal, not a hiring
-                verdict. Readiness gates require repeated, varied evidence across cards, labs, and full loops.
+                verdict. Readiness gates require repeated, varied evidence across questions, labs, and full loops.
               </p>
             </div>
           </div>
@@ -655,8 +655,8 @@ export function MockInterview() {
           <button type="button" className="btn btn-secondary" onClick={() => setStage('setup')}>
             Change setup
           </button>
-          <Link to="/roadmap?view=questions&mode=interview" className="btn btn-ghost">
-            Review weak cards
+          <Link to="/roadmap?mode=interview" className="btn btn-ghost">
+            Review weak questions
             <ArrowRight size={16} aria-hidden="true" />
           </Link>
         </div>
@@ -671,7 +671,7 @@ export function MockInterview() {
         title="Practice thinking out loud"
         description="A timed practice loop with quick drills or a blueprinted full-loop simulation. Recall an answer, reveal the model and rubric, then grade yourself honestly."
         actions={
-          <Link to="/roadmap?view=questions&mode=interview" className="btn btn-secondary">
+          <Link to="/roadmap?mode=interview" className="btn btn-secondary">
             <BookOpen size={16} aria-hidden="true" />
             Questions &amp; answers
           </Link>

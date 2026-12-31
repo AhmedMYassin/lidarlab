@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react';
-import { cards, families, familiesById, phases, visualLessonsByFamily } from '../../content';
+import { ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react';
+import { cards, families, familiesById, phases } from '../../content';
 import { useProgress } from '../context/ProgressContext';
 import {
   CARD_TYPE_LABEL,
@@ -69,7 +69,6 @@ export function Learn() {
   const status = (params.get('status') as StatusFilter | null) ?? 'all';
   const familyId = params.get('family') ?? 'all';
   const query = params.get('q') ?? '';
-  const showQuestions = params.get('view') === 'questions';
   const modeParam = params.get('mode');
   const questionMode = modeParam === 'practice' || modeParam === 'interview' ? modeParam : '';
 
@@ -82,7 +81,6 @@ export function Learn() {
 
   const reset = () => {
     const next = new URLSearchParams();
-    if (showQuestions) next.set('view', 'questions');
     if (questionMode) next.set('mode', questionMode);
     setParams(next, { replace: true });
   };
@@ -168,23 +166,12 @@ export function Learn() {
   return (
     <div className="learn-page">
       <PageHeader
-        eyebrow={showQuestions ? 'Question bank' : 'Roadmap'}
-        title={
-          showQuestions
-            ? 'Questions and answers'
-            : 'Every interview question, one visual walkthrough away'
-        }
+        eyebrow={questionMode === 'practice' ? 'Practice' : questionMode === 'interview' ? 'Interview' : 'Roadmap'}
+        title="Every interview question, one visual explanation away"
         description={
-          showQuestions
-            ? 'Open the written question-and-answer view for review and interview preparation.'
-            : 'Filter by phase, family, type, level, or study status. Every question opens in its family walkthrough by default.'
-        }
-        actions={
-          showQuestions ? (
-            <Link to="/roadmap" className="btn btn-secondary">
-              Walkthrough view
-            </Link>
-          ) : undefined
+          questionMode
+            ? 'Filter by phase, family, type, level, or study status. Open a question to reveal its short answer, detailed answer, and visual explanation.'
+            : 'Filter by phase, family, type, level, or study status. Open a question to see the short answer, detailed answer, and visual explanation together.'
         }
       />
 
@@ -381,7 +368,6 @@ export function Learn() {
               <div className="family-groups" id={`phase-body-${item.id}`}>
                 {familyGroups.map(({ id, items: familyItems }) => {
                   const family = familiesById.get(id);
-                  const walkthrough = visualLessonsByFamily.get(id);
                   return (
                     <section className="family-group" key={id}>
                       <header className="family-group-head">
@@ -389,11 +375,6 @@ export function Learn() {
                           <h3>{family?.title ?? id}</h3>
                           {family?.summary && <p>{family.summary}</p>}
                         </div>
-                        {walkthrough && (
-                          <Link to={`/walkthrough/${walkthrough.id}`} className="text-link">
-                            Family walkthrough <ArrowRight size={14} aria-hidden="true" />
-                          </Link>
-                        )}
                         <span className="family-group-count">
                           {familyItems.length} {familyItems.length === 1 ? 'question' : 'questions'}
                         </span>
@@ -405,16 +386,7 @@ export function Learn() {
                           const reviewed = (progress?.reps ?? 0) >= 2;
                           const due =
                             !!progress && new Date(progress.due).getTime() <= now.getTime();
-                          const lesson = visualLessonsByFamily.get(card.familyId);
-                          const stepIndex = lesson
-                            ? lesson.steps.findIndex((step) => step.cardIds.includes(card.id))
-                            : -1;
-                          const target =
-                            showQuestions || !lesson
-                              ? `/roadmap/${card.id}${questionMode ? `?mode=${questionMode}` : ''}`
-                              : stepIndex >= 0
-                                ? `/walkthrough/${lesson.id}?step=${stepIndex + 1}`
-                                : `/walkthrough/${lesson.id}`;
+                          const target = `/roadmap/${card.id}${questionMode ? `?mode=${questionMode}` : ''}`;
                           return (
                             <li key={card.id}>
                               <Link to={target} className="learn-question-row">
