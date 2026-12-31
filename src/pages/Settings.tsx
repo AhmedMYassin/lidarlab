@@ -72,7 +72,7 @@ export function SettingsPage() {
         return;
       }
       importStore(parsed);
-      setNotice({ tone: 'good', text: 'Progress imported. Your reviews, labs, and mock history are restored.' });
+      setNotice({ tone: 'good', text: 'Progress imported. Your reviews, labs, decisions, and mock history are restored.' });
     } catch {
       setNotice({ tone: 'warn', text: 'Could not read that file as JSON. Nothing was changed.' });
     } finally {
@@ -83,7 +83,7 @@ export function SettingsPage() {
   const handleReset = () => {
     if (
       !window.confirm(
-        'Reset all LiDARLab progress in this browser? Questions, labs, mock sessions, and settings will be cleared.',
+        'Reset all LiDARLab progress in this browser? Questions, labs, decisions, mock sessions, and settings will be cleared.',
       )
     ) {
       return;

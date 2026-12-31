@@ -21,6 +21,8 @@ import {
   visualLessons,
 } from '../content';
 import { sourceIds } from '../content/sources';
+import { cardVisuals } from '../content/card-visuals';
+import { DIMENSIONS } from '../src/lib/competence';
 import type {
   Artifact,
   Card,
@@ -37,7 +39,7 @@ import type {
 
 const EXPECTED = {
   cards: 191,
-  labs: 40,
+  labs: 42,
   terms: 298,
   figures: 42,
   atlas: 12,
@@ -104,7 +106,7 @@ const LAB_KIND_COUNTS: Record<LabKind, number> = {
   calculation: 7,
   diagnostic: 10,
   code: 10,
-  design: 8,
+  design: 10,
   incident: 5,
 };
 
@@ -295,6 +297,7 @@ function validateCard(
     checkMathAndFences(scope, field, card[field]);
   }
   if (!CARD_TYPES.includes(card.type)) fail(scope, `unknown card type “${String(card.type)}”`);
+  if (card.type === 'figure' && !cardVisuals[card.id]) fail(scope, 'figure cards need an interactive visual');
   if (!LEVELS.includes(card.level)) fail(scope, `invalid level “${String(card.level)}”`);
   if (![1, 2, 3, 4].includes(card.difficulty)) {
     fail(scope, `invalid difficulty “${String(card.difficulty)}”`);
@@ -760,7 +763,7 @@ function main(): void {
   for (const family of families) {
     const scope = `family:${family.id}`;
     const expectedCount = FAMILY_COUNTS[family.id];
-    if (expectedCount === undefined) fail(scope, 'family is not in the expected 18-family map');
+    if (expectedCount === undefined) fail(scope, 'family is not in the expected 22-family map');
     else expectedTotal += expectedCount;
     if (!isNonEmptyString(family.title) || !isNonEmptyString(family.problem) || !isNonEmptyString(family.summary)) {
       fail(scope, 'title, problem, and summary must be non-empty');
@@ -867,6 +870,30 @@ function main(): void {
   for (const domain of DOMAINS) {
     if (!cards.some((card) => card.domain === domain)) fail('cards', `no cards in domain “${domain}”`);
     if (!glossary.some((term) => term.domain === domain)) fail('glossary', `no terms in domain “${domain}”`);
+  }
+
+  // Every competence dimension must be able to reach Level 5.
+  for (const dimension of DIMENSIONS) {
+    const dimCards = cards.filter(dimension.cardMatch);
+    const dimLabs = labs.filter(dimension.labMatch);
+    const seniorCards = dimCards.filter((card) => card.level >= 3);
+    const appLabs = dimLabs.filter((lab) => ['calculation', 'code', 'diagnostic'].includes(lab.kind));
+    const judgmentLabs = dimLabs.filter((lab) => lab.kind === 'design' || lab.kind === 'incident');
+    const ownedLabs = judgmentLabs.filter((lab) => lab.level >= 3);
+    if (seniorCards.length === 0) fail(`competence:${dimension.id}`, 'no level 3+ card can support judgment');
+    if (appLabs.length === 0) fail(`competence:${dimension.id}`, 'no application lab available');
+    if (judgmentLabs.length === 0) fail(`competence:${dimension.id}`, 'no design/incident lab can unlock judgment');
+    if (ownedLabs.length === 0) fail(`competence:${dimension.id}`, 'no level 3+ design/incident lab can unlock ownership');
+  }
+  for (const card of cards) {
+    if (/[;:…]$/.test(card.answerLayers.thirtySeconds.trim())) {
+      warn(`card:${card.id}`, 'answerLayers.thirtySeconds ends abruptly');
+    }
+  }
+  for (const lab of labs) {
+    if (/[;:…]$/.test(lab.answerLayers.thirtySeconds.trim())) {
+      warn(`lab:${lab.id}`, 'answerLayers.thirtySeconds ends abruptly');
+    }
   }
 
   // Report

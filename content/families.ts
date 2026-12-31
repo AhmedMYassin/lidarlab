@@ -1,7 +1,7 @@
 import type { ConceptFamily } from '../src/types';
 
 /**
- * Concept families: 18 ladders, each with one shared problem and 6–12
+ * Concept families: 22 ladders, each with one shared problem and 6–12
  * single-question cards that build a complete mental model.
  */
 export const families: ConceptFamily[] = [

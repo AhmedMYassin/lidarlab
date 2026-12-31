@@ -137,10 +137,24 @@ for (const family of ['software-geometry', 'software-runtime', 'software-assuran
 }
 const track = tracks.find((entry) => entry.id === 'software-interview-10-week');
 assert(!!track && track.weeks.length === 10, '10-week software track missing or wrong length');
+const scheduledLabs = new Set<string>();
+const scheduledFamilies = new Set<string>();
 for (const week of track!.weeks) {
-  for (const labId of week.labs) assert(labs.some((lab) => lab.id === labId), `track references unknown lab ${labId}`);
-  for (const familyId of week.families) assert(cards.some((card) => card.familyId === familyId), `track references unknown family ${familyId}`);
+  for (const labId of week.labs) {
+    assert(labs.some((lab) => lab.id === labId), `track references unknown lab ${labId}`);
+    assert(!scheduledLabs.has(labId), `track schedules lab ${labId} more than once`);
+    scheduledLabs.add(labId);
+  }
+  for (const familyId of week.families) {
+    assert(cards.some((card) => card.familyId === familyId), `track references unknown family ${familyId}`);
+    scheduledFamilies.add(familyId);
+  }
 }
+for (const familyId of ['preprocessing', 'detection', 'calibration', 'sensor-health']) {
+  assert(scheduledFamilies.has(familyId), `software track missing core family ${familyId}`);
+}
+const week10 = track!.weeks.find((week) => week.week === 10);
+assert((week10?.links?.length ?? 0) >= 3, 'week 10 should link mock, decisions, and projects');
 const softwareLabs = labs.filter((lab) => ['software-geometry', 'software-runtime', 'software-assurance', 'engineering-leadership'].includes(lab.familyId));
 assert(softwareLabs.filter((lab) => lab.code?.language === 'cpp').length >= 5, 'expected C++ code labs');
 assert(softwareLabs.every((lab) => lab.answerLayers && lab.levelSignals), 'software labs need layered answers and level signals');

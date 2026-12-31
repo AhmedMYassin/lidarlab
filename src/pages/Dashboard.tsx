@@ -4,6 +4,7 @@ import {
   ArrowRight,
   BookOpen,
   Brain,
+  CalendarRange,
   CalendarCheck,
   CheckCircle2,
   Compass,
@@ -21,58 +22,15 @@ import { useProgress } from '../context/ProgressContext';
 import { InlineMarkdown } from '../components/Markdown';
 import { buildReviewQueue, isConfident } from '../lib/progress';
 import { isSolvedLab } from '../lib/readiness';
-import { computeCompetenceMatrix } from '../lib/competence';
+import { cardsForDimension, computeCompetenceMatrix } from '../lib/competence';
 import { percent } from '../lib/ui';
-
-const DIMENSION_SPECS: Record<string, { families: string[]; hardware?: boolean; ids?: string[] }> = {
-  fundamentals: {
-    families: ['photon-to-point', 'optics-link-budget', 'ranging-principles', 'emitters', 'detectors-electronics'],
-    hardware: true,
-  },
-  pointcloud: { families: ['pointcloud', 'preprocessing', 'artifacts', 'weather-interference', 'representations-features'] },
-  perception: { families: ['detection', 'segmentation-tracking'] },
-  cpp: {
-    families: ['software-geometry'],
-    ids: ['rt-concurrency-zero-copy', 'rt-races-deadlocks', 'rt-api-interfaces', 'rt-frame-overrun', 'sw-cpp-performance'],
-  },
-  realtime: { families: ['software-runtime'], ids: ['sys-architecture-data-rate'] },
-  'system-design': { families: ['system-design', 'adas-safety', 'calibration'] },
-  safety: { families: ['adas-safety', 'software-assurance', 'sensor-health', 'calibration'] },
-  seniority: { families: ['engineering-leadership', 'interview'] },
-};
-
-function cardsForDimension(id: string) {
-  const spec = DIMENSION_SPECS[id];
-  if (!spec) return cards;
-  return cards.filter(
-    (card) =>
-      spec.families.includes(card.familyId) ||
-      (spec.hardware && card.domain === 'hardware') ||
-      (spec.ids?.includes(card.id) ?? false),
-  );
-}
-
-function countRevealedDecisions(): number {
-  if (typeof window === 'undefined') return 0;
-  try {
-    const raw = window.localStorage.getItem('lidarlab.decisions.v1');
-    if (!raw) return 0;
-    const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object') return 0;
-    return Object.values(parsed as Record<string, unknown>).filter(
-      (entry) => !!entry && typeof entry === 'object' && (entry as { revealed?: unknown }).revealed === true,
-    ).length;
-  } catch {
-    return 0;
-  }
-}
 
 export function Dashboard() {
   const { store } = useProgress();
   const now = useMemo(() => new Date(), []);
   const queue = useMemo(() => buildReviewQueue(cards, store, now), [store, now]);
   const competence = useMemo(() => computeCompetenceMatrix(cards, labs, store), [store]);
-  const revealedDecisions = useMemo(() => countRevealedDecisions(), []);
+  const revealedDecisions = Object.values(store.decisions).filter((entry) => entry.revealed).length;
 
   const studiedCards = cards.filter((card) => store.cards[card.id]);
   const solvedLabs = labs.filter((lab) => isSolvedLab(store.labs[lab.id]));
@@ -108,7 +66,7 @@ export function Dashboard() {
     }
 
     const weakest = [...competence].sort((a, b) => a.level - b.level)[0];
-    const dimensionCards = cardsForDimension(weakest.id);
+    const dimensionCards = cardsForDimension(cards, weakest.id);
     const card =
       dimensionCards.find((item) => !isConfident(store.cards[item.id])) ?? dimensionCards[0] ?? cards[0];
     return {
@@ -194,6 +152,7 @@ export function Dashboard() {
         <div className="quick-links">
           {[
             { to: '/roadmap', label: 'Roadmap', Icon: BookOpen },
+            { to: '/plan', label: 'Study plan', Icon: CalendarRange },
             { to: '/mock', label: 'Mock interview', Icon: Mic },
             { to: '/decisions', label: 'Decision challenges', Icon: Target },
             { to: '/projects', label: 'Flagship projects', Icon: Layers },

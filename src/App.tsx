@@ -11,6 +11,7 @@ import { DecisionsPage } from './pages/Decisions';
 import { LabDetailPage, LabListPage } from './pages/Labs';
 import { MockInterview } from './pages/Mock';
 import { SettingsPage } from './pages/Settings';
+import { StudyPlanPage } from './pages/StudyPlan';
 import { GlossaryPage, TermDetailPage } from './pages/Glossary';
 import { AtlasDetailPage, AtlasPage } from './pages/Atlas';
 import { EmptyState } from './components/ui';
@@ -82,6 +83,7 @@ export default function App() {
             <Route path="atlas" element={<AtlasPage />} />
             <Route path="atlas/:entryId" element={<AtlasDetailPage />} />
             <Route path="mock" element={<MockInterview />} />
+            <Route path="plan" element={<StudyPlanPage />} />
             <Route path="settings" element={<SettingsPage />} />
             <Route path="*" element={<NotFound />} />
           </Route>

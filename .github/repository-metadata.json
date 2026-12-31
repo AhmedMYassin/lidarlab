@@ -1,6 +1,6 @@
 {
   "name": "LiDARLab",
-  "description": "Guided engineering education platform for automotive LiDAR and ADAS: visual walkthroughs, concept questions, labs, projects, and evidence-based readiness.",
+  "description": "Guided engineering education platform for automotive LiDAR and ADAS: merged visual question cards, concept questions, labs, projects, and evidence-based readiness.",
   "homepage": "",
   "topics": [
     "lidar",
@@ -16,7 +16,7 @@
   ],
   "stats": {
     "cards": 191,
-    "labs": 40,
+    "labs": 42,
     "glossaryTerms": 298,
     "families": 22,
     "phases": 11,

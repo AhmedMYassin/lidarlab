@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import type { Grade, MockSession, ProgressStore, Settings } from '../types';
+import type { DecisionEntry, Grade, MockSession, ProgressStore, Settings } from '../types';
 import {
   addMockSession,
   createEmptyStore,
@@ -16,6 +16,7 @@ import {
   loadStore,
   sanitizeStore,
   saveCardAnswer,
+  saveDecisionEntry,
   saveLabNotes,
   saveStore,
   STORAGE_KEY,
@@ -27,6 +28,7 @@ interface ProgressContextValue {
   setCardAnswer: (cardId: string, answer: string) => void;
   gradeLabAttempt: (labId: string, value: Grade, notes: string) => void;
   setLabNotes: (labId: string, notes: string) => void;
+  setDecision: (id: string, entry: DecisionEntry) => void;
   saveMock: (session: MockSession) => void;
   updateSettings: (patch: Partial<Settings>) => void;
   reset: () => void;
@@ -83,6 +85,10 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     setStore((current) => saveLabNotes(current, labId, notes));
   }, []);
 
+  const setDecision = useCallback((id: string, entry: DecisionEntry) => {
+    setStore((current) => saveDecisionEntry(current, id, entry));
+  }, []);
+
   const saveMock = useCallback((session: MockSession) => {
     setStore((current) => addMockSession(current, session));
   }, []);
@@ -109,12 +115,13 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       setCardAnswer,
       gradeLabAttempt,
       setLabNotes,
+      setDecision,
       saveMock,
       updateSettings,
       reset,
       importStore,
     }),
-    [store, grade, setCardAnswer, gradeLabAttempt, setLabNotes, saveMock, updateSettings, reset, importStore],
+    [store, grade, setCardAnswer, gradeLabAttempt, setLabNotes, setDecision, saveMock, updateSettings, reset, importStore],
   );
 
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;

@@ -444,4 +444,58 @@ def associate(tracks, dets, gate_chi2=9.21, coast=5):
       ['Concludes the workshop check was fine because a DTC was absent', 'Blames only the driver/following car or fixes only the planner threshold without addressing calibration and monitoring'],
     ],
   }),
+
+  lab({
+    id: 'lab-far-range-recall-recovery-design',
+    family: 'detection',
+    kind: 'design',
+    level: 4,
+    title: 'Design a far-range pedestrian recall recovery and tracking architecture for L3 highway',
+    scenario:
+      'An L3 highway perception stack at up to 130 km/h uses a 0.4 m BEV detector with 0.25 m voxels, a single global temporal aggregation buffer of five scans, and centre-distance mAP gates. Overall nuScenes mAP improved after a backbone change, but 100–150 m pedestrian recall fell from 0.62 to 0.38 and 0.8 m debris recall is near zero; near-range false positives rose in light rain after temporal aggregation. Compute budget is 60 TOPS effective, p99 perception latency 50 ms, and the forward LiDAR has 0.1° horizontal × 0.2° vertical sampling with a 100 m ROI early-output mode. Design a recovery plan and architecture that improves far small-object recall and tracking without sacrificing near-range precision or latency.',
+    prompt:
+      'Propose a target architecture and evaluation plan: define stratified metrics and gates, choose representation/ROI/temporal-fusion changes, specify how tracking and health/uncertainty interact, and explain the trade-offs against the compute/latency budget. Include how you would validate with ablations, fault/weather tests, and shadow deployment.',
+    hints: [
+      'At 100–150 m, angular sampling leaves only a handful of points on a pedestrian; voxel quantisation and global downsampling can erase the signal. Consider a high-resolution forward ROI branch or multi-resolution BEV plus point refinement.',
+      'Global five-scan aggregation can smear moving objects and compose rain/window clutter into persistent false positives; gate or reduce aggregation by motion/weather/health.',
+      'Do not judge with overall mAP/NDS; define per-range/per-class recall and false positives per frame/km plus tracking metrics (ID switch, time-to-first-detection, coasting age).',
+    ],
+    modelAnswer: `**1. Requirements and failure definition.** At 130 km/h the vehicle covers ~36 m/s, so a 100–150 m detection must support stopping/avoidance with margin; near-range false positives trigger phantom braking and erode trust. Define gates before choosing a model: pedestrian/cyclist/debris recall and precision in 0–50, 50–100, 100–150 m bands (and ≥150 m where relevant), false positives per frame/km in clear and rain, latency p99 ≤50 ms on target SoC, calibration/time-sync robustness, and tracking KPIs (time-to-first-detection, track continuity, ID switches, occlusion coasting, ghost-track lifetime). Safety gates must not allow near-range FP regression to pay for overall mAP.
+**2. Diagnose before architecture.** Run factor ablations on the current model: voxel/pillar size (0.25 m vs 0.1 m ROI), backbone/downsampling, temporal aggregation on/off and scan count, rain/window preprocessing, label density/range-weighted loss, and confidence calibration by range. Plot recall vs range, points-on-target histograms, false-positive clusters by range/weather, and track-level outcomes. Likely mechanisms: far points diluted by coarse voxels/global BEV; centre-distance AP/class priors dominated by near/mid cars; global aggregation smearing moving objects and compounding spray/droplet clutter; range-agnostic NMS/confidence.
+**3. Target architecture (layered, within budget).**
+- *Shared backbone:* sparse 3D/voxel or pillar encoder for the full 360° scene at moderate resolution (e.g. 0.2–0.25 m) with range-aware feature normalisation and multi-scale BEV; keep it quantisation-friendly for the SoC.
+- *Forward high-resolution ROI branch:* use the LiDAR's ROI early-output/forward sector to build a finer forward grid (e.g. 0.1 m voxels or range-image/point branch) with a lightweight 3D/point refinement head on proposals (PV-RCNN/point-pool style or small transformer over ROI tokens). This preserves sparse far pedestrians/debris without paying full-scene high-res cost.
+- *Point-level / height-preserving features:* retain height distribution, ring/elevation, calibrated intensity, return count, timestamp age and local density in pillar/voxel features; add point-centric refinement on top-k proposals to recover thin/partial objects and separate a pedestrian from a pole/bridge.
+- *Multi-resolution BEV/occupancy head:* coarse occupancy/free-space/unknown head (0.2–0.4 m) catches irregular debris/overhangs outside closed-set classes and supports free-space consistency checks; fuse with box head to suppress physically impossible boxes.
+- *Temporal policy:* replace global 5-scan aggregation with motion-compensated, object/static-aware accumulation. For static far surfaces, use longer history gated by ego-motion/registration quality; for moving objects near the ego path, limit aggregation or use feature-level temporal fusion with timestamps/ages and uncertainty. Gate aggregation by weather/health (window contamination, rain/spray) and down-weight stale points; keep a single-scan path for safety-critical near objects.
+- *Uncertainty/health:* output per-box class/location/velocity uncertainty, point-count/density evidence, sensor health and calibration/time-sync confidence. Trackers should use measurement covariance and object motion; avoid confirming static far ghosts from repeated same-return clutter (use persistence plus free-space/occupancy and multi-scan geometry consistency).
+- *Post-processing:* class/range-aware rotated NMS or NMS-free query head with centre/velocity consistency; avoid a single global threshold; calibrate scores by range/weather; suppress duplicate/far-noise clusters with evidence from points-on-target and temporal motion.
+**4. Tracking and planner interface.** Output tracks with age, covariance, source health, time stamp and evidence (point count, sensor corroboration). For far pedestrians/debris, track before committing hard braking: require multi-frame evidence with motion/geometry consistency, but keep time-to-first-detection within stopping-distance budget. For near objects, low-latency single-frame detection and conservative safety margins remain. Define degraded-mode behavior when forward LiDAR ROI or temporal fusion is unavailable (fallback to full scan/side sensors, reduce ODD/speed, alert).
+**5. Compute/latency budget.** Allocate p99 50 ms across acquisition/ROI early output, preprocessing, shared backbone, ROI refinement, occupancy/tracking/fusion; measure on target SoC with thermal throttling and worst-case load. Use sparse/ROI computation, INT8/quantisation-aware training with calibration, fused/streamed preprocessing, bounded queues, and no unbounded temporal buffers. If ROI refinement cannot fit, reduce full-scene resolution/aggregation first—not far-range safety gates.
+**6. Validation and release gates.** (a) Stratified scorecards and confidence intervals per range/class/weather/lighting; (b) one-factor-at-a-time ablations plus combined model; (c) replay of fleet logs including rain/washer/spray, night, tunnels, cut-ins, stationary debris; (d) synthetic point-drop/occlusion/calibration/time-offset/ghost injection; (e) tracking metrics and false-positive/phantom-brake per km; (f) latency/memory/power p99 and thermal soak on target hardware; (g) shadow mode/canary with automatic rollback if far recall or ghost FP gates regress; (h) update SOTIF known-unsafe scenarios and data loop hard negatives. Gate on worst-range recall/precision and safety-relevant FP, not overall mAP/NDS.
+**7. Trade-offs.** Finer forward ROI improves far small objects but increases compute/memory and can fragment sparse returns; point refinement improves localisation but adds latency and custom ops; temporal fusion boosts density but risks smear/latency/ghost persistence; occupancy catches unknowns but adds head/compute; stricter tracking confirmation reduces ghost brakes but increases time-to-detect. Make trade-offs explicit and defend them with measured stratified evidence.`,
+    checklist: [
+      'Defines stratified range/class/weather recall, false-positive, latency and tracking gates before architecture choices',
+      'Proposes layered architecture: shared sparse backbone + high-resolution forward ROI/point refinement + multi-resolution/occupancy + range/height-preserving features',
+      'Replaces global temporal aggregation with motion/health/weather-gated accumulation and uncertainty-aware tracking',
+      'Specifies compute/latency budget allocation on target SoC and validation with ablations, replay/fault/weather tests, shadow/canary and SOTIF gates',
+    ],
+    terms: ['density', 'voxelization', 'temporal-aggregation', 'nuscenes', 'nds', 'sensor-fusion', 'occupancy', 'shadow-mode', 'sotif'],
+    refs: ['nuscenes', 'argoverse2', 'waymo', 'voxelnext', 'centerpoint', 'bevfusion', 'detection-survey', 'iso-21448'],
+    figures: ['fig-range-stratified-recall', 'fig-detection-tree', 'fig-bevfusion'],
+    tags: ['design', 'detection', 'far-range', 'architecture', 'tracking'],
+    answerLayers: {
+      thirtySeconds: 'Diagnose with per-range/class/weather recall and FP plus ablations—overall mAP hides far pedestrian loss. Keep a shared sparse backbone, add a forward high-resolution ROI/point-refinement branch, preserve height/intensity/density features, and replace global temporal aggregation with motion/weather/health-gated accumulation. Output uncertainty and health-aware tracks, validate on target-SoC p99 and stratified gates, then shadow/canary.',
+      threeMinutes: 'Start from stopping-distance/ODD requirements and define stratified gates. Explain likely mechanisms: coarse voxels/downsampling dilute sparse far points; class priors/metrics hide it; global aggregation smears moving objects and composes rain/window clutter. Lay out architecture layers, temporal policy, tracking/planner evidence, compute budget allocation, and validation plan (ablations, replay, fault/weather injection, tracking KPIs, shadow/canary, SOTIF). Defend trade-offs explicitly.',
+    },
+    levelSignals: {
+      mid: 'Proposes finer voxels or more training data and cites per-range recall.',
+      senior: 'Connects far-range loss to representation, aggregation, metrics and tracking; proposes an ROI/multi-resolution architecture with explicit latency and validation trade-offs.',
+      staff: 'Frames safety gates and cross-team ODD/health/degraded-mode contracts, allocates the SoC budget, and defines evidence from ablations through shadow/canary and SOTIF.',
+    },
+    rubric: [
+      ['Defines stratified range/class/weather recall, precision/FP, latency and tracking gates instead of overall mAP', 'Diagnoses voxel/downsampling dilution, class priors, temporal aggregation and rain/health effects, then proposes layered ROI/point-refinement/multi-resolution/occupancy architecture with uncertainty-aware tracking', 'Specifies target-SoC latency/compute budget and validation via ablations, replay/fault/weather tests, shadow/canary and SOTIF gates'],
+      ['Accepts overall mAP/NDS improvement or only adds training epochs/lowers thresholds', 'Proposes a single global fine grid or unbounded aggregation without latency, false-positive, tracking or degraded-mode analysis'],
+    ],
+  }),
 ];

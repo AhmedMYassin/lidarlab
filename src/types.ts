@@ -245,6 +245,7 @@ export interface TrackWeek {
   labs: string[];
   outcome: string;
   hardwareOptional?: string;
+  links?: { label: string; to: string }[];
 }
 
 export interface LearningTrack {
@@ -317,11 +318,18 @@ export interface MockSession {
   results: MockQuestionResult[];
 }
 
+export interface DecisionEntry {
+  option: string;
+  reasoning: string;
+  revealed: boolean;
+}
+
 export interface ProgressStore {
   version: 1;
   cards: Record<string, CardProgress>;
   cardAnswers: Record<string, string>;
   labs: Record<string, LabProgress>;
+  decisions: Record<string, DecisionEntry>;
   sessions: MockSession[];
   settings: Settings;
 }

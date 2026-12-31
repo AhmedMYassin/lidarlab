@@ -12,7 +12,7 @@ export const calibrationHealthCards = [
 In service they **drift** because: mounts flex with temperature, vibration, and load; minor collisions or repairs (bumper, windscreen, roof rack, sensor replacement) shift brackets; thermal expansion changes optical and electronic delays; lens/sensor changes alter intrinsics; clocks drift or latency changes with software versions. Typical automotive LiDAR–camera extrinsics can shift by tenths of a degree and a few centimetres, enough to project points far from their true pixel (e.g. 0.2° at 50 m ≈ 17 cm lateral, several pixels).
 Evidence: fused boxes consistently offset in one direction; edges/depth discontinuities misalign in projection; camera–LiDAR depth residuals grow with range; reprojection residuals increase over time; online mutual-information score drops. Hence production systems track calibration as a monitored quantity, detect misalignment online, and re-calibrate (service or in-field targetless/continuous) with fault flags when they cannot.`,
     terms: ['calibration', 'extrinsic-calibration', 'intrinsic-calibration', 'misalignment', 'reprojection-error', 'thermal-drift'],
-    refs: ['calib-survey-2024', 'targetless-calib-survey', 'cal-or-no-cal'],
+    refs: ['calib-survey-2024', 'targetless-calib-survey', 'cal-or-no-cal', 'apollo'],
     rubric: [['names intrinsics, extrinsics, and timing with causes of drift (thermal, vibration, repair, component change)', 'describes symptoms in fused output and online evidence such as reprojection/mutual information drift'], ['says calibration is a fixed factory constant', 'confuses intrinsic and extrinsic parameters']],
     tags: ['calibration', 'fundamentals', 'drift'],
   }),

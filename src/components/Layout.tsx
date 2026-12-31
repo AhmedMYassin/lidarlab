@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   BookOpen,
+  CalendarRange,
   Compass,
   FlaskConical,
   LayoutDashboard,
@@ -25,6 +26,7 @@ type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean };
 const STUDY_ITEMS: NavItem[] = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/roadmap', label: 'Roadmap', icon: Library },
+  { to: '/plan', label: 'Study plan', icon: CalendarRange },
   { to: '/labs', label: 'Practice', icon: FlaskConical },
   { to: '/decisions', label: 'Investigate', icon: Compass },
   { to: '/mock', label: 'Interview', icon: Mic },

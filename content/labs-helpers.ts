@@ -47,11 +47,19 @@ function deriveLayers(answer: string): AnswerLayers {
   const clip = (text: string, max: number) => {
     if (text.length <= max) return text;
     const cut = text.slice(0, max);
-    const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('; '));
-    return end > 120 ? cut.slice(0, end + 1) : `${cut.trimEnd()}…`;
+    const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('; '), cut.lastIndexOf(': '));
+    if (end > 120) {
+      return cut.slice(0, end + 1).trim().replace(/[;:]$/, '.');
+    }
+    const space = cut.lastIndexOf(' ');
+    const fallback = cut.slice(0, Math.max(space, 120)).trimEnd();
+    return `${fallback.replace(/[,;:.\s]+$/, '')}.`;
   };
+  const opening = paragraphs[0] ?? answer;
+  const spokenOpening =
+    /[:;]$/.test(opening.trim()) && paragraphs[1] ? `${opening.trim()} ${paragraphs[1]}` : opening;
   return {
-    thirtySeconds: clip(paragraphs[0] ?? answer, 380),
+    thirtySeconds: clip(spokenOpening, 380),
     threeMinutes: clip(paragraphs.slice(0, 2).join(' '), 950),
   };
 }

@@ -14,11 +14,11 @@ LiDARLab is a fork of [BridgeLab](https://github.com/AhmedMYassin/bridgelab) by 
 | Content | Count | Notes |
 | --- | ---: | --- |
 | Concept cards | 191 | 22 build-up families across 11 phases; layered answers, rubric signals, follow-ups |
-| Labs | 40 | 7 calculation · 10 diagnostic · 10 code · 8 design · 5 incident; 5 C++ code labs |
+| Labs | 42 | 7 calculation · 10 diagnostic · 10 code · 10 design · 5 incident; 5 C++ code labs |
 | Glossary terms | 298 | Canonical IDs, aliases, formulas, units, related terms, card back-links |
 | Original figures | 42 | Hand-authored SVG diagrams, reproducible plots, synthetic point-cloud renders |
 | Artifact Atlas entries | 12 | Symptom → mechanism → detection cues → sensor/software mitigations |
-| Visual walkthroughs | 4 | 29 interactive steps; visual-first guided journey with session-only progress |
+| Interactive visual scenes | 4 | 29 visual steps used inside merged question cards |
 | Flagship projects | 5 | End-to-end engineering projects with requirements, tests, metrics, failure scenarios |
 | Engineering Decision Challenges | 5 | Commit, explain reasoning, then reveal expected senior reasoning and evidence |
 | Interview tracks | 1 | 10-week outcome-driven software-engineer track with optional hardware reading |
@@ -45,36 +45,37 @@ LiDARLab is a fork of [BridgeLab](https://github.com/AhmedMYassin/bridgelab) by 
 | 9 | ADAS L2–L4, safety (ISO 26262 / ISO 21448 / SAE J3016), system design |
 | 10 | Integration, interviews, and end-to-end design |
 
-Every card starts with the problem it addresses, asks one focused question, and sits at an ordered step
-inside a concept family. Each opens in the unified visual walkthrough view: a family build-up stepper,
-concept panel, interactive board, gated model answer (good enough answer, full depth), rubric and level
-signals, self-grading with spaced repetition, follow-ups, glossary terms, referenced sources, and figures.
-Every numeric claim is conditioned on stated assumptions and linked to a source. Rich family walkthroughs
-add longer guided visual lessons at `#/walkthrough/:lessonId`.
+Every question starts with the problem it addresses, asks one focused question, and sits at an ordered step
+inside a concept family. Each opens in the merged question card: short answer, detailed answer with an
+interactive visual embedded inside it, rubric and level signals, self-grading with spaced repetition,
+follow-ups, glossary terms, referenced sources, and figures. Roadmap questions show answers directly;
+practice and interview links add a reveal-answer gate. Every numeric claim is conditioned on stated
+assumptions and linked to a source.
 
 ### Routes
 
 | Route | Purpose |
 | --- | --- |
-| `#/` | Dashboard launchpad: due-today, study stats, journey stages, and quick links |
-| `#/journey` | Guided journey: continuous scenario, visual walkthroughs, six learning stages, and flagship projects & decision challenges |
-| `#/learn` | Questions: filters/search, due-today strip, and compact question lists grouped by phase and concept family |
-| `#/learn/:cardId` | Unified question lesson: interactive board, gated model answer, rubric, self-grading, follow-ups, family pager |
-| `#/walkthrough/:lessonId` | Rich family visual walkthroughs |
+| `#/` | Dashboard launchpad: due-today, study stats, and quick links |
+| `#/roadmap` | Questions: filters/search, due-today strip, and compact question lists grouped by phase and concept family |
+| `#/roadmap/:cardId` | Merged question card: short answer, detailed answer with embedded visual, rubric, self-grading, follow-ups, family pager |
+| `#/plan` | 10-week software-engineer study plan, weekly milestones, and preparation profiles |
 | `#/labs` | Practice labs by kind, level, and phase; `#/labs/:kind/:labId` is a lab |
 | `#/decisions` | Engineering Decision Challenges with commit-then-reveal reasoning |
 | `#/projects` | Five flagship end-to-end engineering projects |
 | `#/mock` | Timed quick drills and full-loop mock interviews |
 | `#/glossary` | Searchable glossary; `#/glossary/:termId` is a term |
 | `#/atlas` | Artifact Atlas; `#/atlas/:entryId` is an artifact entry |
-| `#/settings` | Theme, daily new-card limit, role overlays, export/import/reset |
+| `#/settings` | Theme, daily new-question limit, role overlays, export/import/reset |
+
+Legacy `#/journey`, `#/learn`, `#/learn/:cardId`, and `#/walkthrough/:lessonId` URLs redirect to the canonical roadmap/card routes.
 
 ### Labs by kind
 
 - **Calculation (7):** link budgets, SNR, photon/point-rate/data-rate budgets, timing/precision, latency pipeline.
-- **Diagnostic (9):** triage point clouds, logs, and failure reports from symptom to mitigation.
+- **Diagnostic (10):** triage point clouds, logs, and failure reports from symptom to mitigation.
 - **Code (10):** read/fix Python and C++ geometry, NMS, k-d trees, voxel hashing, DBSCAN, ICP/NDT, SPSC concurrency, Kalman, and health-code snippets.
-- **Design (8):** make and defend sensor, module, and vehicle architecture trade-offs.
+- **Design (10):** make and defend sensor, module, and vehicle architecture trade-offs.
 - **Incident (5):** postmortem field failures and regressions under incomplete evidence.
 
 ---
@@ -130,7 +131,7 @@ content/            Curriculum, cards, labs, glossary, atlas, figures registry, 
   decisions.ts      Engineering Decision Challenges
   curriculum.ts     Phases, role overlays, profiles, competence levels, and the 10-week software-engineer interview track
   labs-*.ts         Lab content by part (aggregated in labs.ts)
-  visual-lessons.ts Rich family visual walkthroughs
+  visual-lessons.ts Interactive visual scenes and step definitions
   families.ts       22 concept families (generated depth mix in stats block)
   glossary.ts       generated glossary terms
   atlas.ts          12 artifact atlas entries
@@ -144,13 +145,13 @@ src/
   components/       Layout, Markdown, Figure, CardContent, AnswerCapture, ui, visual scenes
   context/          Local-first progress provider (localStorage)
   lib/              Scheduler, readiness helpers, competence matrix, role weighting, UI labels
-  pages/            Dashboard, GuidedJourney, Learn, CardLesson, VisualLesson, Labs, Mock, Glossary, Atlas, Projects, Decisions, Settings
+  pages/            Dashboard, Learn, CardLesson, StudyPlan, Labs, Mock, Glossary, Atlas, Projects, Decisions, Settings
   types.ts          Schema for all content and progress types
 ```
 
 ### Design notes
 
-- **Local-first:** the progress store is versioned (`version: 1`), sanitized on load/import, and exported as `lidarlab-progress-YYYY-MM-DD.json`.
+- **Local-first:** the progress store is versioned (`version: 1`), includes question scheduling, labs, decisions, and mock sessions, is sanitized on load/import, and is exported as `lidarlab-progress-YYYY-MM-DD.json`.
 - **Spaced repetition:** SM-2-style card scheduling, lab review scheduling, and an evidence-based competence matrix that distinguishes “exposure” from demonstrated mastery.
 - **Role overlays:** transparent keyword/tag weighting for mock prompt selection and role-depth readiness evidence; the universal core stays included.
 - **Figures:** original SVG diagrams, reproducible plots, and synthetic point-cloud renders, credited to LiDARLab — original work, CC BY 4.0.

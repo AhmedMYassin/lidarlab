@@ -43,7 +43,7 @@ const block = `${START}
 | Glossary terms | ${glossary.length} | Canonical IDs, aliases, formulas, units, related terms, card back-links |
 | Original figures | ${figures.length} | Hand-authored SVG diagrams, reproducible plots, synthetic point-cloud renders |
 | Artifact Atlas entries | ${atlas.length} | Symptom → mechanism → detection cues → sensor/software mitigations |
-| Visual walkthroughs | ${visualLessons.length} | ${steps} interactive steps; visual-first guided journey with session-only progress |
+| Interactive visual scenes | ${visualLessons.length} | ${steps} visual steps used inside merged question cards |
 | Flagship projects | ${flagshipProjects.length} | End-to-end engineering projects with requirements, tests, metrics, failure scenarios |
 | Engineering Decision Challenges | ${decisionChallenges.length} | Commit, explain reasoning, then reveal expected senior reasoning and evidence |
 | Interview tracks | ${tracks.length} | 10-week outcome-driven software-engineer track with optional hardware reading |
@@ -68,7 +68,7 @@ const metadataPath = path.join(root, '.github', 'repository-metadata.json');
 const metadata = {
   name: 'LiDARLab',
   description:
-    'Guided engineering education platform for automotive LiDAR and ADAS: visual walkthroughs, concept questions, labs, projects, and evidence-based readiness.',
+    'Guided engineering education platform for automotive LiDAR and ADAS: merged visual question cards, concept questions, labs, projects, and evidence-based readiness.',
   homepage: '',
   topics: [
     'lidar',

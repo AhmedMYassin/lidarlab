@@ -1,6 +1,7 @@
 import type {
   Card,
   CardProgress,
+  DecisionEntry,
   Grade,
   LabProgress,
   MockSession,
@@ -10,6 +11,7 @@ import type {
 } from '../types';
 
 export const STORAGE_KEY = 'lidarlab.progress.v1';
+export const LEGACY_DECISIONS_KEY = 'lidarlab.decisions.v1';
 export const EXPORT_VERSION = 1;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -18,8 +20,23 @@ const MINUTE_MS = 60 * 1000;
 const defaultSettings: Settings = {
   theme: 'system',
   dailyNewLimit: 10,
-  roles: ['broad', 'hardware', 'perception', 'systems', 'validation'],
+  roles: ['broad', 'hardware', 'perception', 'systems', 'validation', 'research', 'software'],
 };
+
+function sanitizeDecisions(raw: unknown): Record<string, DecisionEntry> {
+  const out: Record<string, DecisionEntry> = {};
+  if (!isRecord(raw)) return out;
+  for (const [id, value] of Object.entries(raw)) {
+    if (isRecord(value) && typeof value.option === 'string' && typeof value.reasoning === 'string') {
+      out[id] = {
+        option: value.option.slice(0, 2000),
+        reasoning: value.reasoning.slice(0, 20_000),
+        revealed: value.revealed === true,
+      };
+    }
+  }
+  return out;
+}
 
 export function createEmptyStore(): ProgressStore {
   return {
@@ -27,6 +44,7 @@ export function createEmptyStore(): ProgressStore {
     cards: {},
     cardAnswers: {},
     labs: {},
+    decisions: {},
     sessions: [],
     settings: { ...defaultSettings, roles: [...defaultSettings.roles] },
   };
@@ -40,8 +58,17 @@ export function loadStore(): ProgressStore {
   if (typeof window === 'undefined') return createEmptyStore();
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return createEmptyStore();
-    return sanitizeStore(JSON.parse(raw));
+    const store = raw ? sanitizeStore(JSON.parse(raw)) : createEmptyStore();
+    const legacyRaw = window.localStorage.getItem(LEGACY_DECISIONS_KEY);
+    if (legacyRaw) {
+      const legacy = sanitizeDecisions(JSON.parse(legacyRaw));
+      if (Object.keys(legacy).length > 0) {
+        store.decisions = { ...legacy, ...store.decisions };
+      }
+      window.localStorage.removeItem(LEGACY_DECISIONS_KEY);
+      saveStore(store);
+    }
+    return store;
   } catch {
     return createEmptyStore();
   }
@@ -127,6 +154,8 @@ export function sanitizeStore(raw: unknown): ProgressStore {
     }
   }
 
+  const decisions = sanitizeDecisions(raw.decisions);
+
   const sessions: MockSession[] = [];
   if (Array.isArray(raw.sessions)) {
     for (const value of raw.sessions) {
@@ -194,6 +223,7 @@ export function sanitizeStore(raw: unknown): ProgressStore {
     cards,
     cardAnswers,
     labs,
+    decisions,
     sessions,
     settings,
   };
@@ -207,6 +237,24 @@ export function saveCardAnswer(store: ProgressStore, cardId: string, answer: str
     cardAnswers: {
       ...store.cardAnswers,
       [cardId]: trimmed,
+    },
+  };
+}
+
+export function saveDecisionEntry(
+  store: ProgressStore,
+  id: string,
+  entry: DecisionEntry,
+): ProgressStore {
+  return {
+    ...store,
+    decisions: {
+      ...store.decisions,
+      [id]: {
+        option: entry.option.slice(0, 2000),
+        reasoning: entry.reasoning.slice(0, 20_000),
+        revealed: entry.revealed,
+      },
     },
   };
 }

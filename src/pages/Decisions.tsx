@@ -1,75 +1,25 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Compass, Eye, PenTool, RotateCcw } from 'lucide-react';
 import { decisionChallenges } from '../../content';
+import { useProgress } from '../context/ProgressContext';
 import { PageHeader } from '../components/ui';
 import { InlineMarkdown, Markdown } from '../components/Markdown';
 import { ReferenceLinks, TermChips } from '../components/CardContent';
-
-const STORAGE_KEY = 'lidarlab.decisions.v1';
-
-interface DecisionEntry {
-  option: string;
-  reasoning: string;
-  revealed: boolean;
-}
-
-function loadEntries(): Record<string, DecisionEntry> {
-  if (typeof window === 'undefined') return {};
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return {};
-    const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object') return {};
-    const out: Record<string, DecisionEntry> = {};
-    for (const [id, value] of Object.entries(parsed as Record<string, unknown>)) {
-      if (value && typeof value === 'object') {
-        const entry = value as Record<string, unknown>;
-        if (typeof entry.option === 'string' && typeof entry.reasoning === 'string') {
-          out[id] = {
-            option: entry.option,
-            reasoning: entry.reasoning,
-            revealed: entry.revealed === true,
-          };
-        }
-      }
-    }
-    return out;
-  } catch {
-    return {};
-  }
-}
-
-function saveEntries(entries: Record<string, DecisionEntry>): void {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
-  } catch {
-    // Local storage may be unavailable; state still works for this session.
-  }
-}
+import type { DecisionEntry } from '../types';
 
 export function DecisionsPage() {
-  const [entries, setEntries] = useState<Record<string, DecisionEntry>>(() => loadEntries());
+  const { store, setDecision } = useProgress();
+  const entries = store.decisions;
   const [error, setError] = useState<Record<string, string>>({});
   const countRevealed = useMemo(
     () => Object.values(entries).filter((entry) => entry.revealed).length,
     [entries],
   );
 
-  useEffect(() => {
-    saveEntries(entries);
-  }, [entries]);
-
   const update = (id: string, patch: Partial<DecisionEntry>) => {
-    setEntries((previous) => ({
-      ...previous,
-      [id]: {
-        ...{ option: '', reasoning: '', revealed: false },
-        ...(previous[id] ?? {}),
-        ...patch,
-      },
-    }));
+    const previous = entries[id] ?? { option: '', reasoning: '', revealed: false };
+    setDecision(id, { ...previous, ...patch });
   };
 
   const reveal = (id: string) => {
@@ -98,8 +48,8 @@ export function DecisionsPage() {
         }
       />
       <p className="panel-note decisions-intro">
-        Saved locally in this browser under a separate key (`lidarlab.decisions.v1`) and never mixed with card
-        scheduling. No answer is graded automatically—use the evidence list to challenge your own reasoning.
+        Saved locally with your progress in this browser and included in export/import and reset. No answer is
+        graded automatically—use the evidence list to challenge your own reasoning.
       </p>
       <div className="decision-list">
         {decisionChallenges.map((challenge) => {

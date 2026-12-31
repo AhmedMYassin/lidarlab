@@ -15,7 +15,7 @@ export const labsPartE = [
     code: {
       language: 'cpp',
       caption: 'Starter k-d tree radius search (buggy)',
-      content: `struct Node { Point p; int axis; Node* left; Node* right; };
+      content: `struct Node { Point p; int id; int axis; Node* left; Node* right; };
 
 void radius(const Node* n, const Point& q, float r, std::vector<int>& out, int depth = 0) {
   if (!n) return;
@@ -547,4 +547,57 @@ Never use an unbounded queue. Increment counters and expose health/degraded stat
     tags: ['software', 'diagnostic', 'decision', 'real-time', 'wcet', 'latency'],
   }),
 
+
+  lab({
+    id: 'lab-zero-alloc-deterministic-geometry-design',
+    family: 'software-geometry',
+    kind: 'design',
+    level: 4,
+    title: 'Design a zero-allocation, deterministic C++ point-cloud geometry library',
+    scenario:
+      'A perception team’s C++ geometry module (voxel hashing, k-d tree, RANSAC ground plane, DBSCAN, rotated IoU/NMS) is called every 100 ms on 120k-point scans. Under load it shows p99 latency spikes, occasional out-of-memory kills, and non-reproducible cluster/box ordering between runs and across x86/ARM builds. The module uses new/delete per point/node, std::unordered_map iteration for output, float32 absolute coordinates around 500 km UTM, and mutex-protected shared scratch vectors across worker threads. Design a replacement library contract and implementation strategy suitable for automotive production and safety-related verification.',
+    prompt:
+      'Define the module’s ownership, memory, determinism, numerical, concurrency and API/ABI contracts. Choose data layouts and spatial structures for the workloads (kNN/radius, voxel hash, RANSAC, DBSCAN, rotated NMS), specify how to eliminate hot-path allocation and nondeterminism, and lay out a test/benchmark/fault-injection plan that proves the contract on target hardware.',
+    hints: [
+      'Separate per-frame scratch arenas from persistent map/state storage; use std::pmr/fixed-block pools or caller-provided spans, preallocated capacities and explicit error/overflow results.',
+      'Determinism requires stable ordering: sort keys/ids or use flat sorted arrays; avoid unordered iteration, pointer-address ordering, uninitialised padding and nondeterministic parallel reductions.',
+      'Large UTM coordinates lose float32 precision: subtract a per-map/vehicle local origin (double) before converting to float32 local coordinates; define units/frames and document cancellation limits.',
+    ],
+    modelAnswer: `**1. Requirements and contracts.** Define the library as a pure-ish, bounded-latency geometry component: inputs are immutable spans of points in an explicitly named frame (local metric, float32; optional double origin), with units, coordinate convention, timestamp/ring/id fields; outputs are spans/ids in deterministic order with explicit status (OK, CAPACITY_EXCEEDED, INVALID_INPUT, DEGRADED) rather than exceptions on hot paths. No hidden global mutable state; all scratch storage is owned by a per-thread/per-frame arena passed in by the caller. API/ABI versioning, error codes, thread-safety guarantees (reentrant per-instance, no shared mutable scratch), and measurable bounds (worst-case memory, operation counts, p99/max latency) are part of the contract. No RTTI/exceptions in the hot path if required by the project; compile-time configuration for capacity limits and feature flags.
+**2. Memory and ownership.** Use SoA point layout (x/y/z, intensity, ring, timestamp/id) with alignment/padding documented; accept caller-provided std::span<const Point> and output std::span<Result> or a bounded result builder. Allocate all per-frame buffers up front in a monotonic arena / std::pmr pool sized from configured maxima (max points, max nodes, max hash entries, max candidates); reset by offset rather than free. Persistent maps (voxel/occupancy) use bounded capacity with explicit eviction/ROI policy and reserve; never allocate per point/node in the hot path. Avoid std::vector growth in loops; track high-water marks and return CAPACITY_EXCEEDED instead of crashing/OOM. Validate capacities in tests and telemetry; expose memory high-water and overflow counters.
+**3. Determinism and numerical policy.** Define deterministic ordering: sort points/keys by stable IDs/tie-breakers (e.g. point id, voxel key lexicographic, score then box id) before any unordered-map iteration or parallel reduction; replace std::unordered_map iteration with flat sorted key arrays or sort output keys. Parallelise only over independent ranges with deterministic merge order (fixed partition, per-thread buffers merged by index), avoid floating-point non-associativity differences (fixed reduction order or integer/fixed-point where needed), avoid uninitialised padding in hashes/structs, and document math flags (no fast-math if bit-exact replay required). For large UTM coordinates, subtract a double local origin before float32 conversion (per map/vehicle) to avoid catastrophic cancellation; define local-frame bounds and residual error budget; keep double where needed for transform accumulation. Define NaN/Inf/duplicate/zero-range policies explicitly and deterministic tie-breaking in k-d tree/RANSAC/DBSCAN/NMS. RANSAC uses a deterministic seeded PRNG (seed recorded in result metadata) for reproducible debugging, while still sampling uniformly.
+**4. Data structures and algorithms.**
+- *Voxel hash:* flat open-addressing table or sorted key array with 64/128-bit mixed key, signed floor quantisation with explicit origin, deterministic iteration order, bounded capacity/eviction; optionally sharded by spatial sector.
+- *k-d tree:* build in caller arena with median split/leaf buckets, store split axis; iterative or bounded-depth traversal; radius/kNN with squared distances, epsilon/bounding-box pruning, deterministic result sorting; compare against a uniform voxel grid for fixed-radius queries.
+- *RANSAC ground:* deterministic seed, bounded iterations/candidate points, inlier selection by deterministic index order, SVD/least-squares with stable normalisation; output status when plane confidence/coverage insufficient.
+- *DBSCAN/clustering:* spatial grid/k-d tree neighbours with range-aware eps/minPts policy (or explicit caller-supplied per-range parameters), deterministic cluster ids ordered by smallest point id/centroid tie-breaker, bounded queue/stack, explicit noise handling and max-cluster guard.
+- *Rotated IoU/NMS:* exact convex polygon clipping in float/double with documented tolerance, deterministic tie-breaking by score then box id, class/range-aware thresholds, O(n²) worst-case cap or spatial prefilter; benchmark candidate counts and bounded memory.
+- *Ground/plane and transform math:* SE(3)/quaternion operations with explicit conventions, double accumulation where needed, unit tests against closed-form/known transforms.
+**5. Concurrency and real-time behaviour.** Each worker owns a scratch arena and immutable input view; no mutex on hot path. Parallelise per-query/per-sector work with fixed partitioning and deterministic reduction; pre-size queues and reject/drop with explicit status if capacity exceeded. Avoid blocking allocations, syscalls, logging and exceptions in the loop; expose counters (bytes used, high-water, overflows, operations, timings) for telemetry and WCET profiling. Bound worst-case work per call (max neighbours, iterations, candidates) and document overflow/degraded behaviour.
+**6. Verification and evidence.** (a) Unit/property tests vs brute-force reference on random, collinear, planar, duplicate, NaN, negative-coordinate and boundary cases; exact deterministic output comparison across repeated runs, thread counts and architectures (fixed math flags/order); (b) golden replay logs with per-stage hashes/checksums and tolerance policy (bit-exact where required, documented ULP tolerance for float transcendentals); (c) sanitizer/fuzzer runs (ASan/UBSan/TSan, property fuzzing for parsers/indices/overflow), fault injection (capacity exhaustion, bad input, NaN, allocation failure if allowed); (d) benchmarks on target SoC: p50/p99/max latency, cache misses, memory bandwidth, high-water memory, thermal/load soak, worst-case input sizes; (e) code review/static analysis (MISRA/C++ guidelines as applicable), ABI/API compatibility checks and requirement traceability; (f) integration tests with production drivers/load and replay of fleet edge cases.
+**7. Trade-offs and rollout.** Flat/sorted arrays give determinism/cache locality but require sorting/merge overhead; k-d tree excels at adaptive kNN but can degrade for dense fixed-radius queries vs voxel grid; arenas reduce allocation but need capacity planning and explicit overflow behavior; deterministic reductions can reduce parallel speedup; double/local-origin adds cost but prevents precision failures. Start by instrumenting current module (allocations, p99, nondeterminism source, capacity), replace one algorithm at a time behind stable interfaces, and gate rollout on determinism, memory/latency bounds, sanitizer/fuzz results and replay equivalence on target hardware.`,
+    checklist: [
+      'Defines explicit API/ABI, ownership, capacity/error-status, frame/unit and bounded-memory contracts with per-frame arenas/pools and no hot-path allocation',
+      'Specifies deterministic ordering/reduction, seeded RANSAC, local-origin float32 precision policy, and data-structure choices for hash/k-d/DBSCAN/NMS',
+      'Covers concurrency with per-thread scratch and deterministic merge, bounded worst-case work and telemetry counters',
+      'Provides verification: brute-force/property tests, determinism across runs/threads/architectures, sanitizers/fuzzing, replay checksums, target-SoC benchmarks and rollout gates',
+    ],
+    terms: ['zero-copy', 'ownership', 'cache-locality', 'kd-tree', 'voxel-hashing', 'ransac', 'dbscan', 'rotated-iou', 'nms', 'wcet', 'real-time-scheduling'],
+    refs: ['cpp-core-guidelines', 'pcl-docs', 'nanoflann', 'realtime-linux', 'autoware'],
+    figures: ['fig-preprocessing-pipeline', 'fig-system-architecture'],
+    tags: ['design', 'cpp', 'geometry', 'determinism', 'real-time', 'architecture'],
+    answerLayers: {
+      thirtySeconds: 'Define a bounded, deterministic library contract: caller-owned SoA inputs and per-frame arena scratch, no hot-path allocation, explicit CAPACITY_EXCEEDED status, stable sorting/tie-breakers and seeded RANSAC, local-origin float32 with double where needed, per-thread scratch with deterministic merge, and bounded worst-case work. Prove it with brute-force/property tests, cross-run/thread/architecture determinism checks, sanitizers/fuzzing, replay hashes and target-SoC p99/memory benchmarks.',
+      threeMinutes: 'Walk through ownership/memory (arena/pool, capacities, high-water/overflow), determinism (sorted keys, stable reductions, seeded RNG, math flags, NaN/duplicate policies), numerics (UTM local origin, units/frames, tolerance policy), algorithms (flat voxel hash, k-d tree vs grid, RANSAC, DBSCAN, rotated NMS), concurrency (per-thread scratch, fixed merge), and verification/rollout (property tests, sanitizers, replay, benchmarks, static analysis, staged replacement). Highlight trade-offs and measurable gates.',
+    },
+    levelSignals: {
+      mid: 'Uses preallocation or a pool and mentions deterministic sorting for one algorithm.',
+      senior: 'Defines ownership, bounded memory, deterministic ordering/reduction, numerical policy and target-hardware p99/memory verification across the geometry APIs.',
+      staff: 'Sets the cross-team API/ABI, capacity/degraded-mode and verification contracts, with replay/determinism evidence, fault injection and staged rollout gates.',
+    },
+    rubric: [
+      ['Defines API/ownership/capacity/error and no-hot-path-allocation contracts with per-frame arena/pool and bounded memory', 'Specifies deterministic ordering/reduction, seeded RNG, local-origin float precision, and suitable data structures/algorithms', 'Covers per-thread scratch/deterministic concurrency and bounded worst-case work', 'Provides brute-force/property tests, cross-run/thread/architecture determinism, sanitizers/fuzzing, replay checks and target-SoC benchmarks'],
+      ['Only says “use a pool” or “sort the output” without capacity/overflow, numerical or determinism contracts', 'Ignores nondeterminism sources (unordered iteration, parallel reductions, padding/hash, fast-math) or target-SoC verification'],
+    ],
+  }),
 ];

@@ -2147,3 +2147,158 @@ h1, h2, h3 {
   padding: 10px 12px;
   border-top: 1px solid var(--border);
 }
+
+
+/* Study plan */
+.study-plan-summary {
+  display: grid;
+  gap: 14px;
+}
+
+.study-plan-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.study-plan-stats > div {
+  display: grid;
+  gap: 3px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.study-plan-stats strong {
+  font-family: var(--mono);
+  font-size: 18px;
+  color: var(--accent-ink);
+}
+
+.study-plan-stats span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.study-plan-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.study-plan-profile {
+  display: grid;
+  gap: 4px;
+  padding: 14px;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.study-plan-profile span {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.study-plan-profile.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.study-plan-profile-detail {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.study-plan-link-row,
+.study-plan-week-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.study-plan-link-groups {
+  display: grid;
+  gap: 12px;
+}
+
+.study-plan-weeks {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.study-plan-week {
+  display: grid;
+  gap: 10px;
+}
+
+.study-plan-week.is-complete {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+}
+
+.study-plan-week-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.study-plan-week-head h2 {
+  margin: 2px 0 0;
+  font-size: 17px;
+}
+
+.study-plan-week-check {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border: 0;
+  border-radius: 9px;
+  background: var(--surface-2);
+  color: var(--faint);
+  cursor: pointer;
+}
+
+.study-plan-week-check[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.study-plan-focus {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.study-plan-outcome {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.study-plan-optional {
+  margin: 0;
+  color: var(--faint);
+  font-size: 11.5px;
+  font-style: italic;
+}
+
+@media (max-width: 800px) {
+  .study-plan-profile-grid,
+  .study-plan-stats {
+    grid-template-columns: 1fr;
+  }
+}

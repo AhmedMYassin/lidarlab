@@ -20,7 +20,7 @@ interface DimensionEvidence {
 
 const LEVEL_LABELS = ['Not started', 'Exposure', 'Understanding', 'Application', 'Engineering judgment', 'Ownership'];
 
-const DIMENSIONS: {
+export const DIMENSIONS: {
   id: string;
   label: string;
   description: string;
@@ -39,16 +39,16 @@ const DIMENSIONS: {
       card.familyId === 'emitters' ||
       card.familyId === 'detectors-electronics',
     labMatch: (lab) =>
-      ['photon-to-point', 'optics-link-budget', 'ranging-principles', 'detectors-electronics', 'emitters'].includes(lab.familyId),
+      ['photon-to-point', 'optics-link-budget', 'ranging-principles', 'scanning-architectures', 'detectors-electronics', 'emitters'].includes(lab.familyId),
   },
   {
     id: 'pointcloud',
     label: 'Point-cloud processing',
     description: 'Implement and analyze filtering, geometry, and representations.',
     cardMatch: (card) =>
-      ['pointcloud', 'preprocessing', 'artifacts', 'weather-interference', 'representations-features'].includes(card.familyId),
+      ['point-cloud-anatomy', 'preprocessing', 'artifacts', 'weather-interference', 'representations-features'].includes(card.familyId),
     labMatch: (lab) =>
-      ['pointcloud', 'artifacts', 'weather-interference', 'preprocessing', 'representations-features'].includes(lab.familyId),
+      ['point-cloud-anatomy', 'artifacts', 'weather-interference', 'preprocessing', 'representations-features'].includes(lab.familyId),
   },
   {
     id: 'perception',
@@ -100,6 +100,11 @@ const DIMENSIONS: {
     labMatch: (lab) => lab.familyId === 'engineering-leadership' || lab.familyId === 'interview',
   },
 ];
+
+export function cardsForDimension(cards: Card[], dimensionId: string): Card[] {
+  const dimension = DIMENSIONS.find((item) => item.id === dimensionId);
+  return dimension ? cards.filter(dimension.cardMatch) : cards;
+}
 
 function levelsReached(
   cards: Card[],
@@ -165,7 +170,7 @@ export function computeCompetenceMatrix(
 
   return DIMENSIONS.map((dimension) => {
     const { level, evidence } = levelsReached(cards, labs, store, dimension, fullLoops);
-    let nextStep = 'Start with one visual walkthrough or card in this area.';
+    let nextStep = 'Start with one question in this area.';
     if (level === 1) nextStep = 'Review retained recall until at least the understanding threshold is met.';
     else if (level === 2) nextStep = 'Solve an application lab (calculation, diagnostic, or code) at Good or above.';
     else if (level === 3) nextStep = 'Complete a design/incident lab and retain a senior-level card.';
