@@ -1299,6 +1299,10 @@ h1, h2, h3 {
   overflow-y: hidden;
 }
 
+.vl-concept-visual {
+  grid-column: 1 / -1;
+}
+
 .vl-board {
   padding: 18px 24px 22px;
 }

@@ -369,14 +369,12 @@ export function CardLesson() {
                     fullAnswer={answer?.detail}
                   />
                   {cardVisual ? (
-                    <section className="cl-answer-visual" aria-label="Interactive visual explanation">
-                      <div className="section-label">Interactive visual</div>
+                    <section className="cl-answer-visual" aria-label="Visual explanation">
                       <CardVisual key={card.id} config={cardVisual} />
                     </section>
                   ) : (
                     matchingStep && (
-                      <section className="cl-answer-visual" aria-label="Interactive visual explanation">
-                        <div className="section-label">Interactive visual</div>
+                      <section className="cl-answer-visual" aria-label="Visual explanation">
                         <VisualScene
                           key={`${card.id}-${matchingStep.id}`}
                           scene={matchingStep.scene}

@@ -15,9 +15,7 @@ import { cardVisuals } from '../../content/card-visuals';
 import { InlineMarkdown, Markdown } from '../components/Markdown';
 import { CardVisual } from '../components/visual/scenes-cards';
 import { VisualScene } from '../components/visual/VisualScene';
-import { FamilyBuildupProvider } from '../components/visual/scenes-generic';
 import { EmptyState } from '../components/ui';
-import { DIFFICULTY_LABEL, LEVEL_LABEL, cardLevel } from '../lib/ui';
 
 const VISITED_KEY = 'lidarlab.visual.session.v1';
 
@@ -115,20 +113,9 @@ export function VisualLesson() {
   }, [lesson, stepIndex, goTo]);
 
   const references = useMemo(() => resolveRefs(step?.refs), [step]);
-  const buildupCard = step ? cardsById.get(step.cardIds[0]) : undefined;
-  const buildupData = {
-    familyTitle: lesson ? (familiesById.get(lesson.familyId)?.title ?? lesson.title) : '',
-    steps: (lesson?.steps ?? []).map((item, index) => ({
-      id: item.id,
-      title: item.title,
-      step: index + 1,
-    })),
-    currentIndex: stepIndex,
-    difficulty: buildupCard?.difficulty ?? buildupCard?.level ?? 1,
-    difficultyLabel: DIFFICULTY_LABEL[buildupCard?.difficulty ?? buildupCard?.level ?? 1] ?? 'Foundation',
-    levelLabel: LEVEL_LABEL[cardLevel(buildupCard ?? { level: 1 })],
-  };
   const cardVisual = step?.cardVisual ? cardVisuals[step.cardIds[0]] : undefined;
+  const showScene = !!lesson && !lesson.generated && !!step && step.scene !== 'family-buildup';
+  const hasVisual = !!cardVisual || showScene;
 
   if (!lesson || !step) {
     return (
@@ -306,19 +293,14 @@ export function VisualLesson() {
                   </div>
                 ))}
               </div>
-            </section>
-
-            <section className="vl-board" aria-label="Interactive visual">
-              <div className="vl-board-head">
-                <span className="vl-panel-label">Interactive board</span>
-                <span className="vl-board-hint">Use the controls under the drawing to explore</span>
-              </div>
-              {cardVisual ? (
-                <CardVisual key={step.cardIds[0]} config={cardVisual} />
-              ) : (
-                <FamilyBuildupProvider data={buildupData}>
-                  <VisualScene scene={step.scene} />
-                </FamilyBuildupProvider>
+              {hasVisual && (
+                <div className="vl-concept-visual">
+                  {cardVisual ? (
+                    <CardVisual key={step.cardIds[0]} config={cardVisual} />
+                  ) : (
+                    <VisualScene scene={step.scene} />
+                  )}
+                </div>
               )}
             </section>
 
