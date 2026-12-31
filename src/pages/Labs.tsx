@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
+  BookOpen,
   Calculator,
   CheckCircle2,
   Clock3,
@@ -146,6 +147,12 @@ export function LabListPage() {
           kind === 'all'
             ? `${labs.length} labs across five kinds. Every lab is a realistic LiDAR scenario with a model analysis, a rubric, glossary terms, and figures.`
             : meta?.description
+        }
+        actions={
+          <Link to="/roadmap?view=questions" className="btn btn-secondary">
+            <BookOpen size={16} aria-hidden="true" />
+            Questions &amp; answers
+          </Link>
         }
       />
 

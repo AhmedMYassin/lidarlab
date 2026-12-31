@@ -16,7 +16,7 @@ import {
   Sparkles,
   Target,
 } from 'lucide-react';
-import { cards, decisionChallenges, labs } from '../../content';
+import { cards, decisionChallenges, labs, visualLessonsByFamily } from '../../content';
 import { useProgress } from '../context/ProgressContext';
 import { InlineMarkdown } from '../components/Markdown';
 import { buildReviewQueue, isConfident } from '../lib/progress';
@@ -118,6 +118,13 @@ export function Dashboard() {
   }, [store, now, competence]);
 
   const reason: ReactNode = nextAction.reason;
+  const nextLesson = visualLessonsByFamily.get(nextAction.card.familyId);
+  const nextStepIndex = nextLesson
+    ? nextLesson.steps.findIndex((step) => step.cardIds.includes(nextAction.card.id))
+    : -1;
+  const continueTarget = nextLesson
+    ? `/walkthrough/${nextLesson.id}${nextStepIndex >= 0 ? `?step=${nextStepIndex + 1}` : ''}`
+    : `/roadmap/${nextAction.card.id}`;
 
   return (
     <div className="dashboard">
@@ -135,7 +142,7 @@ export function Dashboard() {
             concept, practice labs, and test your reasoning against real engineering decisions.
           </p>
           <div className="hero-actions">
-            <Link to={`/roadmap/${nextAction.card.id}`} className="btn btn-primary">
+            <Link to={continueTarget} className="btn btn-primary">
               <Play size={16} aria-hidden="true" />
               Continue preparing
             </Link>

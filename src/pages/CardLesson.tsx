@@ -484,7 +484,7 @@ export function CardLesson() {
           </nav>
 
           <div className="cl-footer">
-            <Link to="/roadmap" className="btn btn-ghost">
+            <Link to="/roadmap?view=questions" className="btn btn-ghost">
               <Compass size={15} aria-hidden="true" />
               Back to question bank
             </Link>

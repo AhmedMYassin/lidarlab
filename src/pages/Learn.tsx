@@ -69,6 +69,7 @@ export function Learn() {
   const status = (params.get('status') as StatusFilter | null) ?? 'all';
   const familyId = params.get('family') ?? 'all';
   const query = params.get('q') ?? '';
+  const showQuestions = params.get('view') === 'questions';
 
   const updateParam = (key: string, value: string) => {
     const next = new URLSearchParams(params);
@@ -77,7 +78,11 @@ export function Learn() {
     setParams(next, { replace: true });
   };
 
-  const reset = () => setParams({}, { replace: true });
+  const reset = () => {
+    const next = new URLSearchParams();
+    if (showQuestions) next.set('view', 'questions');
+    setParams(next, { replace: true });
+  };
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -160,9 +165,24 @@ export function Learn() {
   return (
     <div className="learn-page">
       <PageHeader
-        eyebrow="Roadmap"
-        title="Every interview question, one visual walkthrough away"
-        description="Filter by phase, family, type, level, or study status. Every question opens in the visual walkthrough view."
+        eyebrow={showQuestions ? 'Question bank' : 'Roadmap'}
+        title={
+          showQuestions
+            ? 'Questions and answers'
+            : 'Every interview question, one visual walkthrough away'
+        }
+        description={
+          showQuestions
+            ? 'Open the written question-and-answer view for review and interview preparation.'
+            : 'Filter by phase, family, type, level, or study status. Every question opens in its family walkthrough by default.'
+        }
+        actions={
+          showQuestions ? (
+            <Link to="/roadmap" className="btn btn-secondary">
+              Walkthrough view
+            </Link>
+          ) : undefined
+        }
       />
 
       <section className="filter-panel" aria-label="Filter concepts">
@@ -382,9 +402,19 @@ export function Learn() {
                           const reviewed = (progress?.reps ?? 0) >= 2;
                           const due =
                             !!progress && new Date(progress.due).getTime() <= now.getTime();
+                          const lesson = visualLessonsByFamily.get(card.familyId);
+                          const stepIndex = lesson
+                            ? lesson.steps.findIndex((step) => step.cardIds.includes(card.id))
+                            : -1;
+                          const target =
+                            showQuestions || !lesson
+                              ? `/roadmap/${card.id}`
+                              : stepIndex >= 0
+                                ? `/walkthrough/${lesson.id}?step=${stepIndex + 1}`
+                                : `/walkthrough/${lesson.id}`;
                           return (
                             <li key={card.id}>
-                              <Link to={`/roadmap/${card.id}`} className="learn-question-row">
+                              <Link to={target} className="learn-question-row">
                                 <span className="learn-question-title">
                                   <InlineMarkdown>{card.title}</InlineMarkdown>
                                 </span>
